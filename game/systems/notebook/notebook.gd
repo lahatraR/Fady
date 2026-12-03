@@ -45,7 +45,7 @@ func _save() -> void:
 
 func _load() -> void:
 	_confirmed.clear()
-	var data := SaveManager.get_section(SAVE_SECTION)
+	var data: Dictionary = SaveManager.get_section(SAVE_SECTION)
 	if data.is_empty():
 		return
 	var errors: Array[String] = []

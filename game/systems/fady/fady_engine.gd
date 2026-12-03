@@ -37,5 +37,5 @@ func _on_player_acted(action: PlayerAction) -> void:
 		if fady.trigger.matches(action):
 			# On note ce que le joueur savait AVANT d'émettre : une fois le signal parti, le
 			# Notebook confirme ce fady, et on ne pourrait plus faire la différence.
-			var deliberate := Notebook.is_confirmed(fady.id)
+			var deliberate: bool = Notebook.is_confirmed(fady.id)
 			EventBus.fady_broken.emit(fady, action, deliberate)

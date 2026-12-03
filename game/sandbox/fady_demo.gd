@@ -60,7 +60,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _play(choice: DemoChoice) -> void:
 	print("\n> ", choice.label)
-	var tier_before := TodyManager.tier_of(REGION)
+	var tier_before: TodyRules.Tier = TodyManager.tier_of(REGION)
 	_fady_broken_count = 0
 	EventBus.player_acted.emit(choice.action)
 	# Les signaux sont synchrones : à cette ligne, tous les écouteurs ont déjà réagi
@@ -69,7 +69,7 @@ func _play(choice: DemoChoice) -> void:
 		print("  ... rien ne se passe.")
 		return
 	_print_state()
-	var tier_after := TodyManager.tier_of(REGION)
+	var tier_after: TodyRules.Tier = TodyManager.tier_of(REGION)
 	if tier_after != tier_before:
 		print("  >>> Le monde change : palier « %s »" % TodyRules.tier_name(tier_after))
 
@@ -97,7 +97,7 @@ func _print_menu() -> void:
 
 
 func _print_state() -> void:
-	var tody := TodyManager.tody_of(REGION)
+	var tody: int = TodyManager.tody_of(REGION)
 	print("  Hasina : %d  |  Tody %s : %d (%s)  |  Fady confirmés : %d" % [
 		TodyManager.hasina, REGION, tody, TodyRules.tier_name(TodyRules.tier_for(tody)),
 		Notebook.confirmed_count(),
@@ -107,7 +107,7 @@ func _print_state() -> void:
 func _reveal_active_fady() -> void:
 	print("\n(triche) Fady de cette partie :")
 	for fady: FadyDefinition in FadyEngine.active_fady:
-		var known := " [confirmé]" if Notebook.is_confirmed(fady.id) else ""
+		var known: String = " [confirmé]" if Notebook.is_confirmed(fady.id) else ""
 		print("  - %s%s" % [fady.description, known])
 
 

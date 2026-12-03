@@ -18,6 +18,9 @@ config/icon="res://icon.svg"
 
 EventBus="*res://core/event_bus.gd"
 FadyEngine="*uid://bwml0fqt0arxv"
+SaveManager="*uid://ivutrppxpjgi"
+Notebook="*uid://drnot1vxv41xe"
+TodyManager="*uid://droua26x1wfdo"
 
 [debug]
 
