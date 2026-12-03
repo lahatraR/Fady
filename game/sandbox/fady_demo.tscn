@@ -1,6 +1,9 @@
 [gd_scene format=3 uid="uid://u33wdh21a4af"]
 
 [ext_resource type="Script" uid="uid://bl4jhekua88og" path="res://sandbox/fady_demo.gd" id="1_demo"]
+[ext_resource type="PackedScene" path="res://ui/sikidy/sikidy_panel.tscn" id="2_kkcnj"]
 
 [node name="FadyDemo" type="Node" unique_id=1736985442]
 script = ExtResource("1_demo")
+
+[node name="SikidyPanel" parent="." unique_id=1565882744 instance=ExtResource("2_kkcnj")]
