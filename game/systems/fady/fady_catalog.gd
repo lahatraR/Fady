@@ -24,8 +24,7 @@ static func load_from_file(path: String) -> FadyCatalog:
 	var root := DataReader.from_json_file(path, catalog.load_errors)
 	if root != null:
 		catalog._read_root(root)
-	for error: String in catalog.load_errors:
-		push_error("[%s] %s" % [path, error])
+	DataReader.report(catalog.load_errors, path)
 	return catalog
 
 

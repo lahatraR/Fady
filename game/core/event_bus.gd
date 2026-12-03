@@ -21,7 +21,13 @@ extends Node
 signal player_acted(action: PlayerAction)
 
 ## Un fady actif vient d'être brisé par cet acte.
-## Émis par le FadyEngine. Écouté plus tard par le TodyManager, le carnet, les PNJ.
-signal fady_broken(fady: FadyDefinition, action: PlayerAction)
+## deliberate : vrai si le joueur avait déjà confirmé ce fady (il l'a brisé en connaissance
+## de cause), faux s'il l'ignorait.
+## Émis par le FadyEngine. Écouté par le Notebook, le TodyManager (et plus tard les PNJ).
+signal fady_broken(fady: FadyDefinition, action: PlayerAction, deliberate: bool)
+
+## La sauvegarde vient d'être effacée : chaque système recharge un état vierge.
+## Émis par le SaveManager. Écouté par le Notebook et le TodyManager.
+signal profile_reset()
 
 @warning_ignore_restore("unused_signal")

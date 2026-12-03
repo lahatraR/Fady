@@ -5,6 +5,10 @@ extends Node
 ## Une partie démarre dans la forêt de l'Est : le FadyEngine tire en secret 3 à 5 fady.
 ## Chaque lettre fait un acte. À toi de deviner lesquels sont fady !
 ## Espace : révéler les fady de la partie (triche de débogage).
+## Retour arrière : effacer la sauvegarde (le monde oublie tout).
+##
+## Relance la démo (F6) après avoir brisé un fady : le tody et le carnet sont conservés,
+## et briser à nouveau ce fady devient un acte volontaire.
 
 ## Même graine = même tirage. Change-la pour obtenir une autre partie.
 const SEED := 2027
@@ -30,7 +34,9 @@ func _ready() -> void:
 	_choices = _build_choices()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = SEED
+	# Plus tard, un RunManager lancera la partie pour tous les systèmes d'un coup.
 	FadyEngine.start_run(REGION, rng)
+	TodyManager.start_run(REGION)
 	_print_menu()
 
 
@@ -41,6 +47,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	var key_event := event as InputEventKey
 	if key_event == null or not key_event.pressed or key_event.echo:
 		return
+	if key_event.keycode == KEY_BACKSPACE:
+		SaveManager.reset()
+		print("\nSauvegarde effacée : les ancêtres ont tout oublié.")
+		_print_state()
+		return
 	# keycode suit la disposition du clavier : la touche A d'un clavier AZERTY donne bien KEY_A.
 	var index := key_event.keycode - KEY_A
 	if index >= 0 and index < _choices.size():
@@ -49,18 +60,27 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _play(choice: DemoChoice) -> void:
 	print("\n> ", choice.label)
+	var tier_before := TodyManager.tier_of(REGION)
 	_fady_broken_count = 0
 	EventBus.player_acted.emit(choice.action)
-	# Les signaux sont synchrones : à cette ligne, tous les écouteurs ont déjà réagi,
-	# _on_fady_broken compris. On sait donc si l'acte a brisé un fady.
+	# Les signaux sont synchrones : à cette ligne, tous les écouteurs ont déjà réagi
+	# (Notebook, TodyManager et _on_fady_broken). L'état affiché est donc à jour.
 	if _fady_broken_count == 0:
 		print("  ... rien ne se passe.")
+		return
+	_print_state()
+	var tier_after := TodyManager.tier_of(REGION)
+	if tier_after != tier_before:
+		print("  >>> Le monde change : palier « %s »" % TodyRules.tier_name(tier_after))
 
 
-func _on_fady_broken(fady: FadyDefinition, action: PlayerAction) -> void:
+func _on_fady_broken(fady: FadyDefinition, _action: PlayerAction, deliberate: bool) -> void:
 	_fady_broken_count += 1
-	print("  !! FADY BRISÉ : %s" % fady.description)
-	print("     hasina +%d, tody +%d   (acte : %s)" % [fady.hasina_reward, fady.tody_weight, action])
+	var how := "volontairement" if deliberate else "par ignorance"
+	print("  !! FADY BRISÉ %s : %s" % [how, fady.description])
+	print("     hasina +%d, tody +%d" % [
+		TodyRules.hasina_gain(fady, deliberate), TodyRules.tody_gain(fady, deliberate),
+	])
 
 
 func _print_menu() -> void:
@@ -68,15 +88,27 @@ func _print_menu() -> void:
 	print("Partie lancée dans %s (graine %d) : %d fady secrets sont actifs." % [
 		REGION, SEED, FadyEngine.active_fady.size(),
 	])
+	print("Le monde se souvient :")
+	_print_state()
 	for i: int in _choices.size():
 		print("  [%s] %s" % [char(KEY_A + i), _choices[i].label])
 	print("  [Espace] révéler les fady de la partie (triche)")
+	print("  [Retour arrière] effacer la sauvegarde")
+
+
+func _print_state() -> void:
+	var tody := TodyManager.tody_of(REGION)
+	print("  Hasina : %d  |  Tody %s : %d (%s)  |  Fady confirmés : %d" % [
+		TodyManager.hasina, REGION, tody, TodyRules.tier_name(TodyRules.tier_for(tody)),
+		Notebook.confirmed_count(),
+	])
 
 
 func _reveal_active_fady() -> void:
 	print("\n(triche) Fady de cette partie :")
 	for fady: FadyDefinition in FadyEngine.active_fady:
-		print("  - %s" % fady.description)
+		var known := " [confirmé]" if Notebook.is_confirmed(fady.id) else ""
+		print("  - %s%s" % [fady.description, known])
 
 
 func _build_choices() -> Array[DemoChoice]:

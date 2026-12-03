@@ -38,7 +38,8 @@ static func from_json_file(path: String, errors: Array[String]) -> DataReader:
 		return null
 	var json := JSON.new()
 	if json.parse(FileAccess.get_file_as_string(path)) != OK:
-		errors.append("JSON invalide, ligne %d : %s" % [json.get_error_line(), json.get_error_message()])
+		# get_error_line() compte à partir de 0 ; un éditeur de texte, à partir de 1.
+		errors.append("JSON invalide, ligne %d : %s" % [json.get_error_line() + 1, json.get_error_message()])
 		return null
 	if typeof(json.data) != TYPE_DICTIONARY:
 		errors.append("la racine du fichier doit être un objet { ... }")
@@ -46,9 +47,30 @@ static func from_json_file(path: String, errors: Array[String]) -> DataReader:
 	return DataReader.new(json.data, "", errors)
 
 
+## Affiche chaque erreur en rouge dans le débogueur de Godot, précédée de sa source.
+static func report(errors: Array[String], source: String) -> void:
+	for error: String in errors:
+		push_error("[%s] %s" % [source, error])
+
+
 ## Note une erreur sur un champ de cet objet.
 func add_error(key: String, message: String) -> void:
 	_errors.append("%s : %s" % [_child_path(key), message])
+
+
+## Les clés de cet objet. Sert à lire un dictionnaire dont on ne connaît pas les clés
+## à l'avance, par exemple { "east_forest": 3, "highlands": 0 }.
+func keys() -> Array[String]:
+	var result: Array[String] = []
+	for key: String in _data:
+		result.append(key)
+	return result
+
+
+## Le Dictionary brut. Sert à confier la lecture d'un sous-objet à celui qui le possède :
+## la sauvegarde, par exemple, confie chaque section au système concerné.
+func raw() -> Dictionary:
+	return _data
 
 
 func get_string(key: String, required: bool = true) -> String:
