@@ -34,8 +34,9 @@ func can_consult() -> bool:
 
 
 ## Consulte le sikidy et paie le prix. Appeler can_consult() avant.
-## Renvoie une réponse par colonne, dans l'ordre de SikidyRules.Column.
-func consult(question: SikidyQuestion) -> Array[SikidyRules.Answer]:
+## Renvoie une réponse par colonne, dans l'ordre de SikidyRules.Column, et l'annonce sur
+## l'EventBus (le carnet en garde la trace).
+func consult(question: FadyPattern) -> Array[SikidyRules.Answer]:
 	assert(can_consult(), "Pas assez de graines : vérifier can_consult() avant d'appeler consult().")
 	seeds -= next_cost()
 	consultations_done += 1
@@ -49,4 +50,5 @@ func consult(question: SikidyQuestion) -> Array[SikidyRules.Answer]:
 		if answer != SikidyRules.Answer.NOT_ASKED and _rng.randf() < blur_chance:
 			answer = SikidyRules.Answer.UNKNOWN
 		answers.append(answer)
+	EventBus.sikidy_consulted.emit(SikidyReading.new(question, answers))
 	return answers

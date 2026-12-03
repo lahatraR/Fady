@@ -62,8 +62,8 @@ func _on_consult_pressed() -> void:
 
 
 ## Construit la question à partir des trois colonnes (une colonne sur « (rien) » est ignorée).
-func _build_question() -> SikidyQuestion:
-	var question := SikidyQuestion.new()
+func _build_question() -> FadyPattern:
+	var question := FadyPattern.new()
 	var act: Variant = _act_column.selected_value()
 	if act != null:
 		question.about_act(act)

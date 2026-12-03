@@ -1,0 +1,107 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/notebook/notebook_panel.gd" id="1_panel"]
+[ext_resource type="Script" path="res://ui/common/choice_menu.gd" id="2_choice_menu"]
+
+[node name="NotebookPanel" type="PanelContainer"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -420.0
+offset_top = -280.0
+offset_right = 420.0
+offset_bottom = 280.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_panel")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+
+[node name="Layout" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Margin/Layout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Carnet"
+horizontal_alignment = 1
+
+[node name="Scroll" type="ScrollContainer" parent="Margin/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Content" type="VBoxContainer" parent="Margin/Layout/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="ConfirmedTitle" type="Label" parent="Margin/Layout/Scroll/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Fady confirmés"
+
+[node name="ConfirmedList" type="VBoxContainer" parent="Margin/Layout/Scroll/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="HypothesesTitle" type="Label" parent="Margin/Layout/Scroll/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Mes hypothèses"
+
+[node name="Composer" type="HBoxContainer" parent="Margin/Layout/Scroll/Content"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ActChoice" type="OptionButton" parent="Margin/Layout/Scroll/Content/Composer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("2_choice_menu")
+
+[node name="SubjectChoice" type="OptionButton" parent="Margin/Layout/Scroll/Content/Composer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("2_choice_menu")
+
+[node name="WhenChoice" type="OptionButton" parent="Margin/Layout/Scroll/Content/Composer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("2_choice_menu")
+
+[node name="AddButton" type="Button" parent="Margin/Layout/Scroll/Content/Composer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+text = "Noter"
+
+[node name="HypothesisList" type="VBoxContainer" parent="Margin/Layout/Scroll/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ReadingsTitle" type="Label" parent="Margin/Layout/Scroll/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Consultations du sikidy (cette partie)"
+
+[node name="ReadingList" type="VBoxContainer" parent="Margin/Layout/Scroll/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="CloseButton" type="Button" parent="Margin/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Fermer"

@@ -12,6 +12,7 @@ const NOTICE_FADE := 1.0
 
 @onready var sikidy_panel: SikidyPanel = %SikidyPanel
 @onready var act_menu: ActMenu = %ActMenu
+@onready var notebook_panel: NotebookPanel = %NotebookPanel
 @onready var _status: Label = %Status
 @onready var _notice: Label = %Notice
 

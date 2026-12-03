@@ -113,6 +113,14 @@ func get_enum(key: String, enum_values: Dictionary) -> int:
 	return _parse_enum(key, value, enum_values)
 
 
+## Comme get_enum, mais le champ peut manquer : renvoie alors -1.
+func get_optional_enum(key: String, enum_values: Dictionary) -> int:
+	var value: Variant = _fetch(key, TYPE_STRING, false)
+	if value == null:
+		return -1
+	return _parse_enum(key, value, enum_values)
+
+
 func get_string_name_list(key: String, required: bool = true) -> Array[StringName]:
 	var result: Array[StringName] = []
 	for text: String in _fetch_list(key, TYPE_STRING, required):
@@ -136,9 +144,9 @@ func get_object(key: String) -> DataReader:
 
 
 ## Renvoie un lecteur par objet d'une liste [ {...}, {...} ].
-func get_object_list(key: String) -> Array[DataReader]:
+func get_object_list(key: String, required: bool = true) -> Array[DataReader]:
 	var readers: Array[DataReader] = []
-	var value: Variant = _fetch(key, TYPE_ARRAY, true)
+	var value: Variant = _fetch(key, TYPE_ARRAY, required)
 	if value == null:
 		return readers
 	var items: Array = value

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://ui/hud/hud.gd" id="1_hud"]
 [ext_resource type="PackedScene" path="res://ui/sikidy/sikidy_panel.tscn" id="2_sikidy"]
 [ext_resource type="PackedScene" path="res://ui/act_menu/act_menu.tscn" id="3_act_menu"]
+[ext_resource type="PackedScene" path="res://ui/notebook/notebook_panel.tscn" id="4_notebook"]
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1_hud")
@@ -43,10 +44,13 @@ offset_bottom = -12.0
 grow_vertical = 0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
-text = "ZQSD (ou WASD) / flèches : se déplacer   ·   E : interagir   ·   F : siffler   ·   C : chaussures"
+text = "ZQSD (ou WASD) / flèches : se déplacer   ·   E : interagir   ·   F : siffler   ·   C : chaussures   ·   Tab : carnet"
 
 [node name="SikidyPanel" parent="." instance=ExtResource("2_sikidy")]
 unique_name_in_owner = true
 
 [node name="ActMenu" parent="." instance=ExtResource("3_act_menu")]
+unique_name_in_owner = true
+
+[node name="NotebookPanel" parent="." instance=ExtResource("4_notebook")]
 unique_name_in_owner = true

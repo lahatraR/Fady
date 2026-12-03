@@ -38,7 +38,7 @@ static func blur_chance(tier: TodyRules.Tier) -> float:
 
 
 ## La vraie réponse d'une colonne, avant tout brouillage.
-static func true_answer(question: SikidyQuestion, column: Column, active_fady: Array[FadyDefinition]) -> Answer:
+static func true_answer(question: FadyPattern, column: Column, active_fady: Array[FadyDefinition]) -> Answer:
 	if not _is_asked(question, column):
 		return Answer.NOT_ASKED
 	for fady: FadyDefinition in active_fady:
@@ -47,7 +47,7 @@ static func true_answer(question: SikidyQuestion, column: Column, active_fady: A
 	return Answer.ALLOWED
 
 
-static func _is_asked(question: SikidyQuestion, column: Column) -> bool:
+static func _is_asked(question: FadyPattern, column: Column) -> bool:
 	match column:
 		Column.ACT:
 			return question.has_act
@@ -59,7 +59,7 @@ static func _is_asked(question: SikidyQuestion, column: Column) -> bool:
 
 
 ## Vrai si l'élément demandé dans cette colonne fait partie du déclencheur de ce fady.
-static func _involves(trigger: FadyTrigger, question: SikidyQuestion, column: Column) -> bool:
+static func _involves(trigger: FadyTrigger, question: FadyPattern, column: Column) -> bool:
 	match column:
 		Column.ACT:
 			return trigger.verb == question.act

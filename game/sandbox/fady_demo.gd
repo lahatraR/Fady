@@ -142,7 +142,7 @@ func _build_choices() -> Array[DemoChoice]:
 				.with_target(&"river")
 				.with_item(&"honey")),
 		_choice("Creuser un jour fady", PlayerAction.new(PlayerAction.Verb.DIG)
-				.with_circumstances([PlayerAction.Circumstance.SACRED_zq])),
+				.with_circumstances([PlayerAction.Circumstance.SACRED_DAY])),
 		_choice("Prononcer le nom d'un esprit", PlayerAction.new(PlayerAction.Verb.SAY)
 				.with_target(&"spirit_name")),
 		_choice("Couper la parole à un ancien", PlayerAction.new(PlayerAction.Verb.INTERRUPT)

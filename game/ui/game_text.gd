@@ -64,3 +64,35 @@ const SIKIDY_ANSWERS := {
 	SikidyRules.Answer.ALLOWED: "permis",
 	SikidyRules.Answer.UNKNOWN: "inconnu",
 }
+
+const NOTEBOOK_EMPTY := "Rien pour l'instant."
+const HYPOTHESIS_SUSPECTED := "soupçonné"
+const HYPOTHESIS_CONFIRMED := "confirmé"
+const FADY_NOTED := "Ce fady est maintenant dans ton carnet (Tab)."
+
+
+## Un motif en clair : « siffler + la nuit ». Les colonnes vides sont omises.
+static func describe_pattern(pattern: FadyPattern) -> String:
+	var parts: PackedStringArray = []
+	for label: String in element_labels(pattern):
+		if not label.is_empty():
+			parts.append(label)
+	return " + ".join(parts)
+
+
+## Le texte de chaque colonne d'un motif, dans l'ordre de SikidyRules.Column ("" si vide).
+static func element_labels(pattern: FadyPattern) -> Array[String]:
+	var act: String = VERBS[pattern.act] if pattern.has_act else ""
+	var subject: String = SUBJECTS.get(pattern.subject, String(pattern.subject))
+	var circumstance: String = CIRCUMSTANCES[pattern.circumstance] if pattern.has_circumstance else ""
+	return [act, subject, circumstance]
+
+
+## Une consultation en clair : « siffler : INTERDIT  ·  la nuit : inconnu ».
+static func describe_reading(reading: SikidyReading) -> String:
+	var parts: PackedStringArray = []
+	var labels := element_labels(reading.question)
+	for column: int in labels.size():
+		if not labels[column].is_empty():
+			parts.append("%s : %s" % [labels[column], SIKIDY_ANSWERS[reading.answers[column]]])
+	return "  ·  ".join(parts)

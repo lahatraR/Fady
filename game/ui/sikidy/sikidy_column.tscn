@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/sikidy/sikidy_column.gd" id="1_script"]
+[ext_resource type="Script" path="res://ui/common/choice_menu.gd" id="2_choice_menu"]
 
 [node name="SikidyColumn" type="VBoxContainer"]
 custom_minimum_size = Vector2(200, 0)
@@ -17,6 +18,7 @@ horizontal_alignment = 1
 [node name="Choice" type="OptionButton" parent="."]
 unique_name_in_owner = true
 layout_mode = 2
+script = ExtResource("2_choice_menu")
 
 [node name="Answer" type="Label" parent="."]
 unique_name_in_owner = true

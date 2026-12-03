@@ -5,7 +5,6 @@ extends VBoxContainer
 ## La même scène sert trois fois dans l'écran du sikidy (ACTE, SUR QUOI, QUAND) : c'est une
 ## scène réutilisable, l'équivalent d'un composant. On la configure avec setup().
 
-const NOTHING := "(rien)"
 ## Motif de graines et couleur de chaque réponse.
 const SEED_PATTERNS := {
 	SikidyRules.Answer.NOT_ASKED: "",
@@ -23,11 +22,8 @@ const ANSWER_COLORS := {
 # « %Nom » désigne un nœud marqué « nom unique » dans la scène : le chemin reste valable
 # même si on réorganise l'arbre. @onready attend que les nœuds existent avant de les lire.
 @onready var _header: Label = %Header
-@onready var _choice: OptionButton = %Choice
+@onready var _choice: ChoiceMenu = %Choice
 @onready var _answer: Label = %Answer
-
-## Les valeurs du menu, dans l'ordre des lignes. La ligne 0 est « (rien) » : valeur null.
-var _values: Array = []
 
 
 func _ready() -> void:
@@ -39,18 +35,13 @@ func _ready() -> void:
 ## Configure la colonne. options : valeur -> texte affiché (par exemple GameText.VERBS).
 func setup(title: String, options: Dictionary) -> void:
 	_header.text = title
-	_choice.clear()
-	_choice.add_item(NOTHING)
-	_values = [null]
-	for value: Variant in options:
-		_choice.add_item(options[value])
-		_values.append(value)
+	_choice.setup(options)
 	reset()
 
 
 ## Revient à « (rien) », sans réponse affichée.
 func reset() -> void:
-	_choice.select(0)
+	_choice.reset()
 	show_answer(SikidyRules.Answer.NOT_ASKED)
 
 
@@ -61,7 +52,7 @@ func focus_choice() -> void:
 
 ## La valeur choisie, ou null si la colonne n'est pas interrogée.
 func selected_value() -> Variant:
-	return _values[_choice.selected]
+	return _choice.selected_value()
 
 
 func show_answer(answer: SikidyRules.Answer) -> void:

@@ -10,6 +10,7 @@ static func start(region: StringName, run_seed: int) -> void:
 	FadyEngine.start_run(region, rng_for(run_seed, "fady"))
 	TodyManager.start_run(region)
 	Sikidy.start_run(rng_for(run_seed, "sikidy"))
+	Notebook.start_run()
 
 
 ## Un générateur par système, dérivé de la graine de la partie. Ainsi, consulter le sikidy

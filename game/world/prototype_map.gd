@@ -32,12 +32,22 @@ func _ready() -> void:
 	_hud.sikidy_panel.closed.connect(_on_screen_closed)
 	_hud.act_menu.option_chosen.connect(_on_act_chosen)
 	_hud.act_menu.closed.connect(_on_screen_closed)
+	_hud.notebook_panel.closed.connect(_on_screen_closed)
 	# Un groupe réunit des nœuds dispersés dans la scène : ici, tous les objets du monde.
 	# bind() ajoute l'objet à l'appel, pour savoir LEQUEL a été utilisé.
 	for object: WorldObject in get_tree().get_nodes_in_group(WorldObject.GROUP):
 		object.interacted.connect(_on_world_object_interacted.bind(object))
 	_refresh_status()
 	_hud.notify("Bienvenue au village. Des fady secrets pèsent sur la forêt.")
+
+
+## Tab ouvre le carnet, sauf si un autre écran est déjà ouvert (le joueur est alors figé).
+## L'écran du carnet, lui, gère Tab pour se refermer.
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"open_notebook") and not _player.frozen:
+		_player.frozen = true
+		_hud.notebook_panel.open()
+		get_viewport().set_input_as_handled()
 
 
 func _on_world_object_interacted(_by: Player, object: WorldObject) -> void:
@@ -58,7 +68,7 @@ func _on_ombiasy_interacted(_by: Player) -> void:
 	_hud.sikidy_panel.open()
 
 
-## Un écran (sikidy ou menu d'actes) vient de se fermer : le joueur reprend la main.
+## Un écran (sikidy, menu d'actes, carnet) vient de se fermer : le joueur reprend la main.
 func _on_screen_closed() -> void:
 	_player.frozen = false
 	_current_object = null
@@ -68,6 +78,8 @@ func _on_screen_closed() -> void:
 func _on_fady_broken(fady: FadyDefinition, _action: PlayerAction, deliberate: bool) -> void:
 	var how := "volontairement" if deliberate else "sans le savoir"
 	var message := "Tu as brisé un fady %s : %s" % [how, fady.description]
+	if not deliberate:
+		message += "\n" + GameText.FADY_NOTED
 	var tier: TodyRules.Tier = TodyManager.tier_of(REGION)
 	if tier != _last_tier:
 		_last_tier = tier

@@ -30,4 +30,8 @@ signal fady_broken(fady: FadyDefinition, action: PlayerAction, deliberate: bool)
 ## Émis par le SaveManager. Écouté par le Notebook et le TodyManager.
 signal profile_reset()
 
+## Le joueur vient de consulter le sikidy.
+## Émis par le Sikidy. Écouté par le Notebook, qui garde le journal des consultations.
+signal sikidy_consulted(reading: SikidyReading)
+
 @warning_ignore_restore("unused_signal")
