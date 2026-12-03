@@ -4,6 +4,9 @@ extends Area2D
 ##
 ## L'objet ne sait pas ce que l'interaction déclenche : il émet le signal « interacted », et
 ## c'est la scène qui l'utilise qui décide (ouvrir le sikidy, proposer des actes...).
+##
+## Son nom et le message « E » n'apparaissent que quand le joueur est à portée : le monde
+## reste lisible, et ce sont les dessins qui parlent.
 
 ## Le joueur a appuyé sur E à portée de cet objet.
 signal interacted(player: Player)
@@ -12,6 +15,8 @@ signal interacted(player: Player)
 @export var prompt := "E : interagir"
 ## Le Label qui affiche ce texte (facultatif). Se branche dans l'Inspecteur.
 @export var prompt_label: Label
+## Le Label du nom de l'objet (facultatif), visible lui aussi seulement à portée.
+@export var name_label: Label
 
 ## Le joueur actuellement à portée, ou null.
 var _player_in_range: Player
@@ -22,7 +27,7 @@ func _ready() -> void:
 	body_exited.connect(_on_body_exited)
 	if prompt_label != null:
 		prompt_label.text = prompt
-		prompt_label.hide()
+	_show_labels(false)
 
 
 ## Appelé quand le nœud quitte l'arbre (objet supprimé, scène fermée...). Si le joueur était
@@ -43,8 +48,7 @@ func _on_body_entered(body: Node2D) -> void:
 		return
 	_player_in_range = player
 	player.set_interactable(self)
-	if prompt_label != null:
-		prompt_label.show()
+	_show_labels(true)
 
 
 func _on_body_exited(body: Node2D) -> void:
@@ -53,5 +57,10 @@ func _on_body_exited(body: Node2D) -> void:
 		return
 	_player_in_range = null
 	player.clear_interactable(self)
-	if prompt_label != null:
-		prompt_label.hide()
+	_show_labels(false)
+
+
+func _show_labels(shown: bool) -> void:
+	for label: Label in [prompt_label, name_label]:
+		if label != null:
+			label.visible = shown

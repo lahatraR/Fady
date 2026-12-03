@@ -5,10 +5,11 @@
 [sub_resource type="CircleShape2D" id="CircleShape2D_reach"]
 radius = 60.0
 
-[node name="WorldObject" type="Area2D" node_paths=PackedStringArray("prompt_label")]
+[node name="WorldObject" type="Area2D" node_paths=PackedStringArray("prompt_label", "name_label")]
 script = ExtResource("1_object")
 prompt = "E : agir"
 prompt_label = NodePath("Prompt")
+name_label = NodePath("Name")
 
 [node name="Body" type="ColorRect" parent="."]
 offset_left = -14.0

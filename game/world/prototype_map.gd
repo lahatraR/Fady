@@ -140,18 +140,16 @@ func _on_player_changed(_value: Variant) -> void:
 	_refresh_status()
 
 
+## Prend une « photo » de l'état du joueur et la donne au HUD.
 func _refresh_status() -> void:
-	var tody: int = TodyManager.tody_of(REGION)
-	var hasina: int = TodyManager.hasina
-	var seeds: int = Sikidy.seeds
-	var day_text := GameText.DAY_NUMBER % _clock.day
-	if _clock.is_sacred_day:
-		day_text += GameText.SACRED_DAY_TAG
-	var hands := GameText.HANDS_FREE
-	if not _player.carried_item.is_empty():
-		hands = GameText.CARRYING % GameText.SUBJECTS.get(_player.carried_item, _player.carried_item)
-	_hud.show_status("Hasina %d  ·  Tody %d (%s)  ·  Graines %d  ·  %s, %s  ·  %s  ·  %s" % [
-		hasina, tody, TodyRules.tier_name(TodyRules.tier_for(tody)), seeds,
-		day_text, GameText.PHASE_NIGHT if _clock.is_night else GameText.PHASE_DAY,
-		GameText.SHOES_ON if _player.wearing_shoes else GameText.SHOES_OFF, hands,
-	])
+	var status := HudStatus.new()
+	status.hasina = TodyManager.hasina
+	status.tody = TodyManager.tody_of(REGION)
+	status.tier_name = TodyRules.tier_name(TodyRules.tier_for(status.tody))
+	status.seeds = Sikidy.seeds
+	status.day = _clock.day
+	status.is_sacred_day = _clock.is_sacred_day
+	status.is_night = _clock.is_night
+	status.wearing_shoes = _player.wearing_shoes
+	status.carried_item = _player.carried_item
+	_hud.show_status(status)

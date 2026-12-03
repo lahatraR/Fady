@@ -12,11 +12,13 @@ const SEED_PATTERNS := {
 	SikidyRules.Answer.ALLOWED: "●",
 	SikidyRules.Answer.UNKNOWN: "·  ·  ·",
 }
+## Les couleurs de la palette FADY : rouge fady « interdit », vert riz « permis »,
+## gris cendre « inconnu » (Design/FADY_prototypes_DA/palette/palette.md).
 const ANSWER_COLORS := {
-	SikidyRules.Answer.NOT_ASKED: Color(0.6, 0.6, 0.6),
-	SikidyRules.Answer.FORBIDDEN: Color(0.9, 0.35, 0.3),
-	SikidyRules.Answer.ALLOWED: Color(0.5, 0.8, 0.45),
-	SikidyRules.Answer.UNKNOWN: Color(0.6, 0.6, 0.6),
+	SikidyRules.Answer.NOT_ASKED: Palette.ASH_GREY,
+	SikidyRules.Answer.FORBIDDEN: Palette.FADY_RED,
+	SikidyRules.Answer.ALLOWED: Palette.RICE_GREEN,
+	SikidyRules.Answer.UNKNOWN: Palette.ASH_GREY,
 }
 
 # « %Nom » désigne un nœud marqué « nom unique » dans la scène : le chemin reste valable

@@ -55,8 +55,6 @@ const DAY_NUMBER := "Jour %d"
 const SACRED_DAY_TAG := " (jour fady)"
 const SHOES_ON := "Chaussé"
 const SHOES_OFF := "Pieds nus"
-const HANDS_FREE := "Mains libres"
-const CARRYING := "Porte : %s"
 
 const SIKIDY_ANSWERS := {
 	SikidyRules.Answer.NOT_ASKED: "",

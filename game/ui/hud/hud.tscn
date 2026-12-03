@@ -4,19 +4,112 @@
 [ext_resource type="PackedScene" path="res://ui/sikidy/sikidy_panel.tscn" id="2_sikidy"]
 [ext_resource type="PackedScene" path="res://ui/act_menu/act_menu.tscn" id="3_act_menu"]
 [ext_resource type="PackedScene" path="res://ui/notebook/notebook_panel.tscn" id="4_notebook"]
+[ext_resource type="Texture2D" path="res://art/icons/icon_hasina.png" id="5_icon_hasina"]
+[ext_resource type="Texture2D" path="res://art/icons/icon_tody.png" id="6_icon_tody"]
+[ext_resource type="Texture2D" path="res://art/icons/icon_seeds.png" id="7_icon_seeds"]
+[ext_resource type="Texture2D" path="res://art/icons/icon_day.png" id="8_icon_day"]
+[ext_resource type="Texture2D" path="res://art/icons/icon_shoes.png" id="9_icon_shoes"]
+[ext_resource type="Texture2D" path="res://art/icons/icon_honey.png" id="10_icon_honey"]
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1_hud")
 
-[node name="Status" type="Label" parent="."]
+[node name="StatusBar" type="PanelContainer" parent="."]
+offset_left = 12.0
+offset_top = 10.0
+offset_right = 52.0
+offset_bottom = 46.0
+theme_type_variation = &"HudBar"
+
+[node name="Items" type="HBoxContainer" parent="StatusBar"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="HasinaGroup" type="HBoxContainer" parent="StatusBar/Items"]
+layout_mode = 2
+tooltip_text = "Hasina : ton pouvoir pendant la partie"
+
+[node name="Icon" type="TextureRect" parent="StatusBar/Items/HasinaGroup"]
+layout_mode = 2
+texture = ExtResource("5_icon_hasina")
+stretch_mode = 5
+
+[node name="HasinaValue" type="Label" parent="StatusBar/Items/HasinaGroup"]
 unique_name_in_owner = true
-offset_left = 16.0
-offset_top = 12.0
-offset_right = 1136.0
-offset_bottom = 40.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 18
+layout_mode = 2
+text = "0"
+
+[node name="TodyGroup" type="HBoxContainer" parent="StatusBar/Items"]
+layout_mode = 2
+tooltip_text = "Tody : ta dette envers les ancêtres, et son palier"
+
+[node name="Icon" type="TextureRect" parent="StatusBar/Items/TodyGroup"]
+layout_mode = 2
+texture = ExtResource("6_icon_tody")
+stretch_mode = 5
+
+[node name="TodyValue" type="Label" parent="StatusBar/Items/TodyGroup"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0 · En paix"
+
+[node name="SeedsGroup" type="HBoxContainer" parent="StatusBar/Items"]
+layout_mode = 2
+tooltip_text = "Graines : pour consulter le sikidy"
+
+[node name="Icon" type="TextureRect" parent="StatusBar/Items/SeedsGroup"]
+layout_mode = 2
+texture = ExtResource("7_icon_seeds")
+stretch_mode = 5
+
+[node name="SeedsValue" type="Label" parent="StatusBar/Items/SeedsGroup"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "12"
+
+[node name="DayGroup" type="HBoxContainer" parent="StatusBar/Items"]
+layout_mode = 2
+
+[node name="PhaseIcon" type="TextureRect" parent="StatusBar/Items/DayGroup"]
+unique_name_in_owner = true
+layout_mode = 2
+texture = ExtResource("8_icon_day")
+stretch_mode = 5
+
+[node name="DayValue" type="Label" parent="StatusBar/Items/DayGroup"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Jour 1 · Jour"
+
+[node name="ShoesGroup" type="HBoxContainer" parent="StatusBar/Items"]
+layout_mode = 2
+
+[node name="ShoesIcon" type="TextureRect" parent="StatusBar/Items/ShoesGroup"]
+unique_name_in_owner = true
+layout_mode = 2
+texture = ExtResource("9_icon_shoes")
+stretch_mode = 5
+
+[node name="ShoesValue" type="Label" parent="StatusBar/Items/ShoesGroup"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Chaussé"
+
+[node name="ItemGroup" type="HBoxContainer" parent="StatusBar/Items"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="ItemIcon" type="TextureRect" parent="StatusBar/Items/ItemGroup"]
+unique_name_in_owner = true
+layout_mode = 2
+texture = ExtResource("10_icon_honey")
+stretch_mode = 5
+
+[node name="ItemValue" type="Label" parent="StatusBar/Items/ItemGroup"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Miel"
 
 [node name="Notice" type="Label" parent="."]
 unique_name_in_owner = true
@@ -27,7 +120,7 @@ offset_top = 70.0
 offset_right = -40.0
 offset_bottom = 150.0
 grow_horizontal = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0.165, 0.102, 0.078, 1)
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 22
 horizontal_alignment = 1
@@ -42,7 +135,7 @@ offset_top = -40.0
 offset_right = 1100.0
 offset_bottom = -12.0
 grow_vertical = 0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0.165, 0.102, 0.078, 1)
 theme_override_constants/outline_size = 6
 text = "ZQSD (ou WASD) / flèches : se déplacer   ·   E : interagir   ·   F : siffler   ·   C : chaussures   ·   Tab : carnet"
 

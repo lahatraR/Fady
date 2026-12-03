@@ -9,9 +9,11 @@ extends PanelContainer
 ## Émis quand le joueur ferme le carnet.
 signal closed
 
-const CONFIRMED_COLOR := Color(0.5, 0.8, 0.45)
-const SUSPECTED_COLOR := Color(0.9, 0.8, 0.5)
-const MUTED_COLOR := Color(0.65, 0.65, 0.65)
+## Couleurs lisibles sur le papier crème du carnet (thème ui/theme/paper_theme.tres).
+## Le texte ordinaire, lui, prend la couleur du thème : l'encre de bois.
+const CONFIRMED_COLOR := Palette.FOREST_GREEN
+const SUSPECTED_COLOR := Palette.LATERITE
+const MUTED_COLOR := Palette.ASH_GREY
 
 @onready var _confirmed_list: VBoxContainer = %ConfirmedList
 @onready var _hypothesis_list: VBoxContainer = %HypothesisList
@@ -88,30 +90,32 @@ func _refresh() -> void:
 	_clear(_confirmed_list)
 	var confirmed: Array[FadyDefinition] = Notebook.confirmed_fady()
 	for fady: FadyDefinition in confirmed:
-		_add_label(_confirmed_list, "✔  " + fady.description, CONFIRMED_COLOR)
+		# Une puce simple : un « ✔ » serait dessiné par Windows comme un emoji coloré,
+		# hors de la palette.
+		_add_colored_label(_confirmed_list, "•  " + fady.description, CONFIRMED_COLOR)
 	if confirmed.is_empty():
-		_add_label(_confirmed_list, GameText.NOTEBOOK_EMPTY, MUTED_COLOR)
+		_add_colored_label(_confirmed_list, GameText.NOTEBOOK_EMPTY, MUTED_COLOR)
 
 	_clear(_hypothesis_list)
 	var hypotheses: Array[FadyPattern] = Notebook.hypotheses
 	for index: int in hypotheses.size():
 		_add_hypothesis_row(index, hypotheses[index])
 	if hypotheses.is_empty():
-		_add_label(_hypothesis_list, GameText.NOTEBOOK_EMPTY, MUTED_COLOR)
+		_add_colored_label(_hypothesis_list, GameText.NOTEBOOK_EMPTY, MUTED_COLOR)
 
 	_clear(_clue_list)
 	var clues: Array[String] = Notebook.clues_found
 	for clue: String in clues:
 		_add_label(_clue_list, "•  " + clue)
 	if clues.is_empty():
-		_add_label(_clue_list, GameText.NOTEBOOK_EMPTY, MUTED_COLOR)
+		_add_colored_label(_clue_list, GameText.NOTEBOOK_EMPTY, MUTED_COLOR)
 
 	_clear(_reading_list)
 	var readings: Array[SikidyReading] = Notebook.readings
 	for reading: SikidyReading in readings:
 		_add_label(_reading_list, GameText.describe_reading(reading))
 	if readings.is_empty():
-		_add_label(_reading_list, GameText.NOTEBOOK_EMPTY, MUTED_COLOR)
+		_add_colored_label(_reading_list, GameText.NOTEBOOK_EMPTY, MUTED_COLOR)
 
 
 ## Une ligne d'hypothèse : « peut-être : siffler + la nuit (soupçonné) » et un bouton Effacer.
@@ -119,7 +123,7 @@ func _add_hypothesis_row(index: int, pattern: FadyPattern) -> void:
 	var confirmed: bool = Notebook.is_hypothesis_confirmed(pattern)
 	var row := HBoxContainer.new()
 	var status := GameText.HYPOTHESIS_CONFIRMED if confirmed else GameText.HYPOTHESIS_SUSPECTED
-	var label := _add_label(row, "Peut-être : %s  (%s)" % [GameText.describe_pattern(pattern), status],
+	var label := _add_colored_label(row, "Peut-être : %s  (%s)" % [GameText.describe_pattern(pattern), status],
 			CONFIRMED_COLOR if confirmed else SUSPECTED_COLOR)
 	# SIZE_EXPAND_FILL : le texte prend toute la place libre, le bouton reste à droite.
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -130,12 +134,19 @@ func _add_hypothesis_row(index: int, pattern: FadyPattern) -> void:
 	_hypothesis_list.add_child(row)
 
 
-func _add_label(box: Container, text: String, color: Color = Color.WHITE) -> Label:
+## Ajoute une ligne de texte, à la couleur du thème (l'encre sur le papier).
+func _add_label(box: Container, text: String) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_color_override("font_color", color)
 	box.add_child(label)
+	return label
+
+
+## Ajoute une ligne de texte dans une couleur précise (confirmé, soupçonné, vide...).
+func _add_colored_label(box: Container, text: String, color: Color) -> Label:
+	var label := _add_label(box, text)
+	label.add_theme_color_override("font_color", color)
 	return label
 
 

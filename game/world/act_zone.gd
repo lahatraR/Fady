@@ -13,9 +13,18 @@ extends Area2D
 @export var target: StringName
 ## Vrai pour un lieu saint : en sortir ouvre un court moment où « se retourner » compte.
 @export var sacred_place := false
+## Facultatif : la forme dessinée de la zone (un Polygon2D). Si elle est renseignée, la zone
+## de détection est construite à partir d'elle : ce qu'on voit est exactement ce qui compte.
+## Redessiner la forme dans l'éditeur suffit, la détection suit.
+@export var visual_shape: Polygon2D
 
 
 func _ready() -> void:
+	if visual_shape != null:
+		var detection := CollisionPolygon2D.new()
+		detection.polygon = visual_shape.polygon
+		detection.position = visual_shape.position
+		add_child(detection)
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 
