@@ -26,6 +26,13 @@ const TURN_BACK_THRESHOLD := 0.5
 ## La région où se trouve le joueur (une seule dans le prototype).
 @export var location: StringName = &"east_forest"
 
+@export_group("Apparence")
+## Les 4 dessins du héros, un par direction (game/art/characters/).
+@export var sprite_down: Texture2D
+@export var sprite_up: Texture2D
+@export var sprite_left: Texture2D
+@export var sprite_right: Texture2D
+
 var wearing_shoes := true
 ## L'objet porté (une seule main libre dans le prototype), vide si aucun.
 ## Le « set » est appelé à chaque affectation : il prévient les autres du changement.
@@ -42,6 +49,12 @@ var _interactable: Interactable
 var _sacred_exit_time_left := 0.0
 var _sacred_place_position := Vector2.ZERO
 
+@onready var _sprite: Sprite2D = $Sprite
+
+
+func _ready() -> void:
+	PixelArt.setup_sprite(_sprite, sprite_down)
+
 
 func _physics_process(delta: float) -> void:
 	if frozen:
@@ -53,7 +66,19 @@ func _physics_process(delta: float) -> void:
 	velocity = direction * SPEED
 	# move_and_slide déplace le corps et le fait glisser le long des murs au lieu de s'y bloquer.
 	move_and_slide()
+	_face(direction)
 	_check_turning_back(direction, delta)
+
+
+## Tourne le héros vers la direction de la marche. L'axe le plus fort l'emporte : en
+## diagonale, c'est le mouvement principal qui décide. À l'arrêt, il garde sa direction.
+func _face(direction: Vector2) -> void:
+	if direction == Vector2.ZERO:
+		return
+	if absf(direction.x) > absf(direction.y):
+		_sprite.texture = sprite_right if direction.x > 0.0 else sprite_left
+	else:
+		_sprite.texture = sprite_down if direction.y > 0.0 else sprite_up
 
 
 func _unhandled_input(event: InputEvent) -> void:

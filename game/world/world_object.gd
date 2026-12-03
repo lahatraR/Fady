@@ -13,12 +13,15 @@ const GROUP := &"world_objects"
 @export var subject: StringName
 ## Le nom affiché au-dessus de l'objet et en titre du menu.
 @export var display_name := ""
-## La couleur du carré qui le représente (en attendant de vrais dessins).
+## Le dessin de l'objet (32 × 32, pieds en bas). Glisse un PNG de game/art/ ici, dans l'Inspecteur.
+@export var texture: Texture2D
+## La couleur du carré affiché quand l'objet n'a pas encore de dessin.
 @export var color := Color.WHITE
 ## Les choix proposés au joueur.
 @export var options: Array[ActOption] = []
 
 @onready var _body: ColorRect = $Body
+@onready var _sprite: Sprite2D = $Sprite
 @onready var _name_label: Label = $Name
 
 
@@ -26,8 +29,16 @@ func _ready() -> void:
 	# super() exécute d'abord le _ready() d'Interactable (portée, message « E »).
 	super()
 	add_to_group(GROUP)
-	_body.color = color
 	_name_label.text = display_name
+	if texture == null:
+		# Pas encore de dessin : le carré de couleur reste, l'objet est quand même jouable.
+		_body.color = color
+		_sprite.hide()
+		return
+	PixelArt.setup_sprite(_sprite, texture)
+	_body.hide()
+	# Le nom passe au-dessus de la tête du dessin, qui est plus haut que le carré.
+	_name_label.position.y = -PixelArt.height_above_feet() - _name_label.size.y - 2
 
 
 ## Les choix possibles en ce moment (certains demandent de porter un objet).

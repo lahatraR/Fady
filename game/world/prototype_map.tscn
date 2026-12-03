@@ -8,6 +8,28 @@
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="6_hud"]
 [ext_resource type="PackedScene" path="res://world/world_object.tscn" id="7_world_object"]
 [ext_resource type="Script" uid="uid://bkybjgsyndpg8" path="res://world/act_option.gd" id="8_act_option"]
+[ext_resource type="PackedScene" path="res://world/decor.tscn" id="9_decor"]
+[ext_resource type="Script" path="res://world/clue_prop.gd" id="10_clue_prop"]
+[ext_resource type="Texture2D" path="res://art/ground/ground_village.png" id="t_ground_village"]
+[ext_resource type="Texture2D" path="res://art/ground/ground_forest.png" id="t_ground_forest"]
+[ext_resource type="Texture2D" path="res://art/ground/ground_sacred.png" id="t_ground_sacred"]
+[ext_resource type="Texture2D" path="res://art/ground/water.png" id="t_water"]
+[ext_resource type="Texture2D" path="res://art/characters/ombiasy.png" id="t_ombiasy"]
+[ext_resource type="Texture2D" path="res://art/characters/elder.png" id="t_elder"]
+[ext_resource type="Texture2D" path="res://art/characters/villager.png" id="t_villager"]
+[ext_resource type="Texture2D" path="res://art/characters/lemur.png" id="t_lemur"]
+[ext_resource type="Texture2D" path="res://art/characters/fosa.png" id="t_fosa"]
+[ext_resource type="Texture2D" path="res://art/objects/tomb.png" id="t_tomb"]
+[ext_resource type="Texture2D" path="res://art/objects/field.png" id="t_field"]
+[ext_resource type="Texture2D" path="res://art/objects/hive.png" id="t_hive"]
+[ext_resource type="Texture2D" path="res://art/objects/altar.png" id="t_altar"]
+[ext_resource type="Texture2D" path="res://art/objects/house.png" id="t_house"]
+[ext_resource type="Texture2D" path="res://art/objects/tree.png" id="t_tree"]
+[ext_resource type="Texture2D" path="res://art/objects/tree_giant.png" id="t_tree_giant"]
+[ext_resource type="Texture2D" path="res://art/objects/fern.png" id="t_fern"]
+[ext_resource type="Texture2D" path="res://art/objects/sandals.png" id="t_sandals"]
+[ext_resource type="Texture2D" path="res://art/objects/honey_pot.png" id="t_honey_pot"]
+[ext_resource type="Texture2D" path="res://art/objects/offering_fruits.png" id="t_offering_fruits"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_river"]
 size = Vector2(60, 1000)
@@ -175,79 +197,87 @@ size = Vector2(1680, 40)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_v"]
 size = Vector2(40, 1080)
 
-[node name="PrototypeMap" type="Node2D" unique_id=1781478215]
+[node name="PrototypeMap" type="Node2D"]
 script = ExtResource("1_map")
 
-[node name="Tint" type="CanvasModulate" parent="." unique_id=1252915465]
+[node name="Tint" type="CanvasModulate" parent="."]
 
-[node name="WorldClock" type="Node" parent="." unique_id=1296310094 node_paths=PackedStringArray("tint")]
+[node name="WorldClock" type="Node" parent="." node_paths=PackedStringArray("tint")]
 unique_name_in_owner = true
 script = ExtResource("2_clock")
 tint = NodePath("../Tint")
 
-[node name="Ground" type="Node2D" parent="." unique_id=806995249]
+[node name="Ground" type="Node2D" parent="."]
 
-[node name="Village" type="ColorRect" parent="Ground" unique_id=1329480927]
-offset_right = 570.0
-offset_bottom = 1000.0
+[node name="Village" type="TextureRect" parent="Ground"]
+offset_right = 285.0
+offset_bottom = 500.0
+scale = Vector2(2, 2)
 mouse_filter = 2
-color = Color(0.55, 0.45, 0.32, 1)
+texture = ExtResource("t_ground_village")
+expand_mode = 1
+stretch_mode = 1
 
-[node name="VillageName" type="Label" parent="Ground" unique_id=2042121697]
+[node name="VillageName" type="Label" parent="Ground"]
 offset_left = 40.0
-offset_top = 60.0
+offset_top = 40.0
 offset_right = 300.0
-offset_bottom = 100.0
+offset_bottom = 80.0
 theme_override_font_sizes/font_size = 28
 text = "Village"
 
-[node name="Forest" type="ColorRect" parent="Ground" unique_id=1797589923]
+[node name="Forest" type="TextureRect" parent="Ground"]
 offset_left = 630.0
-offset_right = 1600.0
-offset_bottom = 1000.0
+offset_right = 1115.0
+offset_bottom = 500.0
+scale = Vector2(2, 2)
 mouse_filter = 2
-color = Color(0.2, 0.38, 0.22, 1)
+texture = ExtResource("t_ground_forest")
+expand_mode = 1
+stretch_mode = 1
 
-[node name="ForestName" type="Label" parent="Ground" unique_id=2098632026]
+[node name="ForestName" type="Label" parent="Ground"]
 offset_left = 680.0
-offset_top = 60.0
+offset_top = 40.0
 offset_right = 1000.0
-offset_bottom = 100.0
+offset_bottom = 80.0
 theme_override_font_sizes/font_size = 28
 text = "Forêt de l'Est"
 
-[node name="River" type="Area2D" parent="." unique_id=2074892789]
+[node name="River" type="Area2D" parent="."]
 position = Vector2(600, 500)
 script = ExtResource("3_zone")
 verb = 5
 target = &"river"
 
-[node name="Water" type="ColorRect" parent="River" unique_id=990983587]
+[node name="Water" type="TextureRect" parent="River"]
 offset_left = -30.0
 offset_top = -500.0
-offset_right = 30.0
-offset_bottom = 500.0
+scale = Vector2(2, 2)
 mouse_filter = 2
-color = Color(0.22, 0.42, 0.75, 1)
+texture = ExtResource("t_water")
+expand_mode = 1
+stretch_mode = 1
 
-[node name="Shape" type="CollisionShape2D" parent="River" unique_id=419139299]
+[node name="Shape" type="CollisionShape2D" parent="River"]
 shape = SubResource("RectangleShape2D_river")
 
-[node name="SacredWood" type="Area2D" parent="." unique_id=469656574]
+[node name="SacredWood" type="Area2D" parent="."]
 position = Vector2(1300, 550)
 script = ExtResource("3_zone")
 target = &"sacred_wood"
 sacred_place = true
 
-[node name="Floor" type="ColorRect" parent="SacredWood" unique_id=1643706548]
+[node name="Floor" type="TextureRect" parent="SacredWood"]
 offset_left = -150.0
 offset_top = -200.0
-offset_right = 150.0
-offset_bottom = 200.0
+scale = Vector2(2, 2)
 mouse_filter = 2
-color = Color(0.08, 0.2, 0.12, 1)
+texture = ExtResource("t_ground_sacred")
+expand_mode = 1
+stretch_mode = 1
 
-[node name="Name" type="Label" parent="SacredWood" unique_id=866338532]
+[node name="Name" type="Label" parent="SacredWood"]
 offset_left = -140.0
 offset_top = -190.0
 offset_right = 140.0
@@ -256,146 +286,303 @@ theme_override_font_sizes/font_size = 20
 text = "Bois sacré"
 horizontal_alignment = 1
 
-[node name="Shape" type="CollisionShape2D" parent="SacredWood" unique_id=2066704767]
+[node name="Shape" type="CollisionShape2D" parent="SacredWood"]
 shape = SubResource("RectangleShape2D_sacred_wood")
 
-[node name="Ombiasy" type="Area2D" parent="." unique_id=618879039 node_paths=PackedStringArray("prompt_label")]
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Ombiasy" type="Area2D" parent="World" node_paths=PackedStringArray("prompt_label")]
 unique_name_in_owner = true
 position = Vector2(300, 300)
 script = ExtResource("4_interactable")
 prompt = "E : consulter le sikidy"
 prompt_label = NodePath("Prompt")
 
-[node name="Body" type="ColorRect" parent="Ombiasy" unique_id=1549374303]
-offset_left = -16.0
-offset_top = -16.0
-offset_right = 16.0
-offset_bottom = 16.0
-mouse_filter = 2
-color = Color(0.6, 0.35, 0.7, 1)
+[node name="Sprite" type="Sprite2D" parent="World/Ombiasy"]
+scale = Vector2(2, 2)
+texture = ExtResource("t_ombiasy")
+centered = false
+offset = Vector2(-16, -29)
 
-[node name="Name" type="Label" parent="Ombiasy" unique_id=1797223197]
+[node name="Name" type="Label" parent="World/Ombiasy"]
 offset_left = -60.0
-offset_top = -48.0
+offset_top = -84.0
 offset_right = 60.0
-offset_bottom = -22.0
+offset_bottom = -60.0
 text = "Ombiasy"
 horizontal_alignment = 1
 
-[node name="Prompt" type="Label" parent="Ombiasy" unique_id=1653291920]
+[node name="Prompt" type="Label" parent="World/Ombiasy"]
 offset_left = -120.0
-offset_top = 22.0
+offset_top = 8.0
 offset_right = 120.0
-offset_bottom = 48.0
+offset_bottom = 32.0
 horizontal_alignment = 1
 
-[node name="Shape" type="CollisionShape2D" parent="Ombiasy" unique_id=1031046931]
+[node name="Shape" type="CollisionShape2D" parent="World/Ombiasy"]
 shape = SubResource("CircleShape2D_ombiasy")
 
-[node name="Objects" type="Node2D" parent="." unique_id=2110082640]
+[node name="Objects" type="Node2D" parent="World"]
+y_sort_enabled = true
 
-[node name="Tomb" parent="Objects" unique_id=1771551436 instance=ExtResource("7_world_object")]
+[node name="Tomb" parent="World/Objects" instance=ExtResource("7_world_object")]
 position = Vector2(470, 170)
 subject = &"tomb"
 display_name = "Tombeau"
+texture = ExtResource("t_tomb")
 color = Color(0.75, 0.75, 0.75, 1)
 options = Array[ExtResource("8_act_option")]([SubResource("ActOption_tomb_observe"), SubResource("ActOption_tomb_point"), SubResource("ActOption_tomb_touch")])
 
-[node name="Elder" parent="Objects" unique_id=996596592 instance=ExtResource("7_world_object")]
+[node name="Elder" parent="World/Objects" instance=ExtResource("7_world_object")]
 position = Vector2(140, 760)
 subject = &"elder"
 display_name = "Ancien"
+texture = ExtResource("t_elder")
 color = Color(0.9, 0.6, 0.4, 1)
 options = Array[ExtResource("8_act_option")]([SubResource("ActOption_elder_listen"), SubResource("ActOption_elder_interrupt"), SubResource("ActOption_elder_give"), SubResource("ActOption_elder_give_left")])
 
-[node name="Field" parent="Objects" unique_id=1115415898 instance=ExtResource("7_world_object")]
+[node name="Field" parent="World/Objects" instance=ExtResource("7_world_object")]
 position = Vector2(420, 820)
 subject = &"field"
 display_name = "Rizière"
+texture = ExtResource("t_field")
 color = Color(0.6, 0.8, 0.3, 1)
 options = Array[ExtResource("8_act_option")]([SubResource("ActOption_field_observe"), SubResource("ActOption_field_dig")])
 
-[node name="Lemur" parent="Objects" unique_id=616067250 instance=ExtResource("7_world_object")]
+[node name="Lemur" parent="World/Objects" instance=ExtResource("7_world_object")]
 position = Vector2(860, 280)
 subject = &"lemur"
 display_name = "Lémurien"
+texture = ExtResource("t_lemur")
 color = Color(0.9, 0.9, 0.85, 1)
 options = Array[ExtResource("8_act_option")]([SubResource("ActOption_lemur_observe"), SubResource("ActOption_lemur_kill"), SubResource("ActOption_lemur_touch")])
 
-[node name="Fosa" parent="Objects" unique_id=857287376 instance=ExtResource("7_world_object")]
+[node name="Fosa" parent="World/Objects" instance=ExtResource("7_world_object")]
 position = Vector2(1000, 860)
 subject = &"fosa"
 display_name = "Fosa"
+texture = ExtResource("t_fosa")
 color = Color(0.65, 0.35, 0.2, 1)
 options = Array[ExtResource("8_act_option")]([SubResource("ActOption_fosa_kill")])
 
-[node name="Hive" parent="Objects" unique_id=186974167 instance=ExtResource("7_world_object")]
+[node name="Hive" parent="World/Objects" instance=ExtResource("7_world_object")]
 position = Vector2(780, 640)
 subject = &"honey"
 display_name = "Ruche"
+texture = ExtResource("t_hive")
 color = Color(0.95, 0.75, 0.2, 1)
 options = Array[ExtResource("8_act_option")]([SubResource("ActOption_hive_take"), SubResource("ActOption_hive_eat"), SubResource("ActOption_hive_put_back")])
 
-[node name="Altar" parent="Objects" unique_id=1208856809 instance=ExtResource("7_world_object")]
+[node name="Altar" parent="World/Objects" instance=ExtResource("7_world_object")]
 position = Vector2(1300, 640)
 subject = &"altar"
 display_name = "Pierre des esprits"
+texture = ExtResource("t_altar")
 color = Color(0.5, 0.5, 0.6, 1)
 options = Array[ExtResource("8_act_option")]([SubResource("ActOption_altar_observe"), SubResource("ActOption_altar_say"), SubResource("ActOption_altar_touch")])
 
-[node name="SacredWoodEdge" parent="Objects" instance=ExtResource("7_world_object")]
+[node name="SacredWoodEdge" parent="World/Objects" instance=ExtResource("7_world_object")]
 position = Vector2(1110, 790)
 display_name = "Orée du bois sacré"
+texture = ExtResource("t_tree")
 color = Color(0.45, 0.55, 0.45, 1)
 options = Array[ExtResource("8_act_option")]([SubResource("ActOption_edge_observe")])
 
-[node name="RiverBank" parent="Objects" instance=ExtResource("7_world_object")]
+[node name="RiverBank" parent="World/Objects" instance=ExtResource("7_world_object")]
 position = Vector2(530, 640)
 display_name = "Berge"
+texture = ExtResource("t_fern")
 color = Color(0.5, 0.6, 0.7, 1)
 options = Array[ExtResource("8_act_option")]([SubResource("ActOption_bank_observe")])
 
-[node name="ForestEdge" parent="Objects" instance=ExtResource("7_world_object")]
+[node name="ForestEdge" parent="World/Objects" instance=ExtResource("7_world_object")]
 position = Vector2(700, 420)
 display_name = "Lisière"
+texture = ExtResource("t_fern")
 color = Color(0.4, 0.55, 0.35, 1)
 options = Array[ExtResource("8_act_option")]([SubResource("ActOption_forest_edge_observe")])
 
-[node name="VillageSquare" parent="Objects" instance=ExtResource("7_world_object")]
+[node name="VillageSquare" parent="World/Objects" instance=ExtResource("7_world_object")]
 position = Vector2(330, 560)
 display_name = "Place du village"
+texture = ExtResource("t_villager")
 color = Color(0.7, 0.6, 0.45, 1)
 options = Array[ExtResource("8_act_option")]([SubResource("ActOption_square_observe")])
 
-[node name="Walls" type="StaticBody2D" parent="." unique_id=2109986935]
+[node name="Decor" type="Node2D" parent="World"]
+y_sort_enabled = true
 
-[node name="Top" type="CollisionShape2D" parent="Walls" unique_id=633836706]
-position = Vector2(800, -20)
-shape = SubResource("RectangleShape2D_wall_h")
+[node name="HouseA" parent="World/Decor" instance=ExtResource("9_decor")]
+position = Vector2(80, 260)
+texture = ExtResource("t_house")
+pixel_scale = 3
+footprint = Vector2(24, 8)
 
-[node name="Bottom" type="CollisionShape2D" parent="Walls" unique_id=791063646]
-position = Vector2(800, 1020)
-shape = SubResource("RectangleShape2D_wall_h")
+[node name="HouseB" parent="World/Decor" instance=ExtResource("9_decor")]
+position = Vector2(195, 240)
+texture = ExtResource("t_house")
+pixel_scale = 3
+footprint = Vector2(24, 8)
 
-[node name="Left" type="CollisionShape2D" parent="Walls" unique_id=319624983]
-position = Vector2(-20, 500)
-shape = SubResource("RectangleShape2D_wall_v")
+[node name="HouseC" parent="World/Decor" instance=ExtResource("9_decor")]
+position = Vector2(470, 975)
+texture = ExtResource("t_house")
+pixel_scale = 3
+footprint = Vector2(24, 8)
 
-[node name="Right" type="CollisionShape2D" parent="Walls" unique_id=1690747429]
-position = Vector2(1620, 500)
-shape = SubResource("RectangleShape2D_wall_v")
+[node name="VillageTreeA" parent="World/Decor" instance=ExtResource("9_decor")]
+position = Vector2(40, 420)
+texture = ExtResource("t_tree")
+pixel_scale = 3
+footprint = Vector2(6, 4)
 
-[node name="Player" parent="." unique_id=261728376 node_paths=PackedStringArray("clock") instance=ExtResource("5_player")]
+[node name="VillageTreeB" parent="World/Decor" instance=ExtResource("9_decor")]
+position = Vector2(520, 420)
+texture = ExtResource("t_tree")
+pixel_scale = 3
+footprint = Vector2(6, 4)
+
+[node name="VillageTreeC" parent="World/Decor" instance=ExtResource("9_decor")]
+position = Vector2(260, 930)
+texture = ExtResource("t_tree")
+pixel_scale = 3
+footprint = Vector2(6, 4)
+
+[node name="GiantTreeA" parent="World/Decor" instance=ExtResource("9_decor")]
+position = Vector2(720, 190)
+texture = ExtResource("t_tree_giant")
+pixel_scale = 4
+footprint = Vector2(10, 4)
+
+[node name="GiantTreeB" parent="World/Decor" instance=ExtResource("9_decor")]
+position = Vector2(1050, 140)
+texture = ExtResource("t_tree_giant")
+pixel_scale = 4
+footprint = Vector2(10, 4)
+
+[node name="GiantTreeC" parent="World/Decor" instance=ExtResource("9_decor")]
+position = Vector2(1530, 230)
+texture = ExtResource("t_tree_giant")
+pixel_scale = 4
+footprint = Vector2(10, 4)
+
+[node name="ForestTreeA" parent="World/Decor" instance=ExtResource("9_decor")]
+position = Vector2(980, 380)
+texture = ExtResource("t_tree")
+pixel_scale = 3
+footprint = Vector2(6, 4)
+
+[node name="ForestTreeB" parent="World/Decor" instance=ExtResource("9_decor")]
+position = Vector2(1540, 830)
+texture = ExtResource("t_tree")
+pixel_scale = 3
+footprint = Vector2(6, 4)
+
+[node name="ForestTreeC" parent="World/Decor" instance=ExtResource("9_decor")]
+position = Vector2(1300, 900)
+texture = ExtResource("t_tree")
+pixel_scale = 3
+footprint = Vector2(6, 4)
+
+[node name="ForestTreeD" parent="World/Decor" instance=ExtResource("9_decor")]
+position = Vector2(820, 920)
+texture = ExtResource("t_tree")
+pixel_scale = 3
+footprint = Vector2(6, 4)
+
+[node name="SacredTreeA" parent="World/Decor" instance=ExtResource("9_decor")]
+position = Vector2(1185, 520)
+texture = ExtResource("t_tree")
+pixel_scale = 3
+footprint = Vector2(6, 4)
+
+[node name="SacredTreeB" parent="World/Decor" instance=ExtResource("9_decor")]
+position = Vector2(1410, 720)
+texture = ExtResource("t_tree")
+pixel_scale = 3
+footprint = Vector2(6, 4)
+
+[node name="FernA" parent="World/Decor" instance=ExtResource("9_decor")]
+position = Vector2(680, 560)
+texture = ExtResource("t_fern")
+footprint = Vector2(0, 0)
+
+[node name="FernB" parent="World/Decor" instance=ExtResource("9_decor")]
+position = Vector2(950, 700)
+texture = ExtResource("t_fern")
+footprint = Vector2(0, 0)
+
+[node name="FernC" parent="World/Decor" instance=ExtResource("9_decor")]
+position = Vector2(1220, 640)
+texture = ExtResource("t_fern")
+footprint = Vector2(0, 0)
+
+[node name="FernD" parent="World/Decor" instance=ExtResource("9_decor")]
+position = Vector2(1440, 460)
+texture = ExtResource("t_fern")
+footprint = Vector2(0, 0)
+
+[node name="FernE" parent="World/Decor" instance=ExtResource("9_decor")]
+position = Vector2(760, 320)
+texture = ExtResource("t_fern")
+footprint = Vector2(0, 0)
+
+[node name="FernF" parent="World/Decor" instance=ExtResource("9_decor")]
+position = Vector2(1560, 520)
+texture = ExtResource("t_fern")
+footprint = Vector2(0, 0)
+
+[node name="Props" type="Node2D" parent="World"]
+y_sort_enabled = true
+
+[node name="Sandals" type="Sprite2D" parent="World/Props"]
+position = Vector2(1165, 785)
+texture = ExtResource("t_sandals")
+script = ExtResource("10_clue_prop")
+fady_id = &"no_shoes_in_sacred_wood"
+
+[node name="HoneyPot" type="Sprite2D" parent="World/Props"]
+position = Vector2(548, 690)
+texture = ExtResource("t_honey_pot")
+script = ExtResource("10_clue_prop")
+fady_id = &"no_crossing_river_with_honey"
+
+[node name="OfferingFruits" type="Sprite2D" parent="World/Props"]
+position = Vector2(895, 305)
+texture = ExtResource("t_offering_fruits")
+script = ExtResource("10_clue_prop")
+fady_id = &"no_killing_lemurs"
+
+[node name="Player" parent="World" node_paths=PackedStringArray("clock") instance=ExtResource("5_player")]
 unique_name_in_owner = true
 position = Vector2(200, 520)
-clock = NodePath("../WorldClock")
+clock = NodePath("../../WorldClock")
 
-[node name="Camera" type="Camera2D" parent="Player" unique_id=159876208]
+[node name="Camera" type="Camera2D" parent="World/Player"]
 limit_left = 0
 limit_top = 0
 limit_right = 1600
 limit_bottom = 1000
 position_smoothing_enabled = true
 
-[node name="Hud" parent="." unique_id=478276053 instance=ExtResource("6_hud")]
+[node name="Walls" type="StaticBody2D" parent="."]
+
+[node name="Top" type="CollisionShape2D" parent="Walls"]
+position = Vector2(800, -20)
+shape = SubResource("RectangleShape2D_wall_h")
+
+[node name="Bottom" type="CollisionShape2D" parent="Walls"]
+position = Vector2(800, 1020)
+shape = SubResource("RectangleShape2D_wall_h")
+
+[node name="Left" type="CollisionShape2D" parent="Walls"]
+position = Vector2(-20, 500)
+shape = SubResource("RectangleShape2D_wall_v")
+
+[node name="Right" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1620, 500)
+shape = SubResource("RectangleShape2D_wall_v")
+
+[node name="Hud" parent="." instance=ExtResource("6_hud")]
 unique_name_in_owner = true

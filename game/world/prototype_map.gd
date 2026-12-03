@@ -39,7 +39,7 @@ func _ready() -> void:
 	# bind() ajoute l'objet à l'appel, pour savoir LEQUEL a été utilisé.
 	for object: WorldObject in get_tree().get_nodes_in_group(WorldObject.GROUP):
 		object.interacted.connect(_on_world_object_interacted.bind(object))
-	_build_clue_board()
+	_place_clues()
 	_check_clue_spots()
 	_refresh_status()
 	_hud.notify("Bienvenue au village. Des fady secrets pèsent sur la forêt.")
@@ -74,10 +74,19 @@ func _on_act_chosen(option: ActOption) -> void:
 	_current_object.perform(option, _player)
 
 
-## Range les indices des fady tirés pour cette partie, endroit par endroit.
-func _build_clue_board() -> void:
+## Place les indices des fady tirés pour cette partie : les indices écrits, rangés endroit
+## par endroit, et les objets-indices du décor, qui n'apparaissent que pour un fady actif.
+func _place_clues() -> void:
 	var active_fady: Array[FadyDefinition] = FadyEngine.active_fady
 	_clues = ClueBoard.new(active_fady)
+	var active_ids: Array[StringName] = []
+	for fady: FadyDefinition in active_fady:
+		active_ids.append(fady.id)
+	var catalog: FadyCatalog = FadyEngine.catalog
+	for prop: ClueProp in get_tree().get_nodes_in_group(ClueProp.GROUP):
+		if catalog.get_fady(prop.fady_id) == null:
+			push_warning("Objet-indice « %s » lié à un fady inconnu : « %s »" % [prop.name, prop.fady_id])
+		prop.reveal_if_active(active_ids)
 
 
 ## Contrôle qualité des données : un indice du catalogue dont l'endroit n'existe pas sur
