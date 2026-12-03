@@ -9,7 +9,11 @@
 			"trigger": { "verb": "POINT_AT", "target": "tomb" },
 			"hasina_reward": 2,
 			"tody_weight": 3,
-			"draw_weight": 1.0
+			"draw_weight": 1.0,
+			"clues": [
+				{ "spot": "tomb", "text": "Un villageois passe devant le tombeau, le poing fermé contre la poitrine." },
+				{ "spot": "elder", "text": "« Ceux qui reposent voient tout ce qu'on leur désigne. »" }
+			]
 		},
 		{
 			"id": "no_shoes_in_sacred_wood",
@@ -19,7 +23,11 @@
 			"trigger": { "verb": "ENTER", "target": "sacred_wood", "circumstances": ["WEARING_SHOES"] },
 			"hasina_reward": 3,
 			"tody_weight": 2,
-			"draw_weight": 1.0
+			"draw_weight": 1.0,
+			"clues": [
+				{ "spot": "sacred_wood_edge", "text": "Des sandales sont alignées à l'orée du bois sacré, comme si leurs propriétaires étaient entrés sans elles." },
+				{ "spot": "elder", "text": "« La terre sacrée veut sentir ceux qui la foulent. »" }
+			]
 		},
 		{
 			"id": "no_digging_on_sacred_day",
@@ -29,7 +37,11 @@
 			"trigger": { "verb": "DIG", "circumstances": ["SACRED_DAY"] },
 			"hasina_reward": 2,
 			"tody_weight": 2,
-			"draw_weight": 1.0
+			"draw_weight": 1.0,
+			"clues": [
+				{ "spot": "field", "text": "Un bâton planté dans la rizière porte une encoche tous les trois jours. Les outils sont rangés à côté." },
+				{ "spot": "elder", "text": "« Il est des jours où la terre se repose, comme les hommes. »" }
+			]
 		},
 		{
 			"id": "no_whistling_at_night",
@@ -39,7 +51,11 @@
 			"trigger": { "verb": "WHISTLE", "circumstances": ["NIGHT"] },
 			"hasina_reward": 2,
 			"tody_weight": 1,
-			"draw_weight": 1.5
+			"draw_weight": 1.5,
+			"clues": [
+				{ "spot": "forest_edge", "text": "Un enfant sifflote en jouant à la lisière… et se tait d'un coup quand le soleil disparaît." },
+				{ "spot": "elder", "text": "« La nuit, la forêt écoute. Ne l'appelle pas. »" }
+			]
 		},
 		{
 			"id": "no_crossing_river_with_honey",
@@ -49,7 +65,11 @@
 			"trigger": { "verb": "CROSS", "target": "river", "item": "honey" },
 			"hasina_reward": 3,
 			"tody_weight": 2,
-			"draw_weight": 1.0
+			"draw_weight": 1.0,
+			"clues": [
+				{ "spot": "river_bank", "text": "Sur la berge, un pot de miel a été posé, intact, juste avant le gué." },
+				{ "spot": "elder", "text": "« L'eau n'aime pas ce qui est trop doux. »" }
+			]
 		},
 		{
 			"id": "no_giving_with_left_hand",
@@ -59,7 +79,11 @@
 			"trigger": { "verb": "GIVE", "circumstances": ["LEFT_HAND"] },
 			"hasina_reward": 1,
 			"tody_weight": 1,
-			"draw_weight": 1.0
+			"draw_weight": 1.0,
+			"clues": [
+				{ "spot": "village_square", "text": "Sur la place, chacun tend ce qu'il donne de la main droite, la gauche posée sur l'avant-bras." },
+				{ "spot": "elder", "text": "« Une main offre, l'autre se tait. »" }
+			]
 		},
 		{
 			"id": "no_killing_lemurs",
@@ -69,7 +93,11 @@
 			"trigger": { "verb": "KILL", "target": "lemur" },
 			"hasina_reward": 4,
 			"tody_weight": 4,
-			"draw_weight": 1.0
+			"draw_weight": 1.0,
+			"clues": [
+				{ "spot": "lemur", "text": "Des fruits frais sont déposés au pied de l'arbre du lémurien, comme une offrande." },
+				{ "spot": "elder", "text": "« Celui qui nous ressemble, là-haut dans les arbres, veille sur nous. »" }
+			]
 		},
 		{
 			"id": "no_naming_spirits",
@@ -79,7 +107,11 @@
 			"trigger": { "verb": "SAY", "target": "spirit_name" },
 			"hasina_reward": 3,
 			"tody_weight": 3,
-			"draw_weight": 1.0
+			"draw_weight": 1.0,
+			"clues": [
+				{ "spot": "altar", "text": "Sur la pierre, des noms ont été gravés, puis effacés avec soin." },
+				{ "spot": "elder", "text": "« Certains noms ne se disent qu'en silence. »" }
+			]
 		},
 		{
 			"id": "no_turning_back_from_sacred_place",
@@ -89,7 +121,11 @@
 			"trigger": { "verb": "TURN_BACK", "circumstances": ["LEAVING_SACRED_PLACE"] },
 			"hasina_reward": 2,
 			"tody_weight": 2,
-			"draw_weight": 1.0
+			"draw_weight": 1.0,
+			"clues": [
+				{ "spot": "sacred_wood_edge", "text": "Un villageois sort du bois sacré d'un pas régulier, sans jamais regarder derrière lui." },
+				{ "spot": "elder", "text": "« Ce qu'on laisse aux ancêtres, on ne le regarde pas partir. »" }
+			]
 		},
 		{
 			"id": "no_interrupting_elders",
@@ -99,7 +135,11 @@
 			"trigger": { "verb": "INTERRUPT", "target": "elder" },
 			"hasina_reward": 1,
 			"tody_weight": 2,
-			"draw_weight": 1.0
+			"draw_weight": 1.0,
+			"clues": [
+				{ "spot": "village_square", "text": "Autour de l'ancien, personne ne répond avant qu'il ait fini sa phrase, pas même les enfants." },
+				{ "spot": "elder", "text": "« La parole des anciens coule comme l'eau : on attend qu'elle arrive. »" }
+			]
 		}
 	]
 }

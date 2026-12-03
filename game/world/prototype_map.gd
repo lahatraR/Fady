@@ -10,6 +10,8 @@ const REGION := &"east_forest"
 var _last_tier: TodyRules.Tier
 ## L'objet du monde dont le menu d'actes est ouvert, ou null.
 var _current_object: WorldObject
+## Les indices laissés par les fady actifs de cette partie.
+var _clues: ClueBoard
 
 @onready var _player: Player = %Player
 @onready var _clock: WorldClock = %WorldClock
@@ -37,6 +39,8 @@ func _ready() -> void:
 	# bind() ajoute l'objet à l'appel, pour savoir LEQUEL a été utilisé.
 	for object: WorldObject in get_tree().get_nodes_in_group(WorldObject.GROUP):
 		object.interacted.connect(_on_world_object_interacted.bind(object))
+	_build_clue_board()
+	_check_clue_spots()
 	_refresh_status()
 	_hud.notify("Bienvenue au village. Des fady secrets pèsent sur la forêt.")
 
@@ -57,10 +61,36 @@ func _on_world_object_interacted(_by: Player, object: WorldObject) -> void:
 
 
 func _on_act_chosen(option: ActOption) -> void:
+	# Un choix d'observation montre l'indice de son endroit, s'il y en a un.
+	var text := option.message
+	if not option.clue_spot.is_empty():
+		var clue := _clues.next_clue(option.clue_spot)
+		if not clue.is_empty():
+			text = clue
+			EventBus.clue_found.emit(clue)
 	# Le message du choix d'abord : si l'acte brise un fady, son message s'affichera dessous.
-	if not option.message.is_empty():
-		_hud.notify(option.message)
+	if not text.is_empty():
+		_hud.notify(text)
 	_current_object.perform(option, _player)
+
+
+## Range les indices des fady tirés pour cette partie, endroit par endroit.
+func _build_clue_board() -> void:
+	var active_fady: Array[FadyDefinition] = FadyEngine.active_fady
+	_clues = ClueBoard.new(active_fady)
+
+
+## Contrôle qualité des données : un indice du catalogue dont l'endroit n'existe pas sur
+## cette carte ne serait jamais vu. On le signale en jaune dans le débogueur.
+func _check_clue_spots() -> void:
+	var known_spots: Array[StringName] = []
+	for object: WorldObject in get_tree().get_nodes_in_group(WorldObject.GROUP):
+		for option: ActOption in object.options:
+			if not option.clue_spot.is_empty() and not known_spots.has(option.clue_spot):
+				known_spots.append(option.clue_spot)
+	var catalog: FadyCatalog = FadyEngine.catalog
+	for spot: StringName in ClueBoard.missing_spots(catalog.all(), known_spots):
+		push_warning("Indice sans endroit sur cette carte : « %s » (faute de frappe dans fady_catalog.json ?)" % spot)
 
 
 func _on_ombiasy_interacted(_by: Player) -> void:

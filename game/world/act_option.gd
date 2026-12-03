@@ -22,6 +22,9 @@ extends Resource
 @export_group("Effets")
 ## Message affiché après le choix (ce que dit un personnage, ce qui se passe...).
 @export_multiline var message := ""
+## Si renseigné, le choix montre l'indice de cet endroit (« sacred_wood_edge », « elder »...)
+## à la place du message. Le message ne sert alors que s'il n'y a pas d'indice ici.
+@export var clue_spot: StringName
 ## L'objet disparaît du monde (une créature tuée...).
 @export var removes_object := false
 ## Le joueur prend cet objet en main, par exemple &"honey".

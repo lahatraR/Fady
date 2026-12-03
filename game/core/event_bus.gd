@@ -34,4 +34,8 @@ signal profile_reset()
 ## Émis par le Sikidy. Écouté par le Notebook, qui garde le journal des consultations.
 signal sikidy_consulted(reading: SikidyReading)
 
+## Le joueur vient de relever un indice dans le monde.
+## Émis par la carte. Écouté par le Notebook, qui garde les indices de la partie.
+signal clue_found(text: String)
+
 @warning_ignore_restore("unused_signal")

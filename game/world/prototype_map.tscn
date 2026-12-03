@@ -34,6 +34,7 @@ script = ExtResource("8_act_option")
 label = "Écouter l'ancien"
 emits_act = false
 message = "L'ancien parle longuement des ancêtres et de la forêt."
+clue_spot = &"elder"
 
 [sub_resource type="Resource" id="ActOption_elder_interrupt"]
 script = ExtResource("8_act_option")
@@ -111,6 +112,62 @@ message = "Le nom résonne entre les arbres."
 script = ExtResource("8_act_option")
 label = "Toucher la pierre"
 message = "La pierre est froide et couverte de mousse."
+
+[sub_resource type="Resource" id="ActOption_tomb_observe"]
+script = ExtResource("8_act_option")
+label = "Observer les alentours du tombeau"
+emits_act = false
+message = "Des herbes sèches poussent autour du tombeau."
+clue_spot = &"tomb"
+
+[sub_resource type="Resource" id="ActOption_field_observe"]
+script = ExtResource("8_act_option")
+label = "Observer la rizière"
+emits_act = false
+message = "L'eau de la rizière reflète le ciel."
+clue_spot = &"field"
+
+[sub_resource type="Resource" id="ActOption_lemur_observe"]
+script = ExtResource("8_act_option")
+label = "Observer l'arbre du lémurien"
+emits_act = false
+message = "Le lémurien mâchonne une feuille, perché sur sa branche."
+clue_spot = &"lemur"
+
+[sub_resource type="Resource" id="ActOption_altar_observe"]
+script = ExtResource("8_act_option")
+label = "Observer la pierre"
+emits_act = false
+message = "La mousse couvre presque toute la pierre."
+clue_spot = &"altar"
+
+[sub_resource type="Resource" id="ActOption_edge_observe"]
+script = ExtResource("8_act_option")
+label = "Observer l'orée du bois"
+emits_act = false
+message = "Les arbres du bois sacré se dressent, immobiles."
+clue_spot = &"sacred_wood_edge"
+
+[sub_resource type="Resource" id="ActOption_bank_observe"]
+script = ExtResource("8_act_option")
+label = "Observer la berge"
+emits_act = false
+message = "L'eau coule doucement sur les galets."
+clue_spot = &"river_bank"
+
+[sub_resource type="Resource" id="ActOption_forest_edge_observe"]
+script = ExtResource("8_act_option")
+label = "Observer la lisière"
+emits_act = false
+message = "Quelques oiseaux chantent à la lisière de la forêt."
+clue_spot = &"forest_edge"
+
+[sub_resource type="Resource" id="ActOption_square_observe"]
+script = ExtResource("8_act_option")
+label = "Observer la place"
+emits_act = false
+message = "Les villageois vaquent à leurs occupations."
+clue_spot = &"village_square"
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
 size = Vector2(1680, 40)
@@ -242,7 +299,7 @@ position = Vector2(470, 170)
 subject = &"tomb"
 display_name = "Tombeau"
 color = Color(0.75, 0.75, 0.75, 1)
-options = Array[ExtResource("8_act_option")]([SubResource("ActOption_tomb_point"), SubResource("ActOption_tomb_touch")])
+options = Array[ExtResource("8_act_option")]([SubResource("ActOption_tomb_observe"), SubResource("ActOption_tomb_point"), SubResource("ActOption_tomb_touch")])
 
 [node name="Elder" parent="Objects" unique_id=996596592 instance=ExtResource("7_world_object")]
 position = Vector2(140, 760)
@@ -256,14 +313,14 @@ position = Vector2(420, 820)
 subject = &"field"
 display_name = "Rizière"
 color = Color(0.6, 0.8, 0.3, 1)
-options = Array[ExtResource("8_act_option")]([SubResource("ActOption_field_dig")])
+options = Array[ExtResource("8_act_option")]([SubResource("ActOption_field_observe"), SubResource("ActOption_field_dig")])
 
 [node name="Lemur" parent="Objects" unique_id=616067250 instance=ExtResource("7_world_object")]
 position = Vector2(860, 280)
 subject = &"lemur"
 display_name = "Lémurien"
 color = Color(0.9, 0.9, 0.85, 1)
-options = Array[ExtResource("8_act_option")]([SubResource("ActOption_lemur_kill"), SubResource("ActOption_lemur_touch")])
+options = Array[ExtResource("8_act_option")]([SubResource("ActOption_lemur_observe"), SubResource("ActOption_lemur_kill"), SubResource("ActOption_lemur_touch")])
 
 [node name="Fosa" parent="Objects" unique_id=857287376 instance=ExtResource("7_world_object")]
 position = Vector2(1000, 860)
@@ -284,7 +341,31 @@ position = Vector2(1300, 640)
 subject = &"altar"
 display_name = "Pierre des esprits"
 color = Color(0.5, 0.5, 0.6, 1)
-options = Array[ExtResource("8_act_option")]([SubResource("ActOption_altar_say"), SubResource("ActOption_altar_touch")])
+options = Array[ExtResource("8_act_option")]([SubResource("ActOption_altar_observe"), SubResource("ActOption_altar_say"), SubResource("ActOption_altar_touch")])
+
+[node name="SacredWoodEdge" parent="Objects" instance=ExtResource("7_world_object")]
+position = Vector2(1110, 790)
+display_name = "Orée du bois sacré"
+color = Color(0.45, 0.55, 0.45, 1)
+options = Array[ExtResource("8_act_option")]([SubResource("ActOption_edge_observe")])
+
+[node name="RiverBank" parent="Objects" instance=ExtResource("7_world_object")]
+position = Vector2(530, 640)
+display_name = "Berge"
+color = Color(0.5, 0.6, 0.7, 1)
+options = Array[ExtResource("8_act_option")]([SubResource("ActOption_bank_observe")])
+
+[node name="ForestEdge" parent="Objects" instance=ExtResource("7_world_object")]
+position = Vector2(700, 420)
+display_name = "Lisière"
+color = Color(0.4, 0.55, 0.35, 1)
+options = Array[ExtResource("8_act_option")]([SubResource("ActOption_forest_edge_observe")])
+
+[node name="VillageSquare" parent="Objects" instance=ExtResource("7_world_object")]
+position = Vector2(330, 560)
+display_name = "Place du village"
+color = Color(0.7, 0.6, 0.45, 1)
+options = Array[ExtResource("8_act_option")]([SubResource("ActOption_square_observe")])
 
 [node name="Walls" type="StaticBody2D" parent="." unique_id=2109986935]
 

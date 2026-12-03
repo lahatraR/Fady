@@ -37,6 +37,13 @@ func get_fady(id: StringName) -> FadyDefinition:
 	return _fady_by_id.get(id)
 
 
+## Tous les fady du catalogue, dans l'ordre du fichier.
+func all() -> Array[FadyDefinition]:
+	var result: Array[FadyDefinition] = []
+	result.assign(_fady_by_id.values())
+	return result
+
+
 func eligible_for_region(region: StringName) -> Array[FadyDefinition]:
 	var eligible: Array[FadyDefinition] = []
 	for fady: FadyDefinition in _fady_by_id.values():

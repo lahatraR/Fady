@@ -1,7 +1,7 @@
 class_name NotebookPanel
 extends PanelContainer
-## L'écran du carnet (GDD, section 6) : les fady confirmés, les hypothèses du joueur, et les
-## réponses du sikidy de la partie.
+## L'écran du carnet (GDD, section 6) : les fady confirmés, les hypothèses du joueur, les
+## indices relevés et les réponses du sikidy de la partie.
 ##
 ## Comme l'écran du sikidy, il ne contient aucune règle : le savoir est dans le Notebook
 ## (autoload). L'écran affiche, et transmet ce que le joueur note ou efface.
@@ -15,6 +15,7 @@ const MUTED_COLOR := Color(0.65, 0.65, 0.65)
 
 @onready var _confirmed_list: VBoxContainer = %ConfirmedList
 @onready var _hypothesis_list: VBoxContainer = %HypothesisList
+@onready var _clue_list: VBoxContainer = %ClueList
 @onready var _reading_list: VBoxContainer = %ReadingList
 @onready var _act_choice: ChoiceMenu = %ActChoice
 @onready var _subject_choice: ChoiceMenu = %SubjectChoice
@@ -97,6 +98,13 @@ func _refresh() -> void:
 		_add_hypothesis_row(index, hypotheses[index])
 	if hypotheses.is_empty():
 		_add_label(_hypothesis_list, GameText.NOTEBOOK_EMPTY, MUTED_COLOR)
+
+	_clear(_clue_list)
+	var clues: Array[String] = Notebook.clues_found
+	for clue: String in clues:
+		_add_label(_clue_list, "•  " + clue)
+	if clues.is_empty():
+		_add_label(_clue_list, GameText.NOTEBOOK_EMPTY, MUTED_COLOR)
 
 	_clear(_reading_list)
 	var readings: Array[SikidyReading] = Notebook.readings

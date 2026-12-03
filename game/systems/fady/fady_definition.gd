@@ -26,6 +26,8 @@ var hasina_reward: int
 var tody_weight: int
 ## Chance relative d'être tiré : un poids de 2.0 sort deux fois plus souvent qu'un poids de 1.0.
 var draw_weight: float
+## Les indices que ce fady laisse dans le monde quand il est actif (facultatif).
+var clues: Array[FadyClue] = []
 
 
 ## Construit un fady depuis son objet JSON. Les problèmes sont notés dans le lecteur :
@@ -42,6 +44,9 @@ static func from_reader(reader: DataReader) -> FadyDefinition:
 	fady.hasina_reward = reader.get_int("hasina_reward")
 	fady.tody_weight = reader.get_int("tody_weight")
 	fady.draw_weight = reader.get_float("draw_weight")
+	# Facultatif : un fady sans indice reste valide (il ne se trahit que par le sikidy).
+	for clue_reader: DataReader in reader.get_object_list("clues", false):
+		fady.clues.append(FadyClue.from_reader(clue_reader))
 	reader.reject_unknown_keys()
 	_check_rules(fady, reader)
 	return fady

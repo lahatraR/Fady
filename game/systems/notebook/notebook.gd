@@ -1,10 +1,11 @@
 extends Node
 ## Le carnet du joueur (autoload « Notebook »), GDD sections 5, 6 et 8.
 ##
-## Il retient trois choses :
+## Il retient quatre choses :
 ## - les fady CONFIRMÉS (brisés, et plus tard révélés par un PNJ) : savoir permanent ;
 ## - les HYPOTHÈSES du joueur (« peut-être : siffler + la nuit ») : conservées aussi ;
-## - le JOURNAL du sikidy de la partie en cours : effacé à chaque nouvelle partie.
+## - le JOURNAL du sikidy et les INDICES relevés pendant la partie en cours : effacés à
+##   chaque nouvelle partie, car les fady tirés changent.
 ##
 ## L'écran du carnet (NotebookPanel) ne fait qu'afficher ce que contient ce système.
 
@@ -14,6 +15,8 @@ const SAVE_SECTION := "notebook"
 var hypotheses: Array[FadyPattern] = []
 ## Les consultations du sikidy de la partie en cours.
 var readings: Array[SikidyReading] = []
+## Les indices relevés pendant la partie en cours, sans doublon, dans l'ordre de découverte.
+var clues_found: Array[String] = []
 
 ## Les fady confirmés. Seules les clés comptent : c'est la façon habituelle
 ## d'écrire un « ensemble » (set) en GDScript.
@@ -24,12 +27,15 @@ func _ready() -> void:
 	_load()
 	EventBus.fady_broken.connect(_on_fady_broken)
 	EventBus.sikidy_consulted.connect(_on_sikidy_consulted)
+	EventBus.clue_found.connect(_on_clue_found)
 	EventBus.profile_reset.connect(_load)
 
 
-## Nouvelle partie : le journal du sikidy repart de zéro. Le savoir, lui, reste.
+## Nouvelle partie : le journal du sikidy et les indices repartent de zéro.
+## Le savoir (fady confirmés, hypothèses), lui, reste.
 func start_run() -> void:
 	readings.clear()
+	clues_found.clear()
 
 
 func is_confirmed(fady_id: StringName) -> bool:
@@ -97,6 +103,11 @@ func _on_sikidy_consulted(reading: SikidyReading) -> void:
 	readings.append(reading)
 
 
+func _on_clue_found(text: String) -> void:
+	if not clues_found.has(text):
+		clues_found.append(text)
+
+
 func _save() -> void:
 	var saved_hypotheses: Array[Dictionary] = []
 	for pattern: FadyPattern in hypotheses:
@@ -111,6 +122,7 @@ func _load() -> void:
 	_confirmed.clear()
 	hypotheses.clear()
 	readings.clear()
+	clues_found.clear()
 	var data: Dictionary = SaveManager.get_section(SAVE_SECTION)
 	if data.is_empty():
 		return
