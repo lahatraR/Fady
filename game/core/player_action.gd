@@ -19,7 +19,9 @@ extends RefCounted
 ## Règle : les with_...() servent à construire l'action AVANT de l'émettre.
 ## On ne modifie jamais une action reçue, d'autres systèmes la lisent aussi.
 
-## Ce que fait le joueur. Ajouter un verbe = ajouter une ligne ici.
+## Ce que fait le joueur. Ajouter un verbe = ajouter une ligne ici, TOUJOURS À LA FIN :
+## les scènes enregistrent un verbe par son numéro (CROSS = 5). En insérer un au milieu
+## décalerait les numéros et changerait en silence l'acte des zones déjà placées.
 enum Verb {
 	ENTER, ## Entrer dans un lieu.
 	TOUCH, ## Toucher quelque chose.
@@ -33,6 +35,7 @@ enum Verb {
 	SAY, ## Prononcer un mot ou un nom.
 	INTERRUPT, ## Couper la parole.
 	TURN_BACK, ## Se retourner.
+	TAKE, ## Prendre, ramasser.
 }
 
 ## Ce qui était vrai au moment de l'acte.

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://ui/hud/hud.gd" id="1_hud"]
 [ext_resource type="PackedScene" path="res://ui/sikidy/sikidy_panel.tscn" id="2_sikidy"]
+[ext_resource type="PackedScene" path="res://ui/act_menu/act_menu.tscn" id="3_act_menu"]
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1_hud")
@@ -45,4 +46,7 @@ theme_override_constants/outline_size = 6
 text = "ZQSD (ou WASD) / flèches : se déplacer   ·   E : interagir   ·   F : siffler   ·   C : chaussures"
 
 [node name="SikidyPanel" parent="." instance=ExtResource("2_sikidy")]
+unique_name_in_owner = true
+
+[node name="ActMenu" parent="." instance=ExtResource("3_act_menu")]
 unique_name_in_owner = true

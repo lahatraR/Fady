@@ -3,7 +3,7 @@ extends Area2D
 ## Quelque chose avec quoi le joueur peut interagir (touche E) quand il est à portée.
 ##
 ## L'objet ne sait pas ce que l'interaction déclenche : il émet le signal « interacted », et
-## c'est la scène qui l'utilise qui décide (ouvrir le sikidy, parler, ramasser...).
+## c'est la scène qui l'utilise qui décide (ouvrir le sikidy, proposer des actes...).
 
 ## Le joueur a appuyé sur E à portée de cet objet.
 signal interacted(player: Player)
@@ -12,6 +12,9 @@ signal interacted(player: Player)
 @export var prompt := "E : interagir"
 ## Le Label qui affiche ce texte (facultatif). Se branche dans l'Inspecteur.
 @export var prompt_label: Label
+
+## Le joueur actuellement à portée, ou null.
+var _player_in_range: Player
 
 
 func _ready() -> void:
@@ -22,6 +25,14 @@ func _ready() -> void:
 		prompt_label.hide()
 
 
+## Appelé quand le nœud quitte l'arbre (objet supprimé, scène fermée...). Si le joueur était
+## à portée, on le prévient : sinon il garderait une référence vers un objet disparu.
+func _exit_tree() -> void:
+	if _player_in_range != null:
+		_player_in_range.clear_interactable(self)
+		_player_in_range = null
+
+
 func interact(player: Player) -> void:
 	interacted.emit(player)
 
@@ -30,6 +41,7 @@ func _on_body_entered(body: Node2D) -> void:
 	var player := body as Player
 	if player == null:
 		return
+	_player_in_range = player
 	player.set_interactable(self)
 	if prompt_label != null:
 		prompt_label.show()
@@ -39,6 +51,7 @@ func _on_body_exited(body: Node2D) -> void:
 	var player := body as Player
 	if player == null:
 		return
+	_player_in_range = null
 	player.clear_interactable(self)
 	if prompt_label != null:
 		prompt_label.hide()

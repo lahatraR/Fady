@@ -19,6 +19,7 @@ const VERBS := {
 	PlayerAction.Verb.SAY: "prononcer",
 	PlayerAction.Verb.INTERRUPT: "couper la parole",
 	PlayerAction.Verb.TURN_BACK: "se retourner",
+	PlayerAction.Verb.TAKE: "prendre",
 }
 
 ## Les choses et les êtres que le joueur peut interroger. Liste provisoire : plus tard,
@@ -33,6 +34,8 @@ const SUBJECTS := {
 	&"spirit_name": "nom d'un esprit",
 	&"elder": "ancien",
 	&"villager": "villageois",
+	&"field": "rizière",
+	&"altar": "autel",
 }
 
 const CIRCUMSTANCES := {
@@ -47,8 +50,13 @@ const PHASE_DAY := "Jour"
 const PHASE_NIGHT := "Nuit"
 const NIGHT_FALLS := "La nuit tombe sur la forêt."
 const DAY_BREAKS := "Le jour se lève."
+const SACRED_DAY_BREAKS := "Le jour se lève. Aujourd'hui est un jour fady."
+const DAY_NUMBER := "Jour %d"
+const SACRED_DAY_TAG := " (jour fady)"
 const SHOES_ON := "Chaussé"
 const SHOES_OFF := "Pieds nus"
+const HANDS_FREE := "Mains libres"
+const CARRYING := "Porte : %s"
 
 const SIKIDY_ANSWERS := {
 	SikidyRules.Answer.NOT_ASKED: "",

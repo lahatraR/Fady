@@ -1,6 +1,7 @@
 class_name WorldClock
 extends Node
-## L'horloge du monde : alterne le jour et la nuit, et assombrit l'écran la nuit.
+## L'horloge du monde : alterne le jour et la nuit, compte les jours, et assombrit l'écran
+## la nuit. Certains jours du calendrier sont des jours fady.
 
 ## Le jour vient de laisser place à la nuit, ou l'inverse.
 signal phase_changed(is_night: bool)
@@ -13,10 +14,20 @@ const FADE_DURATION := 2.0
 ## Durées en secondes. Réglables dans l'Inspecteur.
 @export var day_duration := 40.0
 @export var night_duration := 25.0
+## Un jour sur combien est un jour fady (3 = le 3e, le 6e, le 9e jour...).
+@export var sacred_day_period := 3
 ## Le nœud qui teinte tout le monde (CanvasModulate) : blanc le jour, bleu sombre la nuit.
 @export var tint: CanvasModulate
 
 var is_night := false
+## Numéro du jour en cours. Il augmente à chaque lever du soleil.
+var day := 1
+## Vrai pendant tout un jour fady, nuit comprise. Une propriété calculée : on la lit comme
+## une variable, mais sa valeur vient de « get ».
+var is_sacred_day: bool:
+	get:
+		return sacred_day_period > 0 and day % sacred_day_period == 0
+
 var _timer := Timer.new()
 
 
@@ -30,6 +41,8 @@ func _ready() -> void:
 
 func _on_timer_timeout() -> void:
 	is_night = not is_night
+	if not is_night:
+		day += 1
 	_start_phase()
 	phase_changed.emit(is_night)
 
