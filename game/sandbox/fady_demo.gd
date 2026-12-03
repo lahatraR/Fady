@@ -38,20 +38,8 @@ func _ready() -> void:
 	EventBus.fady_broken.connect(_on_fady_broken)
 	_sikidy_panel.closed.connect(_print_state)
 	_choices = _build_choices()
-	# Plus tard, un RunManager lancera la partie pour tous les systèmes d'un coup.
-	FadyEngine.start_run(REGION, _rng_for("fady"))
-	TodyManager.start_run(REGION)
-	Sikidy.start_run(_rng_for("sikidy"))
+	Run.start(REGION, SEED)
 	_print_menu()
-
-
-## Un générateur aléatoire par système, tous dérivés de la graine de la partie.
-## Ainsi, consulter le sikidy ne décale pas le tirage des fady, et chaque système
-## reste reproductible même si on en ajoute d'autres plus tard.
-func _rng_for(system: String) -> RandomNumberGenerator:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("%d:%s" % [SEED, system])
-	return rng
 
 
 func _unhandled_input(event: InputEvent) -> void:
