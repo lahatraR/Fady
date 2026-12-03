@@ -57,7 +57,9 @@ func perform(option: ActOption, player: Player) -> void:
 		player.act(option.verb, act_target, option.extra_circumstances)
 	if option.consumes_item:
 		player.carried_item = &""
+		Sfx.play(&"item_drop")
 	if not option.gives_item.is_empty():
 		player.carried_item = option.gives_item
+		Sfx.play(&"item_take")
 	if option.removes_object:
 		queue_free()

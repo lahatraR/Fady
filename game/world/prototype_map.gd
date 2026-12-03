@@ -30,6 +30,8 @@ func _ready() -> void:
 	# Le tody est conservé d'une partie à l'autre : le monde garde, dès le départ, l'ambiance
 	# de son palier. Sans transition : il était déjà ainsi.
 	_effects.show_tier(_last_tier, true)
+	# Même chose pour la musique : elle démarre dans l'humeur du palier, de jour ou de nuit.
+	Music.play_world(_clock.is_night, _last_tier)
 	EventBus.fady_broken.connect(_on_fady_broken)
 	_clock.phase_changed.connect(_on_phase_changed)
 	_player.shoes_changed.connect(_on_player_changed)
@@ -129,8 +131,11 @@ func _on_fady_broken(fady: FadyDefinition, _action: PlayerAction, deliberate: bo
 	if tier != _last_tier:
 		_last_tier = tier
 		message += "\nLe monde change : %s" % TodyRules.tier_name(tier)
-		# Le monde glisse vers l'ambiance du nouveau palier : on VOIT ses transgressions.
+		# Le monde glisse vers l'ambiance du nouveau palier : on VOIT ses transgressions, et on
+		# les ENTEND (la musique change d'humeur, une montée sourde couvre le gong du fady).
 		_effects.show_tier(tier)
+		Music.show_tier(tier)
+		Sfx.play(&"world_changes")
 	# Le choc de la transgression : un éclair rouge fady et l'écran qui tremble.
 	_effects.flash(Palette.FADY_RED)
 	_effects.shake()
@@ -139,6 +144,7 @@ func _on_fady_broken(fady: FadyDefinition, _action: PlayerAction, deliberate: bo
 
 
 func _on_phase_changed(is_night: bool) -> void:
+	Music.set_night(is_night)
 	if is_night:
 		_hud.notify(GameText.NIGHT_FALLS)
 	else:

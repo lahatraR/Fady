@@ -42,11 +42,13 @@ func open() -> void:
 	_refresh()
 	show()
 	UiAnim.pop_in(self)
+	Sfx.play(&"ui_open")
 	_act_column.focus_choice()
 
 
 func close() -> void:
 	hide()
+	Sfx.play(&"ui_close")
 	closed.emit()
 
 

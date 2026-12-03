@@ -1,0 +1,612 @@
+"""Générateur de la musique et des bruitages signature de FADY.
+
+Usage (depuis la racine du dépôt) :
+    python tools/music/generate_music.py                    # écrit les .ogg dans game/audio/
+    python tools/music/generate_music.py --report DOSSIER   # + un rapport (niveaux, spectrogrammes)
+
+Tout est composé et synthétisé ici, à partir de règles de théorie musicale et de graines
+fixes : relancer le script redonne exactement la même musique. Aucune mélodie existante
+n'est reprise. Les morceaux s'inspirent seulement d'AMBIANCES (instruments, tempo, couleur
+des accords) : piano scintillant et rêveur la nuit, petite mélodie pincée et détendue le jour.
+
+Musique adaptative (GDD, section 13 : « la même mélodie se déforme quand le tody monte ») :
+chaque morceau existe en 3 humeurs (paix, malaise, colère), de même durée et de même
+structure. Le jeu les joue toutes ensemble et ne change que leur volume, en fondu.
+
+Un son numérique n'est qu'un tableau de nombres entre -1 et 1 (44 100 par seconde) :
+tout ce fichier fabrique et additionne de tels tableaux avec numpy.
+"""
+from __future__ import annotations
+
+import argparse
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+import soundfile as sf
+from scipy import signal
+
+SAMPLE_RATE = 44100
+REPO_ROOT = Path(__file__).resolve().parents[2]
+MUSIC_DIR = REPO_ROOT / "game" / "audio" / "music"
+SFX_DIR = REPO_ROOT / "game" / "audio" / "generated"
+
+# --- Théorie musicale -------------------------------------------------------------------
+
+## Écarts en demi-tons de chaque degré de la gamme, depuis la tonique.
+MAJOR = (0, 2, 4, 5, 7, 9, 11)
+## Mineur naturel : les 3e, 6e et 7e degrés sont abaissés. Même mélodie, couleurs sombres.
+MINOR = (0, 2, 3, 5, 7, 8, 10)
+
+
+def note_frequency(midi_note: float) -> float:
+    """Fréquence (Hz) d'une note MIDI : 69 = La 440 Hz, +12 = une octave plus haut."""
+    return 440.0 * 2.0 ** ((midi_note - 69.0) / 12.0)
+
+
+def degree_to_midi(degree: int, tonic: int, scale: tuple[int, ...]) -> int:
+    """Degré de gamme (0 = tonique, 7 = tonique à l'octave, -1 = sensible en dessous) -> note MIDI."""
+    return tonic + 12 * (degree // 7) + scale[degree % 7]
+
+
+def chord_degrees(chord: int) -> list[int]:
+    """Les 3 notes d'un accord de la gamme : on empile des tierces (I = degrés 0, 2, 4)."""
+    root = chord - 1
+    return [root, root + 2, root + 4]
+
+
+@dataclass(frozen=True)
+class Note:
+    """Une note de la partition, indépendante de la gamme : c'est ce qui permet de passer la
+    MÊME mélodie de majeur en mineur pour l'humeur « colère »."""
+
+    beat: float  # début, en temps
+    length: float  # durée, en temps
+    degree: int  # degré dans la gamme
+    velocity: float = 1.0  # force (0..1)
+
+
+@dataclass(frozen=True)
+class Mood:
+    """Une humeur du monde. Les mêmes notes, jouées autrement."""
+
+    name: str
+    minor: bool  # gamme mineure au lieu de majeure
+    detune_cents: float  # désaccord aléatoire de chaque note (100 cents = 1 demi-ton)
+    vibrato_cents: float  # ondulation de la hauteur : la mélodie « se déforme »
+    cutoff_hz: float  # filtre passe-bas : plus c'est bas, plus le son est étouffé
+    sparkle: float  # densité des scintillements (0..1)
+    percussion: float  # volume de la percussion (0..1)
+    drone: float  # volume du bourdon grave inquiétant (0..1)
+    wind: float  # volume du vent (0..1)
+    reverb_wet: float  # part de réverbération (l'espace autour du son)
+
+
+MOODS = (
+    Mood("peace", False, 0.0, 0.0, 15000.0, 1.0, 1.0, 0.0, 0.0, 0.28),
+    Mood("unease", False, 12.0, 8.0, 3200.0, 0.5, 0.55, 0.35, 0.0, 0.34),
+    Mood("anger", True, 30.0, 20.0, 1400.0, 0.15, 0.25, 0.7, 0.5, 0.42),
+)
+
+# --- Instruments (synthèse) -------------------------------------------------------------
+
+
+def time_axis(duration: float) -> np.ndarray:
+    return np.arange(int(round(duration * SAMPLE_RATE))) / SAMPLE_RATE
+
+
+def voice_phase(freq: float, t: np.ndarray, vibrato_cents: float = 0.0, rate: float = 5.0) -> np.ndarray:
+    """Phase d'une onde de fréquence freq, avec un vibrato éventuel (la hauteur ondule de
+    ± vibrato_cents, rate fois par seconde). La phase est l'intégrale de la fréquence."""
+    if vibrato_cents == 0.0:
+        return 2.0 * np.pi * freq * t
+    depth = 2.0 ** (vibrato_cents / 1200.0) - 1.0
+    return 2.0 * np.pi * freq * (t + depth * (1.0 - np.cos(2.0 * np.pi * rate * t)) / (2.0 * np.pi * rate))
+
+
+def pluck(freq: float, length_s: float, vibrato: float = 0.0) -> np.ndarray:
+    """Corde pincée, dans l'esprit d'une valiha : les harmoniques aigus s'éteignent plus vite
+    que la note fondamentale, ce qui donne ce « plink » qui s'adoucit."""
+    t = time_axis(length_s + 1.4)
+    phase = voice_phase(freq, t, vibrato)
+    out = np.zeros_like(t)
+    for k in range(1, 9):
+        if k * freq > SAMPLE_RATE / 2.2:
+            break
+        out += (1.0 / k**1.5) * np.sin(k * phase) * np.exp(-t * (2.4 + 1.2 * k))
+    return out * np.minimum(t / 0.004, 1.0)
+
+
+def piano(freq: float, length_s: float, vibrato: float = 0.0) -> np.ndarray:
+    """Piano par synthèse additive : chaque harmonique est un peu plus aigu que prévu
+    (inharmonicité des cordes) et s'éteint plus vite ; deux cordes légèrement désaccordées
+    par note donnent la chaleur. Quand la touche est relâchée, l'étouffoir coupe le son."""
+    t = time_axis(length_s + 1.6)
+    out = np.zeros_like(t)
+    for k in range(1, 11):
+        partial = k * freq * np.sqrt(1.0 + 0.0004 * k * k)
+        if partial > SAMPLE_RATE / 2.2:
+            break
+        decay = (0.7 + 0.45 * k) * (freq / 261.6) ** 0.35
+        for cents in (-0.7, 0.7):
+            detuned = partial * 2.0 ** (cents / 1200.0)
+            out += 0.5 * (1.0 / k**1.4) * np.sin(voice_phase(detuned, t, vibrato)) * np.exp(-decay * t)
+    damper = np.where(t < length_s, 1.0, np.exp(-(t - length_s) * 7.0))
+    return out * damper * np.minimum(t / 0.003, 1.0)
+
+
+def flute(freq: float, length_s: float, vibrato: float = 0.0) -> np.ndarray:
+    """Flûte douce, presque une ocarina : une onde quasi pure, une attaque lente, et un
+    vibrato qui n'arrive qu'après le début de la note, comme chez un vrai flûtiste."""
+    t = time_axis(length_s + 0.3)
+    rate = 5.2
+    swing = freq * (2.0 ** ((7.0 + vibrato) / 1200.0) - 1.0) / rate
+    phase = 2.0 * np.pi * freq * t + np.minimum(t / 0.4, 1.0) * swing * np.sin(2.0 * np.pi * rate * t)
+    tone = np.sin(phase) + 0.18 * np.sin(2.0 * phase) + 0.06 * np.sin(3.0 * phase)
+    envelope = np.minimum(t / 0.06, 1.0) * np.where(t < length_s, 1.0, np.exp(-(t - length_s) * 14.0))
+    return tone * envelope
+
+
+def bell(freq: float, length_s: float = 2.2) -> np.ndarray:
+    """Clochette (synthèse FM) : une onde en module une autre, ce qui crée les harmoniques
+    métalliques d'une cloche. Elles s'éteignent vite, la note pure reste : un scintillement."""
+    t = time_axis(length_s)
+    index = 1.6 * np.exp(-t * 3.0)
+    out = np.sin(2.0 * np.pi * freq * t + index * np.sin(2.0 * np.pi * freq * 3.5 * t)) * np.exp(-t * 2.6)
+    out += 0.2 * np.sin(2.0 * np.pi * freq * 2.0 * t) * np.exp(-t * 4.0)
+    return out * np.minimum(t / 0.002, 1.0)
+
+
+def pad(freqs: list[float], length_s: float, attack: float = 0.9, release: float = 1.4) -> np.ndarray:
+    """Nappe douce : chaque note est jouée 3 fois très légèrement désaccordée (effet chorus),
+    avec une attaque lente. Elle remplit l'espace sans attirer l'attention."""
+    t = time_axis(length_s + release)
+    out = np.zeros_like(t)
+    for freq in freqs:
+        for cents in (-7.0, 0.0, 7.0):
+            f = freq * 2.0 ** (cents / 1200.0)
+            out += np.sin(2 * np.pi * f * t) + 0.15 * np.sin(4 * np.pi * f * t) + 0.05 * np.sin(6 * np.pi * f * t)
+    envelope = np.minimum(t / attack, 1.0) * np.where(t < length_s, 1.0, np.exp(-(t - length_s) * 3.0 / release))
+    return out * envelope / (3.0 * len(freqs))
+
+
+def bass(freq: float, length_s: float) -> np.ndarray:
+    """Basse ronde : une sinusoïde et un peu de son octave, qui décroissent doucement."""
+    t = time_axis(length_s + 0.4)
+    out = np.sin(2 * np.pi * freq * t) + 0.35 * np.sin(4 * np.pi * freq * t) * np.exp(-t * 3.0)
+    envelope = np.minimum(t / 0.01, 1.0) * np.exp(-t * 1.1) * np.where(t < length_s, 1.0, np.exp(-(t - length_s) * 12.0))
+    return out * envelope
+
+
+def kick() -> np.ndarray:
+    """Grosse caisse très douce : une sinusoïde dont la hauteur chute en un éclair."""
+    t = time_axis(0.35)
+    freq = 45.0 + 70.0 * np.exp(-t * 30.0)
+    return np.sin(2.0 * np.pi * np.cumsum(freq) / SAMPLE_RATE) * np.exp(-t * 11.0)
+
+
+def shaker(rng: np.random.Generator) -> np.ndarray:
+    """Petit « tss » : du bruit dont on ne garde que les aigus, très bref."""
+    t = time_axis(0.1)
+    noise = np.diff(rng.standard_normal(len(t)), prepend=0.0)
+    return 0.25 * noise * np.exp(-t * 50.0)
+
+
+def periodic(value: float, loop_s: float) -> float:
+    """Arrondit une fréquence pour qu'elle fasse un nombre ENTIER de cycles sur la boucle :
+    un son continu (bourdon, vent) se raccorde alors sans clic quand la musique reboucle."""
+    return max(1.0, round(value * loop_s)) / loop_s
+
+
+def drone(tonic_freq: float, loop_s: float) -> np.ndarray:
+    """Bourdon grave et instable : la tonique et son triton (l'intervalle le plus tendu),
+    qui battent lentement. Périodique sur la boucle."""
+    t = time_axis(loop_s)
+    f1, f2 = periodic(tonic_freq, loop_s), periodic(tonic_freq * 1.4142, loop_s)
+    lfo = 0.65 + 0.35 * np.sin(2.0 * np.pi * periodic(0.09, loop_s) * t)
+    return lfo * (np.sin(2 * np.pi * f1 * t) + 0.5 * np.sin(2 * np.pi * f2 * t) + 0.4 * np.sin(np.pi * f1 * t))
+
+
+def wind(rng: np.random.Generator, loop_s: float) -> np.ndarray:
+    """Vent : du bruit filtré (on garde les graves et les médiums), fabriqué directement par
+    son spectre (FFT inverse), donc naturellement périodique sur la boucle. Il souffle par vagues."""
+    n = int(round(loop_s * SAMPLE_RATE))
+    freqs = np.fft.rfftfreq(n, 1.0 / SAMPLE_RATE)
+    spectrum = (rng.standard_normal(len(freqs)) + 1j * rng.standard_normal(len(freqs))) / np.sqrt(1.0 + (freqs / 400.0) ** 4)
+    spectrum[0] = 0.0
+    noise = np.fft.irfft(spectrum, n)
+    noise /= np.max(np.abs(noise)) + 1e-9
+    t = np.arange(n) / SAMPLE_RATE
+    swells = 0.55 + 0.45 * np.sin(2.0 * np.pi * periodic(0.07, loop_s) * t) ** 2
+    return noise * swells
+
+
+# --- Composition ------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Song:
+    """Un morceau : sa tonalité, son tempo, sa grille d'accords (un accord par mesure)."""
+
+    name: str
+    tonic: int  # note MIDI de la tonique dans l'octave de la mélodie
+    bpm: float
+    progression: tuple[int, ...]  # degré de l'accord de chaque mesure (1 = I, 6 = vi...)
+    seed: int
+    beats_per_bar: int = 4
+
+    @property
+    def beat_s(self) -> float:
+        return 60.0 / self.bpm
+
+    @property
+    def loop_s(self) -> float:
+        return len(self.progression) * self.beats_per_bar * self.beat_s
+
+
+## Le jour : Fa majeur, 96 battements par minute, des accords simples et lumineux (I vi IV V).
+DAY = Song("day", tonic=65, bpm=96.0, seed=11, progression=(1, 6, 4, 5, 1, 3, 4, 5, 6, 4, 1, 5, 4, 5, 1, 1))
+## La nuit : Mi bémol majeur, plus lent ; la grille commence par IV V iii vi, un enchaînement
+## très employé dans la pop japonaise pour son côté nostalgique.
+NIGHT = Song("night", tonic=63, bpm=72.0, seed=23, progression=(4, 5, 3, 6, 4, 5, 1, 1, 4, 5, 3, 6, 2, 5, 1, 1))
+
+## Rythmes possibles pour une mesure de mélodie (durées en temps, total = 4).
+DAY_RHYTHMS = ((1, 1, 1, 1), (0.5, 0.5, 1, 1, 1), (1, 0.5, 0.5, 2), (1.5, 0.5, 1, 1), (0.5, 0.5, 0.5, 0.5, 2), (2, 1, 1))
+DAY_CADENCES = ((2, 2), (1, 1, 2), (3, 1))
+NIGHT_RHYTHMS = ((2, 1, 1), (1, 1, 2), (1.5, 0.5, 1, 1), (1, 1, 1, 1), (3, 1), (1.5, 0.5, 2))
+NIGHT_CADENCES = ((4,), (2, 2), (3, 1))
+## Le jour, les notes de passage restent dans la gamme pentatonique (sans 4e ni 7e degré) :
+## c'est ce qui donne ce côté simple, joyeux et sans tension.
+DAY_PASSING = {0, 1, 2, 4, 5}
+
+
+## Tessiture de la mélodie, en degrés : de la tonique à la tierce de l'octave au-dessus.
+LOWEST, HIGHEST = 0, 9
+
+
+def chord_tones_near(target: float, chord: int) -> list[int]:
+    """Les notes de l'accord (dans toutes les octaves de la tessiture), de la plus proche
+    de target à la plus lointaine."""
+    candidates = [d + 7 * octave for d in chord_degrees(chord) for octave in (-1, 0, 1, 2)]
+    candidates = [d for d in candidates if LOWEST <= d <= HIGHEST]
+    return sorted(candidates, key=lambda d: abs(d - target))
+
+
+def nearest_chord_tone(degree: int, chord: int, rng: np.random.Generator) -> int:
+    """La note de l'accord la plus proche, avec un peu de hasard."""
+    candidates = chord_tones_near(degree, chord)
+    return candidates[0] if rng.random() < 0.7 else candidates[1]
+
+
+def arch(progress: float, start: float, peak: float, end: float) -> float:
+    """Contour d'une phrase : elle monte doucement de start jusqu'à son sommet (aux 3/5),
+    puis redescend vers la note de cadence. Presque tous les airs qu'on chantonne ont
+    cette forme d'arche : sans elle, une mélodie tourne en rond autour des mêmes notes."""
+    summit = 0.6
+    if progress <= summit:
+        return start + (peak - start) * np.sin(progress / summit * np.pi / 2.0)
+    return peak + (end - peak) * (progress - summit) / (1.0 - summit)
+
+
+def compose_phrase(song: Song, rng: np.random.Generator, first_bar: int, cadence: int, peak: int,
+                   rhythms: tuple, cadences: tuple, passing: set[int] | None) -> list[Note]:
+    """Une phrase de 4 mesures qui suit une arche (voir arch). Les temps forts tombent sur
+    des notes de l'accord (ça sonne juste), les autres avancent par petits pas vers la note
+    suivante (ça chante). La dernière note est la « cadence » : elle dit si la phrase est
+    une question (dominante) ou une réponse (tonique)."""
+    # 1. Le rythme : un motif tiré au sort par mesure, le dernier est un motif de fin.
+    onsets: list[tuple[float, float]] = []  # (début dans la phrase, durée), en temps
+    for bar in range(4):
+        pool = cadences if bar == 3 else rhythms
+        beat = 0.0
+        for length in pool[rng.integers(len(pool))]:
+            onsets.append((bar * song.beats_per_bar + beat, float(length)))
+            beat += length
+    # 2. Les hauteurs, en suivant l'arche.
+    phrase_beats = 4.0 * song.beats_per_bar
+    start = int(rng.choice([2, 4]))  # on commence sur la tierce ou la quinte : moins « posé »
+    notes: list[Note] = []
+    previous = start
+    for index, (beat, length) in enumerate(onsets):
+        chord = song.progression[first_bar + int(beat // song.beats_per_bar)]
+        strong = beat % song.beats_per_bar in (0.0, 2.0)
+        target = arch(beat / phrase_beats, start, peak, cadence)
+        if index == len(onsets) - 1:
+            degree = cadence
+        elif strong:
+            candidates = chord_tones_near(target, chord)
+            degree = candidates[0]
+            # Répéter la même note sur deux temps forts rend la ligne immobile.
+            if degree == previous and rng.random() < 0.7:
+                degree = candidates[1]
+        else:
+            following = arch(onsets[index + 1][0] / phrase_beats, start, peak, cadence)
+            direction = int(np.sign(round(following - previous))) or int(rng.choice([-1, 1]))
+            degree = previous + direction * (1 if rng.random() < 0.75 else 2)
+            if passing is not None and degree % 7 not in passing:
+                degree += direction
+        degree = int(np.clip(degree, LOWEST, HIGHEST))
+        notes.append(Note(first_bar * song.beats_per_bar + beat, length, degree, 1.0 if strong else 0.8))
+        previous = degree
+    return notes
+
+
+def adapt(notes: list[Note], song: Song, bar_shift: int, rng: np.random.Generator) -> list[Note]:
+    """Recopie une phrase plus loin dans le morceau (la répétition rend une mélodie
+    mémorable) en ajustant ses temps forts aux nouveaux accords."""
+    adapted = []
+    for note in notes:
+        beat = note.beat + bar_shift * song.beats_per_bar
+        degree = note.degree
+        if beat % song.beats_per_bar in (0.0, 2.0):
+            chord = song.progression[int(beat // song.beats_per_bar)]
+            if degree % 7 not in [d % 7 for d in chord_degrees(chord)]:
+                degree = nearest_chord_tone(degree, chord, rng)
+        adapted.append(Note(beat, note.length, degree, note.velocity))
+    return adapted
+
+
+def compose_melody(song: Song, rhythms: tuple, cadences: tuple, passing: set[int] | None) -> list[Note]:
+    """Forme A A' B A'' sur 16 mesures : on expose une idée, on la répète, on s'en échappe,
+    on y revient. C'est la forme de la plupart des airs qu'on retient. La partie B monte
+    plus haut : c'est le moment où l'air « s'envole » avant de revenir au thème."""
+    rng = np.random.default_rng(song.seed)
+    a = compose_phrase(song, rng, 0, 4, 7, rhythms, cadences, passing)
+    a_answer = adapt(a[:-1], song, 4, rng) + [Note(a[-1].beat + 4 * song.beats_per_bar, a[-1].length, 7, 1.0)]
+    b = compose_phrase(song, rng, 8, 4, 9, rhythms, cadences, passing)
+    a_return = adapt(a_answer, song, 8, rng)
+    return a + a_answer + b + a_return
+
+
+# --- Rendu -----------------------------------------------------------------------------
+
+
+class Mix:
+    """Une table de mixage stéréo : on y pose des sons à un instant, avec un panoramique."""
+
+    def __init__(self, length_s: float) -> None:
+        self.left = np.zeros(int(round(length_s * SAMPLE_RATE)))
+        self.right = np.zeros_like(self.left)
+
+    def add(self, start_s: float, sound: np.ndarray, gain: float, pan: float = 0.0) -> None:
+        start = int(round(start_s * SAMPLE_RATE))
+        end = min(start + len(sound), len(self.left))
+        if end <= start:
+            return
+        angle = (pan + 1.0) * np.pi / 4.0  # panoramique à puissance constante
+        self.left[start:end] += gain * np.cos(angle) * sound[: end - start]
+        self.right[start:end] += gain * np.sin(angle) * sound[: end - start]
+
+    def stereo(self) -> np.ndarray:
+        return np.stack([self.left, self.right])
+
+
+def reverb(dry: np.ndarray, decay_s: float, wet: float, rng: np.random.Generator) -> np.ndarray:
+    """Réverbération par convolution : on « fait sonner » le morceau dans une pièce imaginaire
+    dont l'écho est un bruit qui s'éteint (un peu différent à gauche et à droite)."""
+    t = time_axis(decay_s * 1.5)
+    out = np.empty((2, dry.shape[1] + len(t) - 1))
+    sos = signal.butter(2, 4500.0, "lowpass", fs=SAMPLE_RATE, output="sos")
+    for channel in range(2):
+        impulse = signal.sosfilt(sos, rng.standard_normal(len(t))) * np.exp(-t * 6.9 / decay_s)
+        impulse /= np.sqrt(np.sum(impulse**2))
+        out[channel] = signal.fftconvolve(dry[channel], impulse)
+    out[:, : dry.shape[1]] += dry * (1.0 - wet) / max(wet, 1e-6)
+    return out * wet
+
+
+def fold(audio: np.ndarray, loop_samples: int) -> np.ndarray:
+    """Rabat tout ce qui dépasse la fin de la boucle sur son début : la résonance des
+    dernières notes et l'écho continuent ainsi au début de la boucle suivante, sans coupure."""
+    total = int(np.ceil(audio.shape[1] / loop_samples)) * loop_samples
+    padded = np.zeros((2, total))
+    padded[:, : audio.shape[1]] = audio
+    return padded.reshape(2, -1, loop_samples).sum(axis=1)
+
+
+def master(audio: np.ndarray, target_rms_db: float, ceiling: float = 0.95) -> np.ndarray:
+    """Met tous les morceaux au même volume moyen (RMS), pour qu'un fondu entre deux humeurs
+    ne fasse pas de saut, puis arrondit doucement les crêtes trop fortes (sans saturer)."""
+    rms = np.sqrt(np.mean(audio**2)) + 1e-12
+    audio = audio * (10.0 ** (target_rms_db / 20.0) / rms)
+    peak = np.max(np.abs(audio))
+    if peak > ceiling:
+        audio = ceiling * np.tanh(audio / ceiling)
+    return audio
+
+
+def render_song(song: Song, mood: Mood, melody: list[Note]) -> np.ndarray:
+    scale = MINOR if mood.minor else MAJOR
+    rng = np.random.default_rng(song.seed * 100 + MOODS.index(mood))
+    tail_s = 4.0
+    mix = Mix(song.loop_s + tail_s)
+    beat_s = song.beat_s
+
+    def detuned(midi_note: int) -> float:
+        return note_frequency(midi_note + rng.uniform(-mood.detune_cents, mood.detune_cents) / 100.0)
+
+    def chord_midis(bar: int, octave_shift: int) -> list[int]:
+        return [degree_to_midi(d, song.tonic + 12 * octave_shift, scale) for d in chord_degrees(song.progression[bar])]
+
+    if song is DAY:
+        for note in melody:
+            freq = detuned(degree_to_midi(note.degree, song.tonic, scale))
+            length = note.length * beat_s
+            mix.add(note.beat * beat_s, pluck(freq, length, mood.vibrato_cents), 0.55 * note.velocity, 0.15)
+            # La flûte double la corde pincée : la corde donne l'attaque, la flûte tient la note.
+            mix.add(note.beat * beat_s, flute(freq, length, mood.vibrato_cents), 0.2 * note.velocity, -0.15)
+        for bar in range(len(song.progression)):
+            start = bar * song.beats_per_bar
+            chord = chord_midis(bar, -1)
+            for offbeat in (0.5, 1.5, 2.5, 3.5):
+                for i, midi_note in enumerate(chord):
+                    mix.add((start + offbeat) * beat_s, pluck(detuned(midi_note), 0.4 * beat_s), 0.13 * rng.uniform(0.85, 1.0), -0.35 + 0.3 * i)
+            root = degree_to_midi(song.progression[bar] - 1, song.tonic - 24, scale)
+            fifth = degree_to_midi(song.progression[bar] + 3, song.tonic - 24, scale)
+            for beat, midi_note, length in ((0.0, root, 1.5), (2.0, fifth, 1.0), (3.5, root + 12, 0.5)):
+                mix.add((start + beat) * beat_s, bass(note_frequency(midi_note), length * beat_s), 0.5)
+            mix.add(start * beat_s, pad([note_frequency(m) for m in chord_midis(bar, -1)], song.beats_per_bar * beat_s), 0.18, 0.0)
+            for beat in (0.0, 2.0):
+                mix.add((start + beat) * beat_s, kick(), 0.45 * mood.percussion)
+            for i in range(8):
+                mix.add((start + 0.5 * i) * beat_s, shaker(rng), (0.5 if i % 2 else 0.28) * mood.percussion, 0.3)
+            if bar % 4 == 3 or rng.random() < 0.3 * mood.sparkle:
+                if rng.random() < mood.sparkle:
+                    mix.add((start + 3.5) * beat_s, bell(note_frequency(chord_midis(bar, 1)[rng.integers(3)])), 0.16, 0.5)
+    else:
+        for note in melody:
+            mix.add(note.beat * beat_s, piano(detuned(degree_to_midi(note.degree, song.tonic, scale)), note.length * beat_s, mood.vibrato_cents), 0.5 * note.velocity, 0.15)
+        for bar in range(len(song.progression)):
+            start = bar * song.beats_per_bar
+            root, third, fifth = chord_degrees(song.progression[bar])
+            arpeggio = (root - 7, fifth - 7, root, third, fifth, root + 7, fifth, third)
+            for i, degree in enumerate(arpeggio):
+                velocity = 0.42 if i == 0 else 0.3 * rng.uniform(0.85, 1.0)
+                mix.add((start + 0.5 * i) * beat_s, piano(detuned(degree_to_midi(degree, song.tonic - 12, scale)), 1.5 * beat_s, mood.vibrato_cents), velocity, -0.3 + 0.08 * i)
+            mix.add(start * beat_s, piano(note_frequency(degree_to_midi(root, song.tonic - 24, scale)), 4.0 * beat_s), 0.35, -0.1)
+            mix.add(start * beat_s, pad([note_frequency(m) for m in chord_midis(bar, -1)], song.beats_per_bar * beat_s, attack=1.4), 0.16, 0.0)
+            for _ in range(rng.poisson(1.6 * mood.sparkle)):
+                position = rng.integers(16) * 0.25
+                # Deux octaves au-dessus de la mélodie : des étoiles, pas une deuxième voix.
+                twinkle = degree_to_midi(chord_degrees(song.progression[bar])[rng.integers(3)] + 21, song.tonic - 12, scale)
+                mix.add((start + position) * beat_s, bell(note_frequency(twinkle)), rng.uniform(0.08, 0.15), rng.uniform(-0.7, 0.7))
+
+    dry = mix.stereo()
+    if mood.drone > 0.0:
+        low = drone(note_frequency(song.tonic - 24), song.loop_s)
+        dry[:, : len(low)] += 0.16 * mood.drone * low
+    if mood.wind > 0.0:
+        gust = wind(rng, song.loop_s)
+        dry[0, : len(gust)] += 0.12 * mood.wind * gust
+        dry[1, : len(gust)] += 0.12 * mood.wind * np.roll(gust, SAMPLE_RATE // 3)
+    sos = signal.butter(4, min(mood.cutoff_hz, SAMPLE_RATE / 2.2), "lowpass", fs=SAMPLE_RATE, output="sos")
+    dry = signal.sosfilt(sos, dry, axis=1)
+    wet = reverb(dry, 2.6 if song is NIGHT else 1.6, mood.reverb_wet, rng)
+    loop_samples = int(round(song.loop_s * SAMPLE_RATE))
+    return master(fold(wet, loop_samples), -20.0)
+
+
+# --- Bruitages signature ----------------------------------------------------------------
+
+
+def sfx_fady_gong() -> np.ndarray:
+    """Le fady brisé : un gong doux et grave (harmoniques « inharmoniques », comme le métal)."""
+    t = time_axis(4.0)
+    # Fa3 : la tonique du jour, une octave sous la mélodie. Plus grave, les haut-parleurs
+    # d'un portable ne le rendraient presque plus.
+    base = note_frequency(53)
+    out = np.zeros_like(t)
+    for ratio, amp, decay in ((1.0, 1.0, 0.8), (2.76, 0.55, 1.3), (5.4, 0.3, 2.1), (8.93, 0.15, 3.0)):
+        for beating in (0.0, 0.7):
+            out += 0.5 * amp * np.sin(2 * np.pi * (base * ratio + beating) * t) * np.exp(-t * decay)
+    return out * np.minimum(t / 0.015, 1.0)
+
+
+def sfx_clue_chime() -> np.ndarray:
+    """L'indice relevé : deux clochettes qui montent d'une quinte (Si bémol puis Fa). Ces deux
+    notes existent dans les deux morceaux et dans toutes leurs humeurs : le carillon ne
+    sonne jamais faux, quelle que soit la musique qui joue."""
+    mix = Mix(2.2)
+    mix.add(0.0, bell(note_frequency(82)), 0.6, -0.2)
+    mix.add(0.11, bell(note_frequency(89)), 0.5, 0.2)
+    return mix.left + mix.right
+
+
+def sfx_world_swell() -> np.ndarray:
+    """Le monde change de palier : une montée sourde, ni majeure ni mineure (quinte à vide)."""
+    t = time_axis(3.4)
+    chord = pad([note_frequency(n) for n in (48, 55, 60)], 1.8, attack=1.1, release=1.6)[: len(t)]
+    rng = np.random.default_rng(7)
+    noise = signal.sosfilt(signal.butter(2, 700.0, "lowpass", fs=SAMPLE_RATE, output="sos"), rng.standard_normal(len(t)))
+    whoosh = noise / (np.max(np.abs(noise)) + 1e-9) * np.sin(np.pi * np.minimum(t / 2.2, 1.0)) ** 2
+    return chord + 0.25 * whoosh
+
+
+def render_sfx(sound: np.ndarray, peak: float) -> np.ndarray:
+    rng = np.random.default_rng(99)
+    stereo = reverb(np.stack([sound, sound]), 2.2, 0.3, rng)
+    stereo /= np.max(np.abs(stereo)) + 1e-9
+    fade = np.minimum(1.0, (stereo.shape[1] - np.arange(stereo.shape[1])) / (0.3 * SAMPLE_RATE))
+    return stereo * fade * peak
+
+
+# --- Écriture et rapport ----------------------------------------------------------------
+
+
+## Nombre d'échantillons donnés à l'encodeur à la fois.
+WRITE_BLOCK = 4096
+
+
+def write_ogg(path: Path, audio: np.ndarray) -> None:
+    """Encode en OGG Vorbis (le format que Godot lit le mieux pour la musique).
+    Par petits blocs : sous Windows, libsndfile déborde de sa pile si on lui donne
+    tout un morceau d'un coup."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    frames = np.ascontiguousarray(audio.T)
+    with sf.SoundFile(path, "w", SAMPLE_RATE, channels=frames.shape[1], format="OGG", subtype="VORBIS",
+                      compression_level=0.45) as file:
+        for start in range(0, len(frames), WRITE_BLOCK):
+            file.write(frames[start:start + WRITE_BLOCK])
+
+
+def describe(path: Path, loop: bool) -> str:
+    audio, rate = sf.read(path, always_2d=True)
+    peak = 20 * np.log10(np.max(np.abs(audio)) + 1e-12)
+    rms = 20 * np.log10(np.sqrt(np.mean(audio**2)) + 1e-12)
+    line = f"{path.name:22} {len(audio) / rate:6.2f} s  crête {peak:6.1f} dBFS  moyenne {rms:6.1f} dBFS  {path.stat().st_size / 1024:6.0f} Ko"
+    if loop:
+        # Raccord de la boucle : l'écart entre le dernier et le premier échantillon doit
+        # ressembler à l'écart habituel entre deux échantillons voisins.
+        jump = np.max(np.abs(audio[-1] - audio[0]))
+        usual = np.percentile(np.abs(np.diff(audio, axis=0)), 99.9)
+        line += f"  raccord {jump:.4f} (écart habituel max {usual:.4f})"
+    return line
+
+
+def save_spectrograms(report_dir: Path, song: Song) -> None:
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    figure, axes = plt.subplots(3, 1, figsize=(12, 8), sharex=True)
+    for axis, mood in zip(axes, MOODS):
+        audio, rate = sf.read(MUSIC_DIR / f"{song.name}_{mood.name}.ogg")
+        axis.specgram(audio.mean(axis=1), NFFT=4096, Fs=rate, noverlap=2048, cmap="magma", vmin=-120)
+        axis.set_ylim(0, 6000)
+        axis.set_ylabel(f"{mood.name}\nHz")
+    axes[-1].set_xlabel("secondes")
+    figure.suptitle(f"FADY — {song.name} : spectrogrammes des 3 humeurs")
+    figure.tight_layout()
+    figure.savefig(report_dir / f"spectrogram_{song.name}.png", dpi=80)
+    plt.close(figure)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--report", type=Path, help="dossier où écrire un rapport (niveaux, spectrogrammes)")
+    args = parser.parse_args()
+
+    written: list[tuple[Path, bool]] = []
+    for song, rhythms, cadences, passing in ((DAY, DAY_RHYTHMS, DAY_CADENCES, DAY_PASSING), (NIGHT, NIGHT_RHYTHMS, NIGHT_CADENCES, None)):
+        melody = compose_melody(song, rhythms, cadences, passing)
+        for mood in MOODS:
+            path = MUSIC_DIR / f"{song.name}_{mood.name}.ogg"
+            write_ogg(path, render_song(song, mood, melody))
+            written.append((path, True))
+    for name, sound, peak in (("fady_gong", sfx_fady_gong(), 0.7), ("clue_chime", sfx_clue_chime(), 0.6), ("world_swell", sfx_world_swell(), 0.65)):
+        path = SFX_DIR / f"{name}.ogg"
+        write_ogg(path, render_sfx(sound, peak))
+        written.append((path, False))
+
+    for path, loop in written:
+        print(describe(path, loop))
+    if args.report:
+        args.report.mkdir(parents=True, exist_ok=True)
+        for song in (DAY, NIGHT):
+            save_spectrograms(args.report, song)
+        print(f"Spectrogrammes : {args.report}")
+
+
+if __name__ == "__main__":
+    main()

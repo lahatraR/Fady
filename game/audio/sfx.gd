@@ -1,0 +1,111 @@
+extends Node
+## Les bruitages du jeu (autoload « Sfx »).
+##
+## Chaque son a un NOM (&"fady_broken", &"footstep"...). Le reste du jeu dit « joue le son du
+## fady brisé » sans savoir quel fichier se cache derrière : pour remplacer un bruitage (par
+## exemple par les créations de musiciens malgaches), on ne change que la table SOUNDS.
+##
+## Les sons des FAITS du jeu (fady brisé, indice relevé, sikidy consulté) arrivent tout seuls
+## par l'EventBus : le son est un écouteur de plus, comme le carnet ou la télémétrie.
+## Les sons liés à un geste précis (un pas, un écran qui s'ouvre) sont demandés par le code
+## concerné, avec play().
+##
+## Sources et licences : docs/CREDITS.md. Les sons de generated/ sont créés par
+## tools/music/generate_music.py, accordés avec la musique (voir l'autoload Music).
+
+const FOLDER := "res://audio/"
+## Le bus de mixage des bruitages (onglet Audio en bas de l'éditeur Godot).
+const BUS := &"Sfx"
+
+## La table des sons. Plusieurs fichiers = l'un d'eux au hasard à chaque fois, pour éviter
+## la répétition mécanique. volume_db : 0 = volume du fichier, -6 = environ moitié moins fort.
+## pitch : variation de hauteur au hasard (1.1 = jusqu'à 10 % plus aigu ou plus grave).
+const SOUNDS := {
+	&"footstep": {"files": ["kenney/footstep_grass_000", "kenney/footstep_grass_001", "kenney/footstep_grass_002", "kenney/footstep_grass_003", "kenney/footstep_grass_004"], "volume_db": -14.0, "pitch": 1.15},
+	&"fady_broken": {"files": ["generated/fady_gong"], "volume_db": -10.0, "pitch": 1.0},
+	&"world_changes": {"files": ["generated/world_swell"], "volume_db": -6.0, "pitch": 1.0},
+	&"clue_found": {"files": ["generated/clue_chime"], "volume_db": -12.0, "pitch": 1.0},
+	&"seeds": {"files": ["kenney/handleCoins", "kenney/handleCoins2"], "volume_db": -6.0, "pitch": 1.1},
+	&"book_open": {"files": ["kenney/bookOpen"], "volume_db": -6.0, "pitch": 1.0},
+	&"book_close": {"files": ["kenney/bookClose"], "volume_db": -6.0, "pitch": 1.0},
+	&"note_written": {"files": ["kenney/scratch_001"], "volume_db": -8.0, "pitch": 1.1},
+	&"ui_open": {"files": ["kenney/open_001"], "volume_db": -10.0, "pitch": 1.0},
+	&"ui_close": {"files": ["kenney/close_001"], "volume_db": -10.0, "pitch": 1.0},
+	&"ui_click": {"files": ["kenney/click_002"], "volume_db": -12.0, "pitch": 1.05},
+	&"item_take": {"files": ["kenney/handleSmallLeather"], "volume_db": -6.0, "pitch": 1.05},
+	&"item_drop": {"files": ["kenney/dropLeather"], "volume_db": -6.0, "pitch": 1.05},
+	&"cloth": {"files": ["kenney/cloth1"], "volume_db": -8.0, "pitch": 1.1},
+}
+## Nombre de sons qui peuvent se jouer en même temps (un pas pendant un clic, par exemple).
+const VOICES := 8
+
+## Le dernier son joué : utile pour les tests et le débogage.
+var last_played: StringName
+
+var _streams: Dictionary[StringName, AudioStream] = {}
+var _volumes: Dictionary[StringName, float] = {}
+var _players: Array[AudioStreamPlayer] = []
+var _next_player := 0
+
+
+func _ready() -> void:
+	for sound: StringName in SOUNDS:
+		_streams[sound] = _build_stream(SOUNDS[sound])
+		_volumes[sound] = SOUNDS[sound]["volume_db"]
+	# Un petit groupe de lecteurs utilisés à tour de rôle : un nouveau son ne coupe pas
+	# celui qui joue déjà (sauf si les 8 sont occupés).
+	for i: int in VOICES:
+		var player := AudioStreamPlayer.new()
+		player.bus = BUS
+		add_child(player)
+		_players.append(player)
+	EventBus.fady_broken.connect(_on_fady_broken)
+	EventBus.clue_found.connect(_on_clue_found)
+	EventBus.sikidy_consulted.connect(_on_sikidy_consulted)
+	# Chaque bouton du jeu, présent ou futur, fait un petit clic quand on l'appuie.
+	get_tree().node_added.connect(_on_node_added)
+
+
+## Joue un son par son nom.
+func play(sound: StringName) -> void:
+	assert(_streams.has(sound), "Son inconnu : « %s » (voir la table SOUNDS de sfx.gd)" % sound)
+	var player := _players[_next_player]
+	_next_player = (_next_player + 1) % VOICES
+	player.stream = _streams[sound]
+	player.volume_db = _volumes[sound]
+	player.play()
+	last_played = sound
+
+
+## Un AudioStreamRandomizer choisit l'un des fichiers au hasard à chaque lecture, en évitant
+## de rejouer deux fois de suite le même, et fait légèrement varier la hauteur.
+func _build_stream(definition: Dictionary) -> AudioStream:
+	var randomizer := AudioStreamRandomizer.new()
+	var files: Array = definition["files"]
+	for index: int in files.size():
+		randomizer.add_stream(index, load(FOLDER + String(files[index]) + ".ogg"))
+	randomizer.random_pitch = definition["pitch"]
+	return randomizer
+
+
+func _on_fady_broken(_fady: FadyDefinition, _action: PlayerAction, _deliberate: bool) -> void:
+	play(&"fady_broken")
+
+
+func _on_clue_found(_text: String) -> void:
+	play(&"clue_found")
+
+
+func _on_sikidy_consulted(_reading: SikidyReading) -> void:
+	play(&"seeds")
+
+
+func _on_node_added(node: Node) -> void:
+	var button := node as Button
+	# Un bouton retiré puis remis dans l'arbre repasse ici : on ne le branche qu'une fois.
+	if button != null and not button.pressed.is_connected(_on_button_pressed):
+		button.pressed.connect(_on_button_pressed)
+
+
+func _on_button_pressed() -> void:
+	play(&"ui_click")

@@ -23,6 +23,8 @@ SaveManager="*uid://ivutrppxpjgi"
 Notebook="*uid://drnot1vxv41xe"
 TodyManager="*uid://droua26x1wfdo"
 Sikidy="*uid://b41qyp00s7jgr"
+Sfx="*res://audio/sfx.gd"
+Music="*res://audio/music.gd"
 
 [debug]
 

@@ -55,11 +55,13 @@ func open() -> void:
 	_refresh()
 	show()
 	UiAnim.pop_in(self)
+	Sfx.play(&"book_open")
 	_act_choice.grab_focus()
 
 
 func close() -> void:
 	hide()
+	Sfx.play(&"book_close")
 	closed.emit()
 
 
@@ -75,6 +77,7 @@ func _on_add_pressed() -> void:
 	if circumstance != null:
 		pattern.about_circumstance(circumstance)
 	if Notebook.add_hypothesis(pattern):
+		Sfx.play(&"note_written")
 		_act_choice.reset()
 		_subject_choice.reset()
 		_when_choice.reset()

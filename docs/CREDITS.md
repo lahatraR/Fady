@@ -1,0 +1,39 @@
+# Crédits
+
+## Sons (prototype)
+
+Bruitages provisoires, à remplacer par les créations de musiciens et d'ingénieurs du son
+malgaches pour la version finale (GDD, section 13).
+
+| Pack | Auteur | Licence | Sons utilisés (game/audio/kenney/) |
+|---|---|---|---|
+| [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney (www.kenney.nl) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | `footstep_grass_000` à `004`, `impactBell_heavy_000`, `impactBell_heavy_001` |
+| [Interface Sounds](https://kenney.nl/assets/interface-sounds) | Kenney (www.kenney.nl) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | `pluck_001`, `bong_001`, `open_001`, `close_001`, `click_002`, `scratch_001` |
+| [RPG Audio](https://kenney.nl/assets/rpg-audio) | Kenney (www.kenney.nl) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | `handleCoins`, `handleCoins2`, `bookOpen`, `bookClose`, `handleSmallLeather`, `dropLeather`, `cloth1` |
+
+La licence CC0 n'oblige pas à créditer l'auteur ; on le fait par respect pour son travail.
+`impactBell_heavy_000`, `impactBell_heavy_001`, `pluck_001` et `bong_001` ne sont plus
+joués : les sons générés ci-dessous les remplacent. On les garde pour pouvoir comparer.
+
+## Musique et bruitages signature (prototype)
+
+Composés et synthétisés par programme, sans aucun échantillon ni mélodie existante, avec
+`tools/music/generate_music.py` (Python : numpy, scipy, soundfile). Relancer le script
+redonne la même musique. Ils appartiennent au projet.
+
+| Fichiers | Rôle |
+|---|---|
+| `game/audio/music/day_*.ogg` | Thème du jour : corde pincée et flûte, en 3 humeurs (paix, malaise, colère) |
+| `game/audio/music/night_*.ogg` | Thème de la nuit : piano et scintillements, en 3 humeurs |
+| `game/audio/generated/fady_gong.ogg` | Fady brisé |
+| `game/audio/generated/clue_chime.ogg` | Indice relevé |
+| `game/audio/generated/world_swell.ogg` | Le monde change de palier de tody |
+
+Comme les bruitages Kenney, ils seront remplacés par les créations de musiciens malgaches
+pour la version finale (GDD, section 13).
+
+## Images (prototype)
+
+Prototypes de direction artistique générés avec Claude (dossier `Design/`), utilisés comme
+images provisoires. L'art final sera réalisé par des artistes humains (GDD, section 13), et
+l'usage d'IA sera déclaré sur Steam comme l'exige la plateforme.

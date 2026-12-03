@@ -1,0 +1,5 @@
+# Bibliothèques du générateur de musique (pip install -r tools/music/requirements.txt)
+numpy>=2.0
+scipy>=1.13
+soundfile>=0.13  # écriture des .ogg (embarque libsndfile)
+matplotlib>=3.8  # seulement pour --report (spectrogrammes)

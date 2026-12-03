@@ -52,6 +52,8 @@ var _sacred_exit_time_left := 0.0
 var _sacred_place_position := Vector2.ZERO
 ## Depuis combien de temps le héros marche sans s'arrêter (pour le rebond des pas).
 var _walk_time := 0.0
+## Le numéro du dernier demi-pas, pour jouer un bruit de pas une seule fois par pas.
+var _last_step := 0
 
 @onready var _sprite: Sprite2D = $Sprite
 
@@ -81,11 +83,16 @@ func _physics_process(delta: float) -> void:
 func _bob(direction: Vector2, delta: float) -> void:
 	if direction == Vector2.ZERO:
 		_walk_time = 0.0
+		_last_step = 0
 		_sprite.position.y = 0.0
 		return
 	_walk_time += delta
 	var step := int(_walk_time / STEP_DURATION)
 	_sprite.position.y = -PixelArt.SCALE if step % 2 == 1 else 0
+	# Le pied retouche le sol (le dessin redescend) : un bruit de pas, synchronisé avec l'image.
+	if step != _last_step and step % 2 == 0:
+		Sfx.play(&"footstep")
+	_last_step = step
 
 
 ## Tourne le héros vers la direction de la marche. L'axe le plus fort l'emporte : en
@@ -109,6 +116,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		act(PlayerAction.Verb.WHISTLE)
 	elif event.is_action_pressed(&"toggle_shoes"):
 		wearing_shoes = not wearing_shoes
+		Sfx.play(&"cloth")
 		shoes_changed.emit(wearing_shoes)
 
 
