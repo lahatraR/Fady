@@ -1,0 +1,105 @@
+{
+	"schema_version": 1,
+	"fady": [
+		{
+			"id": "no_pointing_at_tombs",
+			"description": "Ne pas pointer du doigt vers un tombeau",
+			"family": "PLACE",
+			"regions": ["highlands", "east_forest"],
+			"trigger": { "verb": "POINT_AT", "target": "tomb" },
+			"hasina_reward": 2,
+			"tody_weight": 3,
+			"draw_weight": 1.0
+		},
+		{
+			"id": "no_shoes_in_sacred_wood",
+			"description": "Ne pas entrer chaussé dans le bois sacré",
+			"family": "PLACE",
+			"regions": ["east_forest", "tsingy"],
+			"trigger": { "verb": "ENTER", "target": "sacred_wood", "circumstances": ["WEARING_SHOES"] },
+			"hasina_reward": 3,
+			"tody_weight": 2,
+			"draw_weight": 1.0
+		},
+		{
+			"id": "no_digging_on_sacred_day",
+			"description": "Ne pas travailler la terre un jour fady",
+			"family": "TIME",
+			"regions": ["highlands", "west_coast", "east_forest"],
+			"trigger": { "verb": "DIG", "circumstances": ["SACRED_DAY"] },
+			"hasina_reward": 2,
+			"tody_weight": 2,
+			"draw_weight": 1.0
+		},
+		{
+			"id": "no_whistling_at_night",
+			"description": "Ne pas siffler la nuit",
+			"family": "TIME",
+			"regions": ["east_forest", "west_coast"],
+			"trigger": { "verb": "WHISTLE", "circumstances": ["NIGHT"] },
+			"hasina_reward": 2,
+			"tody_weight": 1,
+			"draw_weight": 1.5
+		},
+		{
+			"id": "no_crossing_river_with_honey",
+			"description": "Ne pas traverser la rivière en portant du miel (aliment provisoire, à valider en relecture culturelle)",
+			"family": "FOOD_AND_OBJECTS",
+			"regions": ["west_coast", "east_forest"],
+			"trigger": { "verb": "CROSS", "target": "river", "item": "honey" },
+			"hasina_reward": 3,
+			"tody_weight": 2,
+			"draw_weight": 1.0
+		},
+		{
+			"id": "no_giving_with_left_hand",
+			"description": "Ne pas offrir un objet de la main gauche",
+			"family": "FOOD_AND_OBJECTS",
+			"regions": ["tsingy", "west_coast", "east_forest"],
+			"trigger": { "verb": "GIVE", "circumstances": ["LEFT_HAND"] },
+			"hasina_reward": 1,
+			"tody_weight": 1,
+			"draw_weight": 1.0
+		},
+		{
+			"id": "no_killing_lemurs",
+			"description": "Ne pas tuer le lémurien",
+			"family": "LIVING",
+			"regions": ["east_forest"],
+			"trigger": { "verb": "KILL", "target": "lemur" },
+			"hasina_reward": 4,
+			"tody_weight": 4,
+			"draw_weight": 1.0
+		},
+		{
+			"id": "no_naming_spirits",
+			"description": "Ne pas prononcer le nom d'un esprit",
+			"family": "LIVING",
+			"regions": ["east_forest", "tsingy"],
+			"trigger": { "verb": "SAY", "target": "spirit_name" },
+			"hasina_reward": 3,
+			"tody_weight": 3,
+			"draw_weight": 1.0
+		},
+		{
+			"id": "no_turning_back_from_sacred_place",
+			"description": "Ne pas se retourner en sortant d'un lieu saint",
+			"family": "WORDS_AND_GESTURES",
+			"regions": ["east_forest", "highlands"],
+			"trigger": { "verb": "TURN_BACK", "circumstances": ["LEAVING_SACRED_PLACE"] },
+			"hasina_reward": 2,
+			"tody_weight": 2,
+			"draw_weight": 1.0
+		},
+		{
+			"id": "no_interrupting_elders",
+			"description": "Ne pas couper la parole à un ancien",
+			"family": "WORDS_AND_GESTURES",
+			"regions": ["east_forest", "highlands"],
+			"trigger": { "verb": "INTERRUPT", "target": "elder" },
+			"hasina_reward": 1,
+			"tody_weight": 2,
+			"draw_weight": 1.0
+		}
+	]
+}

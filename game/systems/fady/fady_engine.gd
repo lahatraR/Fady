@@ -1,0 +1,38 @@
+extends Node
+## Le moteur de fady (autoload « FadyEngine »).
+##
+## Son rôle, en trois temps :
+##   1. au lancement du jeu, charger le catalogue de fady ;
+##   2. au début d'une partie, tirer en secret les fady actifs de la région ;
+##   3. pendant la partie, comparer chaque acte du joueur aux fady actifs.
+##
+## Il ne connaît pas le gameplay : il ne voit passer que des PlayerAction sur l'EventBus.
+## Et le gameplay ne le connaît pas non plus : il se contente d'émettre des actes.
+
+const CATALOG_PATH := "res://data/fady_catalog.json"
+## Nombre de fady tirés par partie (GDD, section 5).
+const MIN_ACTIVE_FADY := 3
+const MAX_ACTIVE_FADY := 5
+
+var catalog: FadyCatalog
+## Les fady de la partie en cours. Secrets : le jeu ne les affiche jamais tels quels.
+var active_fady: Array[FadyDefinition] = []
+
+
+func _ready() -> void:
+	catalog = FadyCatalog.load_from_file(CATALOG_PATH)
+	EventBus.player_acted.connect(_on_player_acted)
+
+
+## Tire les fady actifs d'une nouvelle partie.
+## rng : le générateur de la partie, créé à partir de sa graine (seed). Même graine,
+## mêmes fady : on peut rejouer une partie ou partager sa graine avec d'autres joueurs.
+func start_run(region: StringName, rng: RandomNumberGenerator) -> void:
+	var count := rng.randi_range(MIN_ACTIVE_FADY, MAX_ACTIVE_FADY)
+	active_fady = catalog.draw(region, count, rng)
+
+
+func _on_player_acted(action: PlayerAction) -> void:
+	for fady: FadyDefinition in active_fady:
+		if fady.trigger.matches(action):
+			EventBus.fady_broken.emit(fady, action)

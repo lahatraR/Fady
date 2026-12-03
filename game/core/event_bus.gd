@@ -20,4 +20,8 @@ extends Node
 ## Émis par le gameplay. Écouté par le FadyEngine, le ClueSystem, la télémétrie.
 signal player_acted(action: PlayerAction)
 
+## Un fady actif vient d'être brisé par cet acte.
+## Émis par le FadyEngine. Écouté plus tard par le TodyManager, le carnet, les PNJ.
+signal fady_broken(fady: FadyDefinition, action: PlayerAction)
+
 @warning_ignore_restore("unused_signal")
