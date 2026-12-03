@@ -10,6 +10,8 @@
 [ext_resource type="Script" uid="uid://bkybjgsyndpg8" path="res://world/act_option.gd" id="8_act_option"]
 [ext_resource type="PackedScene" path="res://world/decor.tscn" id="9_decor"]
 [ext_resource type="Script" path="res://world/clue_prop.gd" id="10_clue_prop"]
+[ext_resource type="PackedScene" path="res://world/effects/screen_effects.tscn" id="11_screen_effects"]
+[ext_resource type="PackedScene" path="res://world/effects/fireflies.tscn" id="12_fireflies"]
 [ext_resource type="Texture2D" path="res://art/ground/ground_village.png" id="t_ground_village"]
 [ext_resource type="Texture2D" path="res://art/ground/ground_forest.png" id="t_ground_forest"]
 [ext_resource type="Texture2D" path="res://art/ground/ground_sacred.png" id="t_ground_sacred"]
@@ -586,6 +588,13 @@ shape = SubResource("RectangleShape2D_wall_v")
 [node name="Right" type="CollisionShape2D" parent="Walls"]
 position = Vector2(1620, 500)
 shape = SubResource("RectangleShape2D_wall_v")
+
+[node name="Fireflies" parent="." node_paths=PackedStringArray("clock") instance=ExtResource("12_fireflies")]
+clock = NodePath("../WorldClock")
+
+[node name="ScreenEffects" parent="." node_paths=PackedStringArray("camera") instance=ExtResource("11_screen_effects")]
+unique_name_in_owner = true
+camera = NodePath("../World/Player/Camera")
 
 [node name="Hud" parent="." instance=ExtResource("6_hud")]
 unique_name_in_owner = true

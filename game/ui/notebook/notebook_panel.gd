@@ -54,6 +54,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func open() -> void:
 	_refresh()
 	show()
+	UiAnim.pop_in(self)
 	_act_choice.grab_focus()
 
 

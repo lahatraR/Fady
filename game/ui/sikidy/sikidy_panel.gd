@@ -41,6 +41,7 @@ func open() -> void:
 	_when_column.reset()
 	_refresh()
 	show()
+	UiAnim.pop_in(self)
 	_act_column.focus_choice()
 
 

@@ -42,6 +42,7 @@ func open(title: String, options: Array[ActOption]) -> void:
 		button.pressed.connect(_on_option_pressed.bind(option))
 		_options_box.add_child(button)
 	show()
+	UiAnim.pop_in(self)
 	var first_focus: Button = _cancel_button if options.is_empty() else _options_box.get_child(0)
 	first_focus.grab_focus()
 

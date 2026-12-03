@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" path="res://art/icons/icon_honey.png" id="10_icon_honey"]
 
 [node name="Hud" type="CanvasLayer"]
+layer = 3
 script = ExtResource("1_hud")
 
 [node name="StatusBar" type="PanelContainer" parent="."]

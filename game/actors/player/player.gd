@@ -13,6 +13,8 @@ signal item_changed(item: StringName)
 
 ## Vitesse de déplacement, en pixels par seconde.
 const SPEED := 220.0
+## Durée d'un pas, en secondes : un pas sur deux, le dessin monte d'un pixel.
+const STEP_DURATION := 0.18
 ## Après la sortie d'un lieu saint, pendant combien de secondes revenir sur ses pas compte
 ## comme « se retourner ».
 const SACRED_EXIT_WINDOW := 2.0
@@ -48,6 +50,8 @@ var _interactable: Interactable
 ## Temps restant pendant lequel revenir vers le lieu saint quitté compte comme se retourner.
 var _sacred_exit_time_left := 0.0
 var _sacred_place_position := Vector2.ZERO
+## Depuis combien de temps le héros marche sans s'arrêter (pour le rebond des pas).
+var _walk_time := 0.0
 
 @onready var _sprite: Sprite2D = $Sprite
 
@@ -59,6 +63,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if frozen:
 		velocity = Vector2.ZERO
+		_bob(Vector2.ZERO, delta)
 		return
 	# get_vector lit les 4 actions de déplacement et renvoie une direction de longueur 1 au
 	# plus : aller en diagonale n'est pas plus rapide qu'aller tout droit.
@@ -67,7 +72,20 @@ func _physics_process(delta: float) -> void:
 	# move_and_slide déplace le corps et le fait glisser le long des murs au lieu de s'y bloquer.
 	move_and_slide()
 	_face(direction)
+	_bob(direction, delta)
 	_check_turning_back(direction, delta)
+
+
+## Le rebond de la marche. Pas de courbe douce : en pixel art, on monte d'exactement un
+## pixel du dessin (PixelArt.SCALE pixels d'écran), un pas sur deux, sans flou.
+func _bob(direction: Vector2, delta: float) -> void:
+	if direction == Vector2.ZERO:
+		_walk_time = 0.0
+		_sprite.position.y = 0.0
+		return
+	_walk_time += delta
+	var step := int(_walk_time / STEP_DURATION)
+	_sprite.position.y = -PixelArt.SCALE if step % 2 == 1 else 0
 
 
 ## Tourne le héros vers la direction de la marche. L'axe le plus fort l'emporte : en

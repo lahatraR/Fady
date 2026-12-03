@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/effects/fireflies.gd" id="1_fireflies"]
+
+[sub_resource type="Gradient" id="Gradient_glow"]
+offsets = PackedFloat32Array(0, 0.2, 0.5, 0.8, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.4, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[node name="Fireflies" type="CanvasLayer"]
+layer = 1
+follow_viewport_enabled = true
+script = ExtResource("1_fireflies")
+
+[node name="Particles" type="CPUParticles2D" parent="."]
+position = Vector2(800, 500)
+emitting = false
+amount = 120
+lifetime = 5.0
+emission_shape = 3
+emission_rect_extents = Vector2(800, 500)
+direction = Vector2(0, -1)
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 4.0
+initial_velocity_max = 14.0
+scale_amount_min = 4.0
+scale_amount_max = 6.0
+color = Color(0.914, 0.635, 0.231, 1)
+color_ramp = SubResource("Gradient_glow")

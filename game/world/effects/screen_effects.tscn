@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/effects/screen_effects.gd" id="1_effects"]
+[ext_resource type="Shader" path="res://world/effects/world_mood.gdshader" id="2_mood"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mood"]
+shader = ExtResource("2_mood")
+shader_parameter/desaturation = 0.0
+shader_parameter/darkness = 0.0
+shader_parameter/ash_color = Color(0.557, 0.541, 0.502, 1)
+
+[node name="ScreenEffects" type="CanvasLayer"]
+layer = 2
+script = ExtResource("1_effects")
+
+[node name="Mood" type="ColorRect" parent="."]
+visible = false
+material = SubResource("ShaderMaterial_mood")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Flash" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.769, 0.176, 0.247, 0)

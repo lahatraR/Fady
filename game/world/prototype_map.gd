@@ -17,6 +17,7 @@ var _clues: ClueBoard
 @onready var _clock: WorldClock = %WorldClock
 @onready var _hud: Hud = %Hud
 @onready var _ombiasy: Interactable = %Ombiasy
+@onready var _effects: ScreenEffects = %ScreenEffects
 
 
 func _ready() -> void:
@@ -26,6 +27,9 @@ func _ready() -> void:
 	Run.start(REGION, run_seed)
 	print("Partie lancée dans %s, graine %d" % [REGION, run_seed])
 	_last_tier = TodyManager.tier_of(REGION)
+	# Le tody est conservé d'une partie à l'autre : le monde garde, dès le départ, l'ambiance
+	# de son palier. Sans transition : il était déjà ainsi.
+	_effects.show_tier(_last_tier, true)
 	EventBus.fady_broken.connect(_on_fady_broken)
 	_clock.phase_changed.connect(_on_phase_changed)
 	_player.shoes_changed.connect(_on_player_changed)
@@ -68,6 +72,8 @@ func _on_act_chosen(option: ActOption) -> void:
 		if not clue.is_empty():
 			text = clue
 			EventBus.clue_found.emit(clue)
+			# Un léger éclat ocre-or : le joueur sent qu'il a trouvé quelque chose.
+			_effects.flash(Palette.OCHRE, 0.15)
 	# Le message du choix d'abord : si l'acte brise un fady, son message s'affichera dessous.
 	if not text.is_empty():
 		_hud.notify(text)
@@ -123,6 +129,11 @@ func _on_fady_broken(fady: FadyDefinition, _action: PlayerAction, deliberate: bo
 	if tier != _last_tier:
 		_last_tier = tier
 		message += "\nLe monde change : %s" % TodyRules.tier_name(tier)
+		# Le monde glisse vers l'ambiance du nouveau palier : on VOIT ses transgressions.
+		_effects.show_tier(tier)
+	# Le choc de la transgression : un éclair rouge fady et l'écran qui tremble.
+	_effects.flash(Palette.FADY_RED)
+	_effects.shake()
 	_hud.notify(message)
 	_refresh_status()
 
