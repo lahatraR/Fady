@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/sikidy/sikidy_column.gd" id="1_script"]
+
+[node name="SikidyColumn" type="VBoxContainer"]
+custom_minimum_size = Vector2(200, 0)
+theme_override_constants/separation = 8
+script = ExtResource("1_script")
+
+[node name="Header" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "COLONNE"
+horizontal_alignment = 1
+
+[node name="Choice" type="OptionButton" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Answer" type="Label" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 90)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+vertical_alignment = 1
