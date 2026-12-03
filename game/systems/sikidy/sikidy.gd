@@ -1,0 +1,52 @@
+extends Node
+## Le sikidy, l'outil de déduction (autoload « Sikidy »), GDD section 6.
+##
+## Le joueur paie des graines et pose une question de 3 éléments, un par colonne.
+## Chaque colonne répond seule : interdit, permis, ou inconnu si le tody la brouille.
+## Le sikidy ne ment jamais : c'est la condition pour que la déduction reste juste.
+##
+## Les règles (prix, brouillage, réponses) sont dans SikidyRules. Ici, on tient l'état
+## de la partie : graines restantes et nombre de consultations.
+
+## Graines restantes pour cette partie.
+var seeds := 0
+## Consultations déjà faites dans cette partie : le prix monte à chaque fois.
+var consultations_done := 0
+## Générateur aléatoire du brouillage, propre au sikidy (voir start_run).
+var _rng: RandomNumberGenerator
+
+
+## Prépare le sikidy pour une nouvelle partie.
+## rng : un générateur réservé au sikidy, pour que le brouillage ne décale pas les autres
+## tirages de la partie (et inversement).
+func start_run(rng: RandomNumberGenerator) -> void:
+	_rng = rng
+	seeds = SikidyRules.STARTING_SEEDS
+	consultations_done = 0
+
+
+func next_cost() -> int:
+	return SikidyRules.cost_of(consultations_done)
+
+
+func can_consult() -> bool:
+	return seeds >= next_cost()
+
+
+## Consulte le sikidy et paie le prix. Appeler can_consult() avant.
+## Renvoie une réponse par colonne, dans l'ordre de SikidyRules.Column.
+func consult(question: SikidyQuestion) -> Array[SikidyRules.Answer]:
+	assert(can_consult(), "Pas assez de graines : vérifier can_consult() avant d'appeler consult().")
+	seeds -= next_cost()
+	consultations_done += 1
+	var active_fady: Array[FadyDefinition] = FadyEngine.active_fady
+	var tier: TodyRules.Tier = TodyManager.tier_of(TodyManager.current_region)
+	var blur_chance := SikidyRules.blur_chance(tier)
+	var answers: Array[SikidyRules.Answer] = []
+	for column: SikidyRules.Column in SikidyRules.Column.values():
+		var answer := SikidyRules.true_answer(question, column, active_fady)
+		# Le brouillage remplace une réponse par « inconnu », il ne la fausse jamais.
+		if answer != SikidyRules.Answer.NOT_ASKED and _rng.randf() < blur_chance:
+			answer = SikidyRules.Answer.UNKNOWN
+		answers.append(answer)
+	return answers
