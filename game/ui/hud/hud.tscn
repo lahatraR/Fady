@@ -14,6 +14,8 @@
 [ext_resource type="PackedScene" path="res://ui/judgement/judgement_panel.tscn" id="12_judgement"]
 [ext_resource type="PackedScene" path="res://ui/run_end/run_end_panel.tscn" id="13_run_end"]
 [ext_resource type="PackedScene" path="res://ui/help/help_panel.tscn" id="14_help"]
+[ext_resource type="PackedScene" path="res://ui/narrator/narrator.tscn" id="15_narrator"]
+[ext_resource type="PackedScene" path="res://ui/pause/pause_menu.tscn" id="16_pause"]
 
 [node name="Hud" type="CanvasLayer"]
 layer = 3
@@ -136,7 +138,7 @@ anchors_preset = 10
 anchor_right = 1.0
 offset_left = 40.0
 offset_top = 70.0
-offset_right = -40.0
+offset_right = -396.0
 offset_bottom = 150.0
 grow_horizontal = 2
 theme_override_colors/font_outline_color = Color(0.165, 0.102, 0.078, 1)
@@ -156,7 +158,60 @@ offset_bottom = -12.0
 grow_vertical = 0
 theme_override_colors/font_outline_color = Color(0.165, 0.102, 0.078, 1)
 theme_override_constants/outline_size = 6
-text = "ZQSD (ou WASD) / flèches : se déplacer   ·   E : interagir   ·   F : siffler   ·   C : chaussures   ·   Tab : carnet   ·   H : aide"
+text = "ZQSD (ou WASD) / flèches : se déplacer   ·   E : interagir   ·   F : siffler   ·   C : chaussures   ·   Tab : carnet   ·   H : aide   ·   Échap : pause"
+
+[node name="Goal" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -376.0
+offset_top = 10.0
+offset_right = -12.0
+offset_bottom = 46.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_type_variation = &"HudBar"
+
+[node name="Layout" type="VBoxContainer" parent="Goal"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="GoalTitle" type="Label" parent="Goal/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading"
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 20
+text = "Ton but"
+
+[node name="GoalMain" type="Label" parent="Goal/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 3
+
+[node name="GoalDays" type="Label" parent="Goal/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+autowrap_mode = 3
+
+[node name="GoalNotebook" type="Label" parent="Goal/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.81, 0.78, 0.73, 1)
+theme_override_font_sizes/font_size = 16
+
+[node name="GoalNext" type="Label" parent="Goal/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.914, 0.635, 0.231, 1)
+theme_override_font_sizes/font_size = 17
+autowrap_mode = 3
 
 [node name="SikidyPanel" parent="." instance=ExtResource("2_sikidy")]
 unique_name_in_owner = true
@@ -174,4 +229,10 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 
 [node name="HelpPanel" parent="." instance=ExtResource("14_help")]
+unique_name_in_owner = true
+
+[node name="Narrator" parent="." instance=ExtResource("15_narrator")]
+unique_name_in_owner = true
+
+[node name="PauseMenu" parent="." instance=ExtResource("16_pause")]
 unique_name_in_owner = true

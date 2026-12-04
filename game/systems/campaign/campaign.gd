@@ -1,0 +1,122 @@
+extends Node
+## La campagne (autoload « Campaign ») : où le joueur en est dans l'histoire.
+##
+## FADY n'est pas un roguelike. L'histoire avance chapitre par chapitre, et chaque chapitre
+## a ses fady à lui, toujours les mêmes : sa graine est écrite ici, une fois pour toutes, au
+## lieu d'être tirée au hasard à chaque lancement. Un chapitre raté se rejoue donc à
+## l'identique, avec en plus tout ce que le joueur a appris (le carnet garde les fady
+## confirmés et les soupçons) : on réessaie un chapitre, on ne recommence pas tout.
+##
+## Ce système ne connaît que la progression (quel chapitre, commencé ou pas, terminé ou pas).
+## Les règles de la partie restent dans RunManager, le savoir dans Notebook.
+
+## Un chapitre vient d'être terminé (fady tous nommés).
+signal chapter_completed(index: int)
+
+const SAVE_SECTION := "campaign"
+## Les sections écrites par les versions d'avant la campagne : un joueur qui les a a déjà
+## joué. On lui propose « Continuer » au lieu de lui faire effacer son carnet.
+const OLDER_SECTIONS: Array[String] = ["intro", "notebook"]
+
+## Les chapitres, dans l'ordre de l'histoire. « seed » fixe les fady du chapitre : la
+## changer change le chapitre pour tous les joueurs. Le prologue (l'avion, Ivato, le
+## taxi-brousse) et les régions de Madagascar viendront s'ajouter ici.
+const CHAPTERS: Array[Dictionary] = [
+	{
+		"region": &"east_forest",
+		"seed": 21,
+		"title": "Chapitre 1",
+		"name": "La forêt de l'Est",
+	},
+]
+
+## Le chapitre en cours (indice dans CHAPTERS).
+var chapter := 0
+## Vrai dès que le joueur a lancé une partie : l'écran titre propose alors « Continuer ».
+var started := false
+## Combien de fois le chapitre en cours a été tenté (1 à la première fois).
+var attempts := 0
+## Les chapitres terminés (leurs indices).
+var completed: Array[int] = []
+## Vrai quand la partie a été lancée depuis l'écran titre, comme le ferait un joueur : le
+## Conteur raconte alors l'histoire. Lancée directement (tests, F6 dans l'éditeur), la
+## carte se joue sans lui. Pas sauvegardé : vaut pour la session en cours.
+var narrated := false
+
+
+func _ready() -> void:
+	_load()
+	EventBus.profile_reset.connect(_load)
+
+
+## Le chapitre en cours : sa région, sa graine, son titre.
+func current() -> Dictionary:
+	return CHAPTERS[clampi(chapter, 0, CHAPTERS.size() - 1)]
+
+
+## Vrai s'il y a une partie à continuer.
+func has_progress() -> bool:
+	return started
+
+
+## Une nouvelle partie depuis le début de l'histoire. Le profil (carnet, tody, histoire vue)
+## doit avoir été effacé avant : c'est l'écran titre qui le demande, après confirmation.
+func new_campaign() -> void:
+	chapter = 0
+	completed.clear()
+	attempts = 0
+	started = true
+	_save()
+
+
+## Le chapitre en cours commence (ou recommence) : une tentative de plus.
+func begin_chapter() -> void:
+	started = true
+	attempts += 1
+	_save()
+
+
+## Le chapitre en cours est réussi. Il reste le chapitre en cours tant qu'il n'y a pas de
+## chapitre suivant : le joueur peut le rejouer.
+func complete_chapter() -> void:
+	if not completed.has(chapter):
+		completed.append(chapter)
+	chapter_completed.emit(chapter)
+	if chapter + 1 < CHAPTERS.size():
+		chapter += 1
+		attempts = 0
+	_save()
+
+
+## Vrai si le chapitre en cours a déjà été réussi au moins une fois.
+func is_completed(index: int) -> bool:
+	return completed.has(index)
+
+
+func _load() -> void:
+	var data: Dictionary = SaveManager.get_section(SAVE_SECTION)
+	chapter = clampi(int(data.get("chapter", 0)), 0, CHAPTERS.size() - 1)
+	started = data.get("started", _played_before_campaign()) == true
+	attempts = maxi(int(data.get("attempts", 0)), 0)
+	completed.clear()
+	for index: Variant in data.get("completed", []):
+		completed.append(int(index))
+
+
+## Vrai si le profil vient d'une version d'avant la campagne (il a déjà une histoire vue,
+## un carnet...). Sert une seule fois : dès la première sauvegarde, « started » est écrit.
+func _played_before_campaign() -> bool:
+	for section: String in OLDER_SECTIONS:
+		var data: Dictionary = SaveManager.get_section(section)
+		if not data.is_empty():
+			return true
+	return false
+
+
+func _save() -> void:
+	SaveManager.set_section(SAVE_SECTION, {
+		"chapter": chapter,
+		"started": started,
+		"attempts": attempts,
+		"completed": completed,
+	})

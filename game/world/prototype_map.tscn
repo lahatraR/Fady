@@ -38,6 +38,7 @@
 [ext_resource type="Material" path="res://world/effects/water_flow.tres" id="16_water_flow"]
 [ext_resource type="Script" path="res://audio/ambience.gd" id="17_ambience"]
 [ext_resource type="Script" path="res://world/effects/footprints.gd" id="18_footprints"]
+[ext_resource type="Script" path="res://world/life/narration_cues.gd" id="19_narration_cues"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_river"]
 size = Vector2(60, 1000)
@@ -723,3 +724,9 @@ camera = NodePath("../World/Player/Camera")
 
 [node name="Hud" parent="." instance=ExtResource("6_hud")]
 unique_name_in_owner = true
+
+[node name="NarrationCues" type="Node" parent="." node_paths=PackedStringArray("narrator", "clock", "player")]
+script = ExtResource("19_narration_cues")
+narrator = NodePath("../Hud/Narrator")
+clock = NodePath("../WorldClock")
+player = NodePath("../World/Player")

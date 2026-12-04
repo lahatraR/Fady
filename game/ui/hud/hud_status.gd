@@ -21,3 +21,11 @@ var is_night := false
 var wearing_shoes := true
 ## L'objet porté (&"honey"...), vide si les mains sont libres.
 var carried_item: StringName
+
+## Le but du chapitre (panneau « Ton but ») : combien de fady nommer, et où en est le carnet.
+var fady_count := 0
+var clues := 0
+var hypotheses := 0
+var known := 0
+## La prochaine étape conseillée (voir Guidance).
+var next_step := Guidance.Step.EXPLORE

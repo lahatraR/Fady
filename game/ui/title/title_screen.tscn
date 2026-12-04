@@ -3,9 +3,23 @@
 [ext_resource type="Script" path="res://ui/title/title_screen.gd" id="1_title"]
 [ext_resource type="PackedScene" path="res://ui/story/story_screen.tscn" id="2_story"]
 [ext_resource type="PackedScene" path="res://ui/help/help_panel.tscn" id="3_help"]
-[ext_resource type="PackedScene" path="res://world/effects/fireflies.tscn" id="4_fireflies"]
-[ext_resource type="Texture2D" path="res://art/objects/tree.png" id="5_tree"]
-[ext_resource type="Texture2D" path="res://art/icons/icon_night.png" id="6_moon"]
+[ext_resource type="Shader" path="res://ui/title/dusk_sky.gdshader" id="4_dusk"]
+[ext_resource type="Texture2D" path="res://art/places/highlands/highlands_day_bg.png" id="5_bg"]
+[ext_resource type="Texture2D" path="res://art/places/highlands/highlands_day_mid.png" id="6_mid"]
+[ext_resource type="Texture2D" path="res://art/places/highlands/highlands_night_lights.png" id="7_lights"]
+[ext_resource type="Texture2D" path="res://art/places/highlands/highlands_day_fg.png" id="8_fg"]
+[ext_resource type="Script" path="res://ui/title/title_village.gd" id="9_village"]
+[ext_resource type="Texture2D" path="res://ui/fady/title/logo_fady.png" id="10_logo"]
+[ext_resource type="Texture2D" path="res://ui/fady/patterns/carve_strip.png" id="11_carve"]
+[ext_resource type="Texture2D" path="res://ui/fady/icons/icon_play.png" id="12_play"]
+[ext_resource type="Texture2D" path="res://ui/fady/icons/icon_seed.png" id="13_seed"]
+[ext_resource type="Texture2D" path="res://ui/fady/icons/icon_book.png" id="14_book"]
+[ext_resource type="Texture2D" path="res://ui/fady/icons/icon_question.png" id="15_question"]
+[ext_resource type="Texture2D" path="res://ui/fady/icons/icon_quit.png" id="16_quit"]
+[ext_resource type="PackedScene" path="res://ui/confirm/confirm_dialog.tscn" id="17_confirm"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dusk"]
+shader = ExtResource("4_dusk")
 
 [node name="TitleScreen" type="Control"]
 layout_mode = 3
@@ -16,92 +30,72 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_title")
 
-[node name="Sky" type="ColorRect" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.075, 0.09, 0.16, 1)
+[node name="Stage" type="Node2D" parent="."]
+unique_name_in_owner = true
 
-[node name="Moon" type="TextureRect" parent="."]
-texture_filter = 1
-modulate = Color(0.85, 0.85, 0.95, 0.9)
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -220.0
-offset_top = 40.0
-offset_right = -124.0
-offset_bottom = 136.0
-grow_horizontal = 0
-mouse_filter = 2
-texture = ExtResource("6_moon")
-expand_mode = 1
-stretch_mode = 5
+[node name="Sky" type="Sprite2D" parent="Stage"]
+material = SubResource("ShaderMaterial_dusk")
+texture = ExtResource("5_bg")
+centered = false
 
-[node name="ForestFar" type="TextureRect" parent="."]
-texture_filter = 1
-modulate = Color(0.17, 0.21, 0.34, 1)
-layout_mode = 1
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = -10.0
-offset_top = -178.0
-offset_right = 550.0
-offset_bottom = -146.0
-grow_vertical = 0
-scale = Vector2(3, 3)
-mouse_filter = 2
-texture = ExtResource("5_tree")
-expand_mode = 1
-stretch_mode = 1
+[node name="Mid" type="Sprite2D" parent="Stage"]
+modulate = Color(0.78, 0.68, 0.72, 1)
+texture = ExtResource("6_mid")
+centered = false
 
-[node name="ForestMid" type="TextureRect" parent="."]
-texture_filter = 1
-modulate = Color(0.09, 0.115, 0.2, 1)
-layout_mode = 1
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = -22.0
-offset_top = -150.0
-offset_right = 538.0
-offset_bottom = -118.0
-grow_vertical = 0
-scale = Vector2(4, 4)
-mouse_filter = 2
-texture = ExtResource("5_tree")
-expand_mode = 1
-stretch_mode = 1
+[node name="Lights" type="Sprite2D" parent="Stage"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.8)
+texture = ExtResource("7_lights")
+centered = false
 
-[node name="ForestNear" type="TextureRect" parent="."]
-texture_filter = 1
-modulate = Color(0.035, 0.045, 0.085, 1)
-layout_mode = 1
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = -40.0
-offset_top = -112.0
-offset_right = 520.0
-offset_bottom = -80.0
-grow_vertical = 0
-scale = Vector2(5, 5)
-mouse_filter = 2
-texture = ExtResource("5_tree")
-expand_mode = 1
-stretch_mode = 1
+[node name="Fg" type="Sprite2D" parent="Stage"]
+modulate = Color(0.78, 0.68, 0.72, 1)
+texture = ExtResource("8_fg")
+centered = false
 
-[node name="Fireflies" parent="." instance=ExtResource("4_fireflies")]
-always_glowing = true
+[node name="Village" type="Node2D" parent="Stage"]
+unique_name_in_owner = true
+script = ExtResource("9_village")
 
 [node name="Front" type="CanvasLayer" parent="."]
 layer = 2
+
+[node name="Header" type="VBoxContainer" parent="Front"]
+unique_name_in_owner = true
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -250.0
+offset_top = 44.0
+offset_right = 250.0
+offset_bottom = 210.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Logo" type="TextureRect" parent="Front/Header"]
+custom_minimum_size = Vector2(272, 88)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("10_logo")
+stretch_mode = 3
+
+[node name="Carve" type="TextureRect" parent="Front/Header"]
+custom_minimum_size = Vector2(400, 16)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("11_carve")
+stretch_mode = 1
+
+[node name="Tagline" type="Label" parent="Front/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Subtitle"
+text = "Le retour au pays, pour un deuil."
+horizontal_alignment = 1
 
 [node name="Menu" type="VBoxContainer" parent="Front"]
 unique_name_in_owner = true
@@ -110,71 +104,81 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -320.0
-offset_top = -280.0
-offset_right = 320.0
-offset_bottom = 170.0
+offset_left = -160.0
+offset_top = -38.0
+offset_right = 160.0
+offset_bottom = 236.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 12
-alignment = 1
+theme_override_constants/separation = 8
 
-[node name="Title" type="Label" parent="Front/Menu"]
+[node name="ContinueButton" type="Button" parent="Front/Menu"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 42)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.914, 0.635, 0.231, 1)
-theme_override_colors/font_outline_color = Color(0.165, 0.102, 0.078, 1)
-theme_override_constants/outline_size = 14
-theme_override_font_sizes/font_size = 112
-text = "FADY"
-horizontal_alignment = 1
-
-[node name="Tagline" type="Label" parent="Front/Menu"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.953, 0.902, 0.784, 1)
-theme_override_colors/font_outline_color = Color(0.165, 0.102, 0.078, 1)
-theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 22
-text = "Les règles sont invisibles."
-horizontal_alignment = 1
+text = "Continuer"
+icon = ExtResource("12_play")
 
-[node name="Spacer" type="Control" parent="Front/Menu"]
-custom_minimum_size = Vector2(0, 28)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="PlayButton" type="Button" parent="Front/Menu"]
+[node name="NewGameButton" type="Button" parent="Front/Menu"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(280, 46)
+custom_minimum_size = Vector2(320, 42)
 layout_mode = 2
-size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 20
-text = "Jouer"
+theme_override_font_sizes/font_size = 22
+text = "Nouvelle partie"
+icon = ExtResource("13_seed")
 
 [node name="StoryButton" type="Button" parent="Front/Menu"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(280, 42)
+custom_minimum_size = Vector2(320, 38)
 layout_mode = 2
-size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 18
 text = "L'histoire"
+icon = ExtResource("14_book")
 
 [node name="HelpButton" type="Button" parent="Front/Menu"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(280, 42)
+custom_minimum_size = Vector2(320, 38)
 layout_mode = 2
-size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 18
 text = "Comment jouer"
+icon = ExtResource("15_question")
 
 [node name="QuitButton" type="Button" parent="Front/Menu"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(280, 42)
+custom_minimum_size = Vector2(320, 38)
 layout_mode = 2
-size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 18
 text = "Quitter"
+icon = ExtResource("16_quit")
+
+[node name="Where" type="Label" parent="Front/Menu"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 17
+text = "Chapitre 1 · La forêt de l'Est"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Footer" type="Label" parent="Front"]
+unique_name_in_owner = true
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -220.0
+offset_top = -34.0
+offset_right = -16.0
+offset_bottom = -10.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.953, 0.902, 0.784, 0.7)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15
+text = "prototype"
+horizontal_alignment = 2
+
+[node name="ConfirmDialog" parent="Front" instance=ExtResource("17_confirm")]
+unique_name_in_owner = true
 
 [node name="StoryScreen" parent="Front" instance=ExtResource("2_story")]
 unique_name_in_owner = true

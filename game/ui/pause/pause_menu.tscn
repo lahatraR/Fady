@@ -1,0 +1,155 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/pause/pause_menu.gd" id="1_pause"]
+[ext_resource type="Texture2D" path="res://ui/fady/patterns/carve_strip.png" id="2_carve"]
+[ext_resource type="Texture2D" path="res://ui/fady/icons/icon_play.png" id="3_play"]
+[ext_resource type="Texture2D" path="res://ui/fady/icons/icon_sound_on.png" id="4_sound"]
+[ext_resource type="Texture2D" path="res://ui/fady/icons/icon_question.png" id="5_question"]
+[ext_resource type="Texture2D" path="res://ui/fady/icons/icon_book.png" id="6_book"]
+[ext_resource type="Texture2D" path="res://ui/fady/icons/icon_home.png" id="7_home"]
+[ext_resource type="Texture2D" path="res://ui/fady/icons/icon_quit.png" id="8_quit"]
+[ext_resource type="PackedScene" path="res://ui/confirm/confirm_dialog.tscn" id="9_confirm"]
+[ext_resource type="FontFile" path="res://ui/fady/fonts/AlegreyaSans-Italic.ttf" id="10_italic"]
+
+[node name="PauseMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_pause")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.11, 0.141, 0.251, 0.55)
+
+[node name="MenuPanel" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -496.0
+offset_top = -244.0
+offset_right = 496.0
+offset_bottom = 244.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 32
+
+[node name="Choices" type="PanelContainer" parent="MenuPanel"]
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+
+[node name="Layout" type="VBoxContainer" parent="MenuPanel/Choices"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Carve" type="TextureRect" parent="MenuPanel/Choices/Layout"]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+texture = ExtResource("2_carve")
+stretch_mode = 1
+
+[node name="PauseTitle" type="Label" parent="MenuPanel/Choices/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading"
+text = "Pause"
+horizontal_alignment = 1
+
+[node name="ResumeButton" type="Button" parent="MenuPanel/Choices/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "Reprendre"
+icon = ExtResource("3_play")
+
+[node name="SoundButton" type="Button" parent="MenuPanel/Choices/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "Sons"
+icon = ExtResource("4_sound")
+
+[node name="HelpButton" type="Button" parent="MenuPanel/Choices/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "Comment jouer"
+icon = ExtResource("5_question")
+
+[node name="NotebookButton" type="Button" parent="MenuPanel/Choices/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "Carnet"
+icon = ExtResource("6_book")
+
+[node name="TitleButton" type="Button" parent="MenuPanel/Choices/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "Retour à l'écran titre"
+icon = ExtResource("7_home")
+
+[node name="QuitButton" type="Button" parent="MenuPanel/Choices/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "Quitter le jeu"
+icon = ExtResource("8_quit")
+
+[node name="Sounds" type="PanelContainer" parent="MenuPanel"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Layout" type="VBoxContainer" parent="MenuPanel/Sounds"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Carve" type="TextureRect" parent="MenuPanel/Sounds/Layout"]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+texture = ExtResource("2_carve")
+stretch_mode = 1
+
+[node name="SoundTitle" type="Label" parent="MenuPanel/Sounds/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading"
+text = "Sons"
+horizontal_alignment = 1
+
+[node name="Margin" type="MarginContainer" parent="MenuPanel/Sounds/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+
+[node name="SoundRows" type="GridContainer" parent="MenuPanel/Sounds/Layout/Margin"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 30
+columns = 5
+
+[node name="MutedNote" type="Label" parent="MenuPanel/Sounds/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.769, 0.176, 0.247, 1)
+theme_override_fonts/font = ExtResource("10_italic")
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 2
+
+[node name="ConfirmDialog" parent="." instance=ExtResource("9_confirm")]
+unique_name_in_owner = true

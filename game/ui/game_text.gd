@@ -89,7 +89,7 @@ const JUDGEMENT_INTRO := "L'Arbre des razana attend %d noms. Désigne les fady q
 Chaque fausse accusation offense les ancêtres (+%d tody)."
 const JUDGEMENT_COUNTER := "%d / %d noms choisis"
 const JUDGEMENT_EMPTY := "Rien dans ton carnet."
-const JUDGEMENT_HASINA := "Il te reste %d hasina : il retombera avec la fin de la partie."
+const JUDGEMENT_HASINA := "Il te reste %d hasina : il retombera avec la fin du chapitre."
 const MAYBE := "Peut-être : %s"
 
 const ENDING_TITLES := {
@@ -102,7 +102,7 @@ const ENDING_TEXTS := {
 	RunRules.Ending.SOME_HIDDEN: "Les ancêtres ont entendu ta parole, mais tout n'a pas été dit.",
 	RunRules.Ending.BREATH_LOST: "À force de briser des fady sans les comprendre, tu t'es égaré. La forêt te rejette.",
 }
-const END_DAY := "Partie terminée au jour %d."
+const END_DAY := "Chapitre terminé au jour %d."
 const END_NAMED := "Fady nommés devant l'Arbre des razana :"
 ## Le mot fady est malgache : il ne prend pas de « s » au pluriel.
 const END_HIDDEN_ONE := "1 fady reste dans l'ombre."
@@ -110,18 +110,127 @@ const END_HIDDEN_MANY := "%d fady restent dans l'ombre."
 const END_NONE_HIDDEN := "Aucun fady ne reste dans l'ombre."
 const END_WRONG := "Fausses accusations : %d (+%d tody)."
 const END_BROKEN := "Fady brisés : %d par ignorance, %d en connaissance de cause."
-const END_HASINA := "Hasina : %d gagné, %d dépensé, %d perdu avec la fin de la partie. Ton savoir, lui, reste."
+const END_HASINA := "Hasina : %d gagné, %d dépensé, %d perdu avec la fin du chapitre. Ton savoir, lui, reste."
 const END_TODY := "Tody de la forêt : %d → %d (%s)."
 
-const WELCOME := "Bienvenue au village. Des fady secrets pèsent sur la forêt. (H : aide)"
+const WELCOME := "Bienvenue au village. Ton but est en haut à droite.   H : aide   Échap : pause"
+
+## Après la fin d'un chapitre : la suite, et ce que dit le Conteur.
+const END_RETRY := "Réessayer le chapitre"
+const END_REPLAY := "Rejouer le chapitre"
+const END_TITLE_SCREEN := "Écran titre"
+const END_TALE := {
+	RunRules.Ending.ALL_NAMED: "« Ainsi s'acheva le premier chapitre. Mais le voyage, lui, ne faisait que commencer… »",
+	RunRules.Ending.SOME_HIDDEN: "« Ce n'était pas la fin de l'histoire. Les mêmes fady l'attendaient, et cette fois, son carnet se souviendrait. »",
+	RunRules.Ending.BREATH_LOST: "« Ce n'était pas la fin de l'histoire. Il reviendrait, plus prudent, avec tout ce qu'il avait appris. »",
+}
+const END_NEXT_SOON := "La suite arrive bientôt : le voyage en taxi-brousse à travers Madagascar."
 
 ## L'écran titre.
 const TITLE := "FADY"
-const TAGLINE := "Les règles sont invisibles. À toi de les deviner."
-const MENU_PLAY := "Jouer"
+const TAGLINE := "Le retour au pays, pour un deuil."
+const MENU_CONTINUE := "Continuer"
+const MENU_NEW_GAME := "Nouvelle partie"
 const MENU_STORY := "L'histoire"
 const MENU_HELP := "Comment jouer"
 const MENU_QUIT := "Quitter"
+## Sous les boutons : où en est le joueur (« Chapitre 1 · La forêt de l'Est »).
+const MENU_WHERE := "%s · %s"
+const MENU_WHERE_DONE := "%s · %s · terminé"
+const MENU_NO_SAVE := "Une histoire en chapitres."
+const MENU_FOOTER := "prototype"
+const CONFIRM_NEW_GAME := "Recommencer l'histoire depuis le début ?\nTon carnet, tes soupçons et ta progression seront effacés."
+const CONFIRM_NEW_GAME_YES := "Tout effacer"
+const CONFIRM_CANCEL := "Annuler"
+
+## Le menu pause (Échap) et les réglages du son.
+const PAUSE_TITLE := "Pause"
+const PAUSE_RESUME := "Reprendre"
+const PAUSE_SOUND := "Sons"
+const PAUSE_HELP := "Comment jouer"
+const PAUSE_NOTEBOOK := "Carnet"
+const PAUSE_TITLE_SCREEN := "Retour à l'écran titre"
+const PAUSE_QUIT := "Quitter le jeu"
+const SOUND_TITLE := "Sons"
+## Une famille de sons par bus audio (voir AudioSettings), dans l'ordre du menu.
+const SOUND_NAMES := {
+	&"Music": "Musique",
+	&"Ambience": "Ambiance",
+	&"Sfx": "Bruitages",
+	&"Voice": "Voix",
+}
+const SOUND_MUTED := {
+	&"Music": "Musique coupée",
+	&"Ambience": "Ambiance coupée",
+	&"Sfx": "Bruitages coupés",
+	&"Voice": "Voix coupées",
+}
+const SOUND_MUTE := "couper"
+const SOUND_PERCENT := "%d %%"
+const CONFIRM_LEAVE := "Quitter le chapitre en cours ?\nTon carnet est sauvegardé, mais le chapitre reprendra au premier jour."
+const CONFIRM_LEAVE_TITLE := "Retour au titre"
+const CONFIRM_LEAVE_QUIT := "Quitter le jeu"
+
+## Le panneau « Ton but », toujours visible en haut à droite pendant le chapitre.
+const GOAL_TITLE := "Ton but"
+const GOAL_MAIN := "Nommer les %d fady de la forêt devant l'Arbre des razana."
+const GOAL_DAYS_LEFT := "Jugement à l'aube du jour %d : encore %d jours."
+const GOAL_LAST_DAY := "Dernier jour : jugement demain à l'aube."
+const GOAL_LAST_NIGHT := "Dernière nuit : jugement à l'aube !"
+const GOAL_NOTEBOOK := "Carnet : %d indices · %d soupçons · %d fady connus"
+const GOAL_NEXT := "▸ %s"
+## La prochaine étape conseillée (voir Guidance).
+const NEXT_STEPS := {
+	Guidance.Step.EXPLORE: "Parle aux habitants et observe les lieux : approche-toi et appuie sur E.",
+	Guidance.Step.WRITE_DOWN: "Ouvre ton carnet (Tab) et note ce que tu soupçonnes.",
+	Guidance.Step.CONSULT: "Vérifie tes soupçons chez l'ombiasy, au village : son sikidy dit ce qui est fady.",
+	Guidance.Step.KEEP_LOOKING: "Cherche d'autres indices : la forêt, la rivière, le bois sacré…",
+	Guidance.Step.GO_TO_TREE: "Tu as assez de pistes : va nommer les fady à l'Arbre des razana, dans la forêt.",
+	Guidance.Step.HURRY: "Rends-toi à l'Arbre des razana avant l'aube, dans la forêt !",
+}
+
+## Le Conteur : la voix qui raconte, en bas de l'écran, entre deux bandes de cinéma. Il parle
+## du héros à la troisième personne, et parfois au joueur lui-même (« Retenez bien ceci »).
+const CONTEUR_NAME := "Le Conteur"
+const CONTEUR_NEXT := "Espace ▸"
+const CONTEUR_SKIP := "Échap : passer"
+## Le début du chapitre, la première fois. {fady} : le nombre de fady, {breath} : de souffles.
+const TALE_CHAPTER_START: Array[String] = [
+	"Il était revenu au village de son enfance pour enterrer son grand-père. Mais au village, on ne parlait que d'une chose.",
+	"Des fady avaient été brisés dans la forêt de l'Est. Depuis, le malheur rôdait. Et personne ne lui dirait lesquels : ici, un fady ne s'explique pas. Il se devine.",
+	"Les règles étaient au nombre de trois.",
+	"Un : retrouver les {fady} fady cachés de la forêt de l'Est.",
+	"Deux : les nommer devant l'Arbre des razana, avant l'aube du quatrième jour.",
+	"Trois : ne pas les briser par ignorance. Chaque erreur coûte un souffle, et il n'en avait que {breath}.",
+	"Pour cela, il avait des yeux et des oreilles (E), un carnet (Tab)… et l'ombiasy du village, qui lit les réponses dans les graines.",
+]
+## Le même chapitre, quand on le réessaie : plus court, le joueur connaît les règles.
+const TALE_CHAPTER_RETRY: Array[String] = [
+	"Il fallait recommencer. Les mêmes fady pesaient sur la forêt de l'Est.",
+	"Mais cette fois, il n'arrivait pas les mains vides : son carnet se souvenait de tout ce qu'il avait appris.",
+	"Un : trouver les {fady} fady. Deux : les nommer avant l'aube du quatrième jour. Trois : ne pas les briser par ignorance.",
+]
+const TALE_FIRST_CLUE: Array[String] = [
+	"Un premier indice. Retenez bien ceci : un indice seul ne dit jamais tout.",
+	"C'est en les rapprochant qu'on devine un fady : un geste, une chose, un moment.",
+	"Il ouvrit son carnet (Tab) pour y écrire ce qu'il soupçonnait. L'ombiasy pourrait ensuite le lui confirmer.",
+]
+const TALE_FIRST_BROKEN: Array[String] = [
+	"Et voilà. Un fady venait d'être brisé, et la terre l'avait senti.",
+	"Il y laissa un souffle. Mais ce fady-là, il ne l'oublierait plus : il était écrit dans son carnet, et il pourrait le nommer devant l'Arbre.",
+]
+const TALE_FIRST_BROKEN_DELIBERATE: Array[String] = [
+	"Il savait. Et il l'avait fait quand même.",
+	"Les razana, eux, n'oublient jamais : le tody monte, et le monde s'assombrit.",
+]
+const TALE_FIRST_NIGHT: Array[String] = [
+	"La première nuit tomba sur le village.",
+	"La nuit, certains gestes changent de sens. Ce qui est permis au soleil peut devenir fady sous la lune.",
+]
+const TALE_LAST_DAY: Array[String] = [
+	"Le troisième jour se leva. Le dernier.",
+	"À l'aube suivante, l'Arbre des razana l'appellerait, qu'il soit prêt ou non. Il était temps de choisir quels fady nommer.",
+]
 
 ## L'histoire, une carte après l'autre (les images sont dans story_screen.gd, dans le même
 ## ordre). Elle reprend la prémisse du GDD (section 12) : le héros revient au village et
@@ -141,7 +250,9 @@ const STORY_SKIP := "Échap : passer l'histoire"
 ## L'aide « Comment jouer ». help_panel.gd la met en page ; dans les textes, des balises
 ## maison : {key}E{/key} met une touche en valeur, {goal} le but, {seeds} une icône.
 const HELP_TITLE := "Comment jouer"
-const HELP_GOAL := "{goal}Ton but{/goal} : trouver les fady cachés de la forêt, puis les nommer devant l'Arbre des razana avant la fin du 3e jour."
+const HELP_GOAL := "{goal}Ton but{/goal} : retrouver les fady cachés de la forêt, puis les nommer devant l'Arbre des razana avant l'aube du 4e jour."
+const HELP_WIN := "{goal}Tu gagnes{/goal} le chapitre si tu nommes tous ses fady au jugement."
+const HELP_LOSE := "{lose}Tu perds{/lose} si ton souffle tombe à zéro, ou si des fady restent dans l'ombre au jugement. Tu pourras alors réessayer le chapitre : les mêmes fady t'attendront, et ton carnet gardera ce que tu as appris."
 const HELP_STEPS_TITLE := "Pour trouver les fady"
 const HELP_STEPS: Array[String] = [
 	"Approche-toi des anciens, des lieux et des objets, puis appuie sur {key}E{/key} : observe, écoute, agis. Le monde laisse des indices.",
@@ -153,14 +264,14 @@ const HELP_DANGERS_TITLE := "Attention"
 ## Un danger par ligne, précédé de l'icône de la barre d'état qui le montre en jeu : le joueur
 ## reconnaîtra les mêmes images en haut de l'écran.
 const HELP_DANGERS := {
-	"breath": "Briser un fady sans le savoir te coûte un souffle. Sans souffle, la partie est perdue.",
-	"tody": "Chaque fady brisé fait monter le tody : le monde s'assombrit, le sikidy se brouille, et les ancêtres s'en souviennent d'une partie à l'autre.",
+	"breath": "Briser un fady sans le savoir te coûte un souffle. Sans souffle, le chapitre est perdu.",
+	"tody": "Chaque fady brisé fait monter le tody : le monde s'assombrit, le sikidy se brouille, et les ancêtres s'en souviennent d'un chapitre à l'autre.",
 	"hasina": "Briser un fady rapporte du hasina : échange-le chez l'ombiasy (graines, souffle) ou offre-le au tombeau pour apaiser les ancêtres.",
 }
 const HELP_KEYS_TITLE := "Touches"
-const HELP_KEYS := "{key}ZQSD{/key} ou flèches : se déplacer     {key}E{/key} : agir     {key}F{/key} : siffler     {key}C{/key} : chaussures     {key}Tab{/key} : carnet     {key}H{/key} : aide"
+const HELP_KEYS := "{key}ZQSD{/key} ou flèches : se déplacer    {key}E{/key} : agir    {key}F{/key} : siffler    {key}C{/key} : chaussures    {key}Tab{/key} : carnet    {key}H{/key} : aide    {key}Échap{/key} : pause"
 const HELP_CLOSE := "Compris !"
-const HELP_START := "Commencer la partie"
+const HELP_START := "Commencer le chapitre"
 
 ## Ce que disent les habitants (voir Talker), par personnage puis par situation :
 ## « greet » quand le héros s'approche, « wary » à la place si le tody est haut (ils se

@@ -5,8 +5,10 @@ extends PanelContainer
 ## Il n'affiche que le bilan (RunResult) qu'on lui donne. Les fady restés dans l'ombre ne
 ## sont jamais nommés, seulement comptés : le savoir se gagne (GDD, section 8).
 
-## Le joueur veut recommencer.
-signal new_run_requested
+## Le joueur veut réessayer (ou rejouer) le chapitre : les mêmes fady l'attendent.
+signal retry_requested
+## Le joueur retourne à l'écran titre.
+signal title_screen_requested
 
 ## Couleur du titre selon la fin.
 const TITLE_COLORS := {
@@ -18,11 +20,16 @@ const TITLE_COLORS := {
 @onready var _title: Label = %Title
 @onready var _story: Label = %Story
 @onready var _details: VBoxContainer = %Details
-@onready var _new_run_button: Button = %NewRunButton
+@onready var _tale: Label = %Tale
+@onready var _next_soon: Label = %NextSoon
+@onready var _retry_button: Button = %RetryButton
+@onready var _title_button: Button = %TitleButton
 
 
 func _ready() -> void:
-	_new_run_button.pressed.connect(new_run_requested.emit)
+	_title_button.text = GameText.END_TITLE_SCREEN
+	_retry_button.pressed.connect(retry_requested.emit)
+	_title_button.pressed.connect(title_screen_requested.emit)
 	hide()
 
 
@@ -31,9 +38,15 @@ func open(result: RunResult, day: int) -> void:
 	_title.add_theme_color_override("font_color", TITLE_COLORS[result.ending])
 	_story.text = GameText.ENDING_TEXTS[result.ending]
 	_fill_details(result, day)
+	# Le Conteur conclut, et dit ce qui vient ensuite.
+	var won := result.ending == RunRules.Ending.ALL_NAMED
+	_tale.text = GameText.END_TALE[result.ending]
+	_next_soon.text = GameText.END_NEXT_SOON
+	_next_soon.visible = won
+	_retry_button.text = GameText.END_REPLAY if won else GameText.END_RETRY
 	show()
 	UiAnim.pop_in(self)
-	_new_run_button.grab_focus()
+	_retry_button.grab_focus()
 
 
 func _fill_details(result: RunResult, day: int) -> void:

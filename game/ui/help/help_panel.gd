@@ -10,6 +10,8 @@ extends PanelContainer
 ## Émis quand le joueur ferme l'aide.
 signal closed
 
+## La police des titres (petites capitales, lot 7).
+const HEADING_FONT := "res://ui/fady/fonts/AlegreyaSC-Bold.ttf"
 ## Taille des icônes dans le texte : celle de la barre d'état.
 const ICON_SIZE := 22
 const ICONS := {
@@ -56,8 +58,10 @@ func close() -> void:
 
 ## Le texte de l'aide en BBCode (le texte enrichi de Godot : [b]gras[/b], [table]...).
 static func build_text() -> String:
-	var text := "[center][font_size=24]%s[/font_size][/center]\n" % GameText.HELP_TITLE
-	text += GameText.HELP_GOAL + "\n\n"
+	var text := "[center]{heading}%s{/heading}[/center]\n" % GameText.HELP_TITLE
+	# D'abord ce qu'on cherche, comment on gagne et comment on perd : la première chose
+	# qu'un joueur veut savoir.
+	text += GameText.HELP_GOAL + "\n" + GameText.HELP_WIN + "\n" + GameText.HELP_LOSE + "\n\n"
 	text += _section_title(GameText.HELP_STEPS_TITLE) + "[table=2]"
 	for index: int in GameText.HELP_STEPS.size():
 		text += _row("{key}%d{/key}" % (index + 1), GameText.HELP_STEPS[index])
@@ -89,6 +93,10 @@ static func _tags() -> Dictionary:
 		"/title": "[/color][/b][/font_size]",
 		"goal": "[b][color=#%s]" % Palette.FOREST_GREEN.to_html(false),
 		"/goal": "[/color][/b]",
+		"lose": "[b][color=#%s]" % Palette.FADY_RED.to_html(false),
+		"/lose": "[/color][/b]",
+		"heading": "[font=%s][font_size=28][color=#%s]" % [HEADING_FONT, Palette.LATERITE.to_html(false)],
+		"/heading": "[/color][/font_size][/font]",
 	}
 	for icon: String in ICONS:
 		tags[icon] = "[img=%dx%d]%s[/img]" % [ICON_SIZE, ICON_SIZE, ICONS[icon]]

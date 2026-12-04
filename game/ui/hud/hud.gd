@@ -30,6 +30,8 @@ const ITEM_ICONS := {
 @onready var judgement_panel: JudgementPanel = %JudgementPanel
 @onready var run_end_panel: RunEndPanel = %RunEndPanel
 @onready var help_panel: HelpPanel = %HelpPanel
+@onready var narrator: Narrator = %Narrator
+@onready var pause_menu: PauseMenu = %PauseMenu
 @onready var _notice: Label = %Notice
 @onready var _breath_value: Label = %BreathValue
 @onready var _hasina_value: Label = %HasinaValue
@@ -43,13 +45,32 @@ const ITEM_ICONS := {
 @onready var _item_icon: TextureRect = %ItemIcon
 @onready var _item_value: Label = %ItemValue
 
+@onready var _status_bar: Control = $StatusBar
+@onready var _controls_help: Control = $Help
+@onready var _goal: Control = %Goal
+@onready var _goal_title: Label = %GoalTitle
+@onready var _goal_main: Label = %GoalMain
+@onready var _goal_days: Label = %GoalDays
+@onready var _goal_notebook: Label = %GoalNotebook
+@onready var _goal_next: Label = %GoalNext
+
 var _notice_tween: Tween
+## La dernière étape conseillée : quand elle change, on la fait briller un instant.
+var _shown_step := -1
 ## L'image (frame) où le dernier message a été affiché.
 var _notice_frame := -1
 
 
+func _ready() -> void:
+	_goal_title.text = GameText.GOAL_TITLE
+	# Le Conteur prend tout l'écran : la barre d'état, le but et les messages s'effacent.
+	narrator.started.connect(_set_cinematic.bind(true))
+	narrator.finished.connect(_set_cinematic.bind(false))
+
+
 ## Met la barre d'état à jour à partir d'une photo de l'état du joueur.
 func show_status(status: HudStatus) -> void:
+	_show_goal(status)
 	_breath_value.text = "%d/%d" % [status.breath, status.max_breath]
 	# Au dernier souffle, la valeur passe au rouge fady : le danger se voit d'un coup d'œil.
 	if status.breath <= 1:
@@ -88,3 +109,43 @@ func notify(text: String) -> void:
 	_notice_tween = create_tween()
 	_notice_tween.tween_interval(NOTICE_DURATION)
 	_notice_tween.tween_property(_notice, "modulate:a", 0.0, NOTICE_FADE)
+
+
+## Le panneau « Ton but » : quoi faire, avant quand, où en est le carnet, et la prochaine
+## étape. Le joueur ne se demande jamais ce qu'il doit faire.
+func _show_goal(status: HudStatus) -> void:
+	_goal_main.text = GameText.GOAL_MAIN % status.fady_count
+	var last_day := status.day >= status.run_days
+	if last_day and status.is_night:
+		_goal_days.text = GameText.GOAL_LAST_NIGHT
+	elif last_day:
+		_goal_days.text = GameText.GOAL_LAST_DAY
+	else:
+		_goal_days.text = GameText.GOAL_DAYS_LEFT % [status.run_days + 1, Guidance.days_left(status.day, status.run_days)]
+	# Le dernier jour, l'échéance passe au rouge fady.
+	if last_day:
+		_goal_days.add_theme_color_override("font_color", Palette.FADY_RED)
+	else:
+		_goal_days.remove_theme_color_override("font_color")
+	_goal_notebook.text = GameText.GOAL_NOTEBOOK % [status.clues, status.hypotheses, status.known]
+	_goal_next.text = GameText.GOAL_NEXT % GameText.NEXT_STEPS[status.next_step]
+	if status.next_step != _shown_step:
+		# Une nouvelle étape : elle s'allume en crème puis revient à l'ocre.
+		if _shown_step != -1:
+			_goal_next.modulate = Color(1.6, 1.6, 1.6)
+			create_tween().tween_property(_goal_next, "modulate", Color.WHITE, 1.2)
+		_shown_step = status.next_step
+
+
+## Le Conteur parle : on lui laisse l'écran. Il se tait : tout revient.
+func _set_cinematic(on: bool) -> void:
+	for control: Control in [_status_bar, _controls_help, _goal, _notice]:
+		control.visible = not on
+
+
+## Vrai si un écran du HUD est ouvert (le Conteur ne doit pas lui couper la parole).
+func has_open_screen() -> bool:
+	for screen: Control in [sikidy_panel, act_menu, notebook_panel, judgement_panel, run_end_panel, help_panel, pause_menu]:
+		if screen.visible:
+			return true
+	return false

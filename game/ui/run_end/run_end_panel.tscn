@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://ui/run_end/run_end_panel.gd" id="1_panel"]
 [ext_resource type="Theme" path="res://ui/theme/paper_theme.tres" id="2_paper"]
+[ext_resource type="FontFile" path="res://ui/fady/fonts/AlegreyaSans-Italic.ttf" id="3_italic"]
 
 [node name="RunEndPanel" type="PanelContainer"]
 anchors_preset = 8
@@ -9,10 +10,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -360.0
-offset_top = -260.0
-offset_right = 360.0
-offset_bottom = 260.0
+offset_left = -380.0
+offset_top = -290.0
+offset_right = 380.0
+offset_bottom = 290.0
 grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("2_paper")
@@ -32,7 +33,7 @@ theme_override_constants/separation = 14
 [node name="Title" type="Label" parent="Margin/Layout"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
+theme_type_variation = &"Heading"
 horizontal_alignment = 1
 
 [node name="Story" type="Label" parent="Margin/Layout"]
@@ -56,9 +57,36 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
 
-[node name="NewRunButton" type="Button" parent="Margin/Layout"]
+[node name="Tale" type="Label" parent="Margin/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.478, 0.18, 0.118, 1)
+theme_override_fonts/font = ExtResource("3_italic")
+theme_override_font_sizes/font_size = 19
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="NextSoon" type="Label" parent="Margin/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.18, 0.42, 0.275, 1)
+theme_override_font_sizes/font_size = 17
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Margin/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="RetryButton" type="Button" parent="Margin/Layout/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 42)
+layout_mode = 2
+text = "Réessayer le chapitre"
+
+[node name="TitleButton" type="Button" parent="Margin/Layout/Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(200, 42)
 layout_mode = 2
-size_flags_horizontal = 4
-text = "Nouvelle partie"
+text = "Écran titre"

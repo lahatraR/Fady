@@ -45,3 +45,20 @@ pour la version finale (GDD, section 13).
 Prototypes de direction artistique générés avec Claude (dossier `Design/`), utilisés comme
 images provisoires. L'art final sera réalisé par des artistes humains (GDD, section 13), et
 l'usage d'IA sera déclaré sur Steam comme l'exige la plateforme.
+
+| Dossier du jeu | Lot de `Design/` | Contenu |
+|---|---|---|
+| `game/characters/` | Lot 3 (animations) | La famille et le héros : planches d'animation et leurs JSON |
+| `game/animals/` | Lot 4 (foules) | Zébus, poules, oiseaux, chien |
+| `game/art/places/highlands/` | Lot 5 (lieux) | Les hautes terres, de jour et de nuit (écran titre) |
+| `game/ui/fady/` | Lot 7 (interface) | Boutons, panneaux, icônes, Conteur, logo, argent, cartes |
+
+## Polices
+
+| Police | Auteurs | Licence | Fichiers (game/ui/fady/fonts/) |
+|---|---|---|---|
+| [Alegreya Sans](https://github.com/huertatipografica/Alegreya-Sans) (le texte) | The Alegreya Sans Project Authors (Huerta Tipográfica) | [SIL Open Font License 1.1](https://openfontlicense.org) (texte complet : `OFL.txt`) | `AlegreyaSans-*.ttf` |
+| [Alegreya SC](https://github.com/huertatipografica/Alegreya) (les titres) | The Alegreya Project Authors (Huerta Tipográfica) | [SIL Open Font License 1.1](https://openfontlicense.org) (texte complet : `OFL_Alegreya.txt`) | `AlegreyaSC-*.ttf` |
+
+La licence OFL permet l'usage commercial et l'intégration dans un jeu, à condition de garder
+le fichier de licence avec les polices et de ne pas vendre les polices seules.

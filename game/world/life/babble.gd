@@ -44,7 +44,7 @@ func _ready() -> void:
 	syllables.random_pitch = 1.0
 	syllables.random_volume_offset_db = 2.0
 	stream = syllables
-	bus = &"Sfx"
+	bus = &"Voice"
 	volume_db = VOLUME_DB
 	_rng.randomize()
 

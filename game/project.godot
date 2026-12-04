@@ -26,6 +26,8 @@ Sikidy="*uid://b41qyp00s7jgr"
 RunManager="*res://systems/run/run_manager.gd"
 Sfx="*res://audio/sfx.gd"
 Music="*res://audio/music.gd"
+AudioSettings="*res://audio/audio_settings.gd"
+Campaign="*res://systems/campaign/campaign.gd"
 
 [debug]
 

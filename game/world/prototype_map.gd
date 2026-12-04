@@ -5,15 +5,19 @@ extends Node2D
 ## les zones, les objets et le joueur émettent des actes, le FadyEngine les juge, et ce
 ## script se contente de prévenir le joueur.
 
+## La région du chapitre en cours (voir Campaign). Une seule carte pour l'instant.
 const REGION := &"east_forest"
 ## Durée du dévoilement du monde à l'arrivée, en secondes.
 const ARRIVAL_FADE := 1.2
+const TITLE_SCENE := "res://ui/title/title_screen.tscn"
 
 var _last_tier: TodyRules.Tier
 ## L'objet du monde dont le menu d'actes est ouvert, ou null.
 var _current_object: WorldObject
 ## Les indices laissés par les fady actifs de cette partie.
 var _clues: ClueBoard
+## Vrai quand l'aide a été ouverte depuis le menu pause : on y revient en la refermant.
+var _help_from_pause := false
 
 @onready var _player: Player = %Player
 @onready var _clock: WorldClock = %WorldClock
@@ -24,11 +28,13 @@ var _clues: ClueBoard
 
 
 func _ready() -> void:
-	# Une graine différente à chaque lancement. Elle s'affiche dans la Sortie : avec elle,
-	# on peut rejouer exactement la même partie, ou la partager avec un testeur.
-	var run_seed := randi()
+	# FADY n'est pas un roguelike : chaque chapitre a sa graine, écrite dans Campaign. Les
+	# mêmes fady attendent donc le joueur à chaque tentative, et ce qu'il a appris sert.
+	var chapter: Dictionary = Campaign.current()
+	var run_seed: int = chapter["seed"]
+	Campaign.begin_chapter()
 	Run.start(REGION, run_seed)
-	print("Partie lancée dans %s, graine %d" % [REGION, run_seed])
+	print("%s lancé dans %s, graine %d, tentative %d" % [chapter["title"], REGION, run_seed, Campaign.attempts])
 	_last_tier = TodyManager.tier_of(REGION)
 	# Le tody est conservé d'une partie à l'autre : le monde garde, dès le départ, l'ambiance
 	# de son palier. Sans transition : il était déjà ainsi.
@@ -52,7 +58,15 @@ func _ready() -> void:
 	_hud.notebook_panel.closed.connect(_on_screen_closed)
 	_hud.judgement_panel.closed.connect(_on_screen_closed)
 	_hud.help_panel.closed.connect(_on_help_closed)
-	_hud.run_end_panel.new_run_requested.connect(_on_new_run_requested)
+	_hud.run_end_panel.retry_requested.connect(_on_retry_requested)
+	_hud.run_end_panel.title_screen_requested.connect(_go_to_title_screen)
+	_hud.pause_menu.closed.connect(_on_screen_closed)
+	_hud.pause_menu.help_requested.connect(_on_pause_help_requested)
+	_hud.pause_menu.notebook_requested.connect(_on_pause_notebook_requested)
+	_hud.pause_menu.title_screen_requested.connect(_go_to_title_screen)
+	_hud.pause_menu.quit_requested.connect(get_tree().quit)
+	# Un indice relevé change le panneau « Ton but » (compteur, prochaine étape).
+	EventBus.clue_found.connect(_on_clue_found)
 	EventBus.breath_lost.connect(_on_breath_lost)
 	EventBus.run_ended.connect(_on_run_ended)
 	# Un groupe réunit des nœuds dispersés dans la scène : ici, tous les objets du monde.
@@ -75,6 +89,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"open_help") and not _player.frozen:
 		_open_help()
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"ui_cancel") and not _player.frozen:
+		_player.frozen = true
+		_hud.pause_menu.open()
+		get_viewport().set_input_as_handled()
 
 
 ## L'aide (H) met le monde en pause : lire les règles ne doit pas coûter de temps de jeu.
@@ -87,8 +105,32 @@ func _open_help() -> void:
 
 
 func _on_help_closed() -> void:
+	# Ouverte depuis le menu pause : on y retourne, le monde reste en pause.
+	if _help_from_pause:
+		_help_from_pause = false
+		_hud.pause_menu.open()
+		return
 	get_tree().paused = false
 	_on_screen_closed()
+
+
+func _on_pause_help_requested() -> void:
+	_help_from_pause = true
+	_hud.help_panel.open()
+
+
+## Le carnet depuis le menu pause : la pause se lève (le carnet ne l'arrête pas), mais le
+## joueur reste figé tant que le carnet est ouvert.
+func _on_pause_notebook_requested() -> void:
+	get_tree().paused = false
+	_hud.notebook_panel.open()
+
+
+## Retour à l'écran titre (menu pause ou fin de chapitre). Le carnet et la progression sont
+## déjà sauvegardés ; le chapitre en cours reprendra au premier jour.
+func _go_to_title_screen() -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file(TITLE_SCENE)
 
 
 func _on_world_object_interacted(_by: Player, object: WorldObject) -> void:
@@ -220,20 +262,28 @@ func _on_breath_lost(remaining: int) -> void:
 	_hud.notify.call_deferred(text)
 
 
-## La partie est terminée (jugement rendu ou souffle éteint) : le temps s'arrête, le
-## joueur est figé, et l'écran de fin donne le bilan.
+## Le chapitre est terminé (jugement rendu ou souffle éteint) : le temps s'arrête, le
+## joueur est figé, et l'écran de fin donne le bilan. Tous les fady nommés : le chapitre
+## est réussi, la campagne le retient.
 func _on_run_ended(result: RunResult) -> void:
 	_clock.stop()
 	_close_screens()
 	_player.frozen = true
 	_refresh_status()
+	if result.ending == RunRules.Ending.ALL_NAMED:
+		Campaign.complete_chapter()
 	_hud.run_end_panel.open(result, _clock.day)
 
 
-## Nouvelle partie : on recharge la carte, dont le _ready() relance une partie (Run.start).
-## Le savoir et le tody, sauvegardés, survivent au rechargement.
-func _on_new_run_requested() -> void:
+## Réessayer (ou rejouer) le chapitre : on recharge la carte, dont le _ready() relance le
+## chapitre avec la même graine : les mêmes fady. Le savoir et le tody, sauvegardés,
+## survivent au rechargement.
+func _on_retry_requested() -> void:
 	get_tree().reload_current_scene()
+
+
+func _on_clue_found(_clue: String) -> void:
+	_refresh_status.call_deferred()
 
 
 ## Un écran (sikidy, menu d'actes, carnet) vient de se fermer : le joueur reprend la main.
@@ -292,4 +342,28 @@ func _refresh_status() -> void:
 	status.is_night = _clock.is_night
 	status.wearing_shoes = _player.wearing_shoes
 	status.carried_item = _player.carried_item
+	_fill_goal(status)
 	_hud.show_status(status)
+
+
+## Le but du chapitre et la prochaine étape conseillée (voir Guidance).
+func _fill_goal(status: HudStatus) -> void:
+	var active_fady: Array[FadyDefinition] = FadyEngine.active_fady
+	var clues: Array[String] = Notebook.clues_found
+	var hypotheses: Array[FadyPattern] = Notebook.hypotheses
+	var readings: Array[SikidyReading] = Notebook.readings
+	var known: int = Notebook.confirmed_count()
+	status.fady_count = active_fady.size()
+	status.clues = clues.size()
+	status.hypotheses = hypotheses.size()
+	status.known = known
+	var progress := Guidance.Progress.new()
+	progress.clues = status.clues
+	progress.readings = readings.size()
+	progress.hypotheses = status.hypotheses
+	progress.known = status.known
+	progress.fady_count = status.fady_count
+	progress.day = status.day
+	progress.run_days = status.run_days
+	progress.is_night = status.is_night
+	status.next_step = Guidance.next_step(progress)
