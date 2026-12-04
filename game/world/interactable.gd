@@ -11,6 +11,10 @@ extends Area2D
 ## Le joueur a appuyé sur E à portée de cet objet.
 signal interacted(player: Player)
 
+## Les textes passent devant tout le reste du monde. Le monde est trié par profondeur : sans
+## ça, le joueur, qui se tient juste devant l'objet, cacherait le « E : ... ».
+const LABEL_Z_INDEX := 10
+
 ## Texte affiché quand le joueur est à portée.
 @export var prompt := "E : interagir"
 ## Le Label qui affiche ce texte (facultatif). Se branche dans l'Inspecteur.
@@ -27,6 +31,9 @@ func _ready() -> void:
 	body_exited.connect(_on_body_exited)
 	if prompt_label != null:
 		prompt_label.text = prompt
+	for label: Label in [prompt_label, name_label]:
+		if label != null:
+			label.z_index = LABEL_Z_INDEX
 	_show_labels(false)
 
 

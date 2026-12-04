@@ -35,6 +35,8 @@ const SOUNDS := {
 	&"item_take": {"files": ["kenney/handleSmallLeather"], "volume_db": -6.0, "pitch": 1.05},
 	&"item_drop": {"files": ["kenney/dropLeather"], "volume_db": -6.0, "pitch": 1.05},
 	&"cloth": {"files": ["kenney/cloth1"], "volume_db": -8.0, "pitch": 1.1},
+	&"run_won": {"files": ["generated/clue_chime"], "volume_db": -6.0, "pitch": 1.0},
+	&"run_lost": {"files": ["generated/world_swell"], "volume_db": -4.0, "pitch": 1.0},
 }
 ## Nombre de sons qui peuvent se jouer en même temps (un pas pendant un clic, par exemple).
 const VOICES := 8
@@ -62,6 +64,7 @@ func _ready() -> void:
 	EventBus.fady_broken.connect(_on_fady_broken)
 	EventBus.clue_found.connect(_on_clue_found)
 	EventBus.sikidy_consulted.connect(_on_sikidy_consulted)
+	EventBus.run_ended.connect(_on_run_ended)
 	# Chaque bouton du jeu, présent ou futur, fait un petit clic quand on l'appuie.
 	get_tree().node_added.connect(_on_node_added)
 
@@ -98,6 +101,10 @@ func _on_clue_found(_text: String) -> void:
 
 func _on_sikidy_consulted(_reading: SikidyReading) -> void:
 	play(&"seeds")
+
+
+func _on_run_ended(result: RunResult) -> void:
+	play(&"run_won" if result.ending == RunRules.Ending.ALL_NAMED else &"run_lost")
 
 
 func _on_node_added(node: Node) -> void:

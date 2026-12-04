@@ -38,4 +38,12 @@ signal sikidy_consulted(reading: SikidyReading)
 ## Émis par la carte. Écouté par le Notebook, qui garde les indices de la partie.
 signal clue_found(text: String)
 
+## Le joueur vient de perdre un souffle (un fady brisé par ignorance).
+## Émis par le RunManager. Écouté par la carte, qui prévient le joueur.
+signal breath_lost(remaining: int)
+
+## La partie est terminée : jugement rendu, ou souffle éteint.
+## Émis par le RunManager. Écouté par la carte (écran de fin) et les bruitages.
+signal run_ended(result: RunResult)
+
 @warning_ignore_restore("unused_signal")

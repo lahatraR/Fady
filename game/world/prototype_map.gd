@@ -17,6 +17,7 @@ var _clues: ClueBoard
 @onready var _clock: WorldClock = %WorldClock
 @onready var _hud: Hud = %Hud
 @onready var _ombiasy: Interactable = %Ombiasy
+@onready var _guardian: Interactable = %Guardian
 @onready var _effects: ScreenEffects = %ScreenEffects
 
 
@@ -37,10 +38,15 @@ func _ready() -> void:
 	_player.shoes_changed.connect(_on_player_changed)
 	_player.item_changed.connect(_on_player_changed)
 	_ombiasy.interacted.connect(_on_ombiasy_interacted)
+	_guardian.interacted.connect(_on_guardian_interacted)
 	_hud.sikidy_panel.closed.connect(_on_screen_closed)
 	_hud.act_menu.option_chosen.connect(_on_act_chosen)
 	_hud.act_menu.closed.connect(_on_screen_closed)
 	_hud.notebook_panel.closed.connect(_on_screen_closed)
+	_hud.judgement_panel.closed.connect(_on_screen_closed)
+	_hud.run_end_panel.new_run_requested.connect(_on_new_run_requested)
+	EventBus.breath_lost.connect(_on_breath_lost)
+	EventBus.run_ended.connect(_on_run_ended)
 	# Un groupe réunit des nœuds dispersés dans la scène : ici, tous les objets du monde.
 	# bind() ajoute l'objet à l'appel, pour savoir LEQUEL a été utilisé.
 	for object: WorldObject in get_tree().get_nodes_in_group(WorldObject.GROUP):
@@ -115,6 +121,53 @@ func _on_ombiasy_interacted(_by: Player) -> void:
 	_hud.sikidy_panel.open()
 
 
+## Le joueur se présente de lui-même au jugement : il peut encore repartir.
+func _on_guardian_interacted(_by: Player) -> void:
+	_player.frozen = true
+	_hud.judgement_panel.open(false)
+
+
+## Le temps est écoulé : l'Arbre des razana convoque le joueur, prêt ou pas.
+func _summon_to_judgement() -> void:
+	_clock.stop()
+	_close_screens()
+	_player.frozen = true
+	_hud.notify(GameText.SUMMONED)
+	_hud.judgement_panel.open(true)
+
+
+## Ferme l'écran ouvert, s'il y en a un (le joueur reprend la main ; on le refige ensuite).
+func _close_screens() -> void:
+	for screen: Control in [_hud.act_menu, _hud.sikidy_panel, _hud.notebook_panel, _hud.judgement_panel]:
+		if screen.visible:
+			screen.call(&"close")
+
+
+func _on_breath_lost(remaining: int) -> void:
+	# À zéro, c'est l'écran de fin qui parle.
+	if remaining == 0:
+		return
+	var text := GameText.BREATH_LAST if remaining == 1 else GameText.BREATH_LEFT % remaining
+	# En différé : ce message s'affiche SOUS celui du fady brisé, émis juste après.
+	_hud.notify.call_deferred(text)
+
+
+## La partie est terminée (jugement rendu ou souffle éteint) : le temps s'arrête, le
+## joueur est figé, et l'écran de fin donne le bilan.
+func _on_run_ended(result: RunResult) -> void:
+	_clock.stop()
+	_close_screens()
+	_player.frozen = true
+	_refresh_status()
+	_hud.run_end_panel.open(result, _clock.day)
+
+
+## Nouvelle partie : on recharge la carte, dont le _ready() relance une partie (Run.start).
+## Le savoir et le tody, sauvegardés, survivent au rechargement.
+func _on_new_run_requested() -> void:
+	get_tree().reload_current_scene()
+
+
 ## Un écran (sikidy, menu d'actes, carnet) vient de se fermer : le joueur reprend la main.
 func _on_screen_closed() -> void:
 	_player.frozen = false
@@ -145,8 +198,13 @@ func _on_fady_broken(fady: FadyDefinition, _action: PlayerAction, deliberate: bo
 
 func _on_phase_changed(is_night: bool) -> void:
 	Music.set_night(is_night)
+	if not is_night and _clock.day > RunRules.RUN_DAYS:
+		_summon_to_judgement()
+		return
 	if is_night:
 		_hud.notify(GameText.NIGHT_FALLS)
+		if _clock.day == RunRules.RUN_DAYS:
+			_hud.notify(GameText.LAST_NIGHT)
 	else:
 		_hud.notify(GameText.SACRED_DAY_BREAKS if _clock.is_sacred_day else GameText.DAY_BREAKS)
 	_refresh_status()
@@ -160,6 +218,9 @@ func _on_player_changed(_value: Variant) -> void:
 ## Prend une « photo » de l'état du joueur et la donne au HUD.
 func _refresh_status() -> void:
 	var status := HudStatus.new()
+	status.breath = RunManager.breath
+	status.max_breath = RunRules.STARTING_BREATH
+	status.run_days = RunRules.RUN_DAYS
 	status.hasina = TodyManager.hasina
 	status.tody = TodyManager.tody_of(REGION)
 	status.tier_name = TodyRules.tier_name(TodyRules.tier_for(status.tody))

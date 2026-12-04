@@ -42,6 +42,13 @@ func global_tody() -> int:
 	return total
 
 
+## Ajoute du tody à une région pour une autre raison qu'un fady brisé (une fausse
+## accusation au jugement des razana, par exemple).
+func add_tody(region: StringName, amount: int) -> void:
+	_tody_by_region[region] = tody_of(region) + amount
+	_save()
+
+
 func tier_of(region: StringName) -> TodyRules.Tier:
 	return TodyRules.tier_for(tody_of(region))
 

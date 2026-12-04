@@ -11,6 +11,7 @@ static func start(region: StringName, run_seed: int) -> void:
 	TodyManager.start_run(region)
 	Sikidy.start_run(rng_for(run_seed, "sikidy"))
 	Notebook.start_run()
+	RunManager.start_run(region)
 
 
 ## Un générateur par système, dérivé de la graine de la partie. Ainsi, consulter le sikidy

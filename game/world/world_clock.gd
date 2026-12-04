@@ -12,8 +12,9 @@ const NIGHT_COLOR := Color(0.35, 0.4, 0.65)
 const FADE_DURATION := 2.0
 
 ## Durées en secondes. Réglables dans l'Inspecteur.
-@export var day_duration := 40.0
-@export var night_duration := 25.0
+## Une partie dure RunRules.RUN_DAYS jours : 3 x (2 min + 1 min) = environ 9 minutes.
+@export var day_duration := 120.0
+@export var night_duration := 60.0
 ## Un jour sur combien est un jour fady (3 = le 3e, le 6e, le 9e jour...).
 @export var sacred_day_period := 3
 ## Le nœud qui teinte tout le monde (CanvasModulate) : blanc le jour, bleu sombre la nuit.
@@ -37,6 +38,11 @@ func _ready() -> void:
 	_timer.timeout.connect(_on_timer_timeout)
 	add_child(_timer)
 	_start_phase()
+
+
+## Arrête le temps : à la fin de la partie, la nuit ne tombe plus.
+func stop() -> void:
+	_timer.stop()
 
 
 func _on_timer_timeout() -> void:

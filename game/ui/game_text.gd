@@ -51,7 +51,8 @@ const PHASE_NIGHT := "Nuit"
 const NIGHT_FALLS := "La nuit tombe sur la forêt."
 const DAY_BREAKS := "Le jour se lève."
 const SACRED_DAY_BREAKS := "Le jour se lève. Aujourd'hui est un jour fady."
-const DAY_NUMBER := "Jour %d"
+## « Jour 2/3 » : le jour en cours, sur le nombre de jours de la partie.
+const DAY_NUMBER := "Jour %d/%d"
 const SACRED_DAY_TAG := " (jour fady)"
 const SHOES_ON := "Chaussé"
 const SHOES_OFF := "Pieds nus"
@@ -67,6 +68,38 @@ const NOTEBOOK_EMPTY := "Rien pour l'instant."
 const HYPOTHESIS_SUSPECTED := "soupçonné"
 const HYPOTHESIS_CONFIRMED := "confirmé"
 const FADY_NOTED := "Ce fady est maintenant dans ton carnet (Tab)."
+
+const BREATH_LEFT := "Tu perds un souffle. Il t'en reste %d."
+const BREATH_LAST := "Tu perds un souffle. C'est ton dernier : ne brise plus de fady par ignorance."
+const LAST_NIGHT := "Dernière nuit. À l'aube, l'Arbre des razana te convoquera au jugement."
+const SUMMONED := "L'aube se lève : l'Arbre des razana te convoque au jugement."
+
+const JUDGEMENT_INTRO := "L'Arbre des razana attend %d noms. Désigne les fady qui pèsent sur cette forêt.
+Chaque fausse accusation offense les ancêtres (+%d tody)."
+const JUDGEMENT_COUNTER := "%d / %d noms choisis"
+const JUDGEMENT_EMPTY := "Rien dans ton carnet."
+const MAYBE := "Peut-être : %s"
+
+const ENDING_TITLES := {
+	RunRules.Ending.ALL_NAMED: "Les razana sont apaisés",
+	RunRules.Ending.SOME_HIDDEN: "La forêt garde ses secrets",
+	RunRules.Ending.BREATH_LOST: "Ton souffle s'éteint",
+}
+const ENDING_TEXTS := {
+	RunRules.Ending.ALL_NAMED: "Tu as nommé chaque fady de la forêt. Les ancêtres t'ont entendu.",
+	RunRules.Ending.SOME_HIDDEN: "Les ancêtres ont entendu ta parole, mais tout n'a pas été dit.",
+	RunRules.Ending.BREATH_LOST: "À force de briser des fady sans les comprendre, tu t'es égaré. La forêt te rejette.",
+}
+const END_DAY := "Partie terminée au jour %d."
+const END_NAMED := "Fady nommés devant l'Arbre des razana :"
+## Le mot fady est malgache : il ne prend pas de « s » au pluriel.
+const END_HIDDEN_ONE := "1 fady reste dans l'ombre."
+const END_HIDDEN_MANY := "%d fady restent dans l'ombre."
+const END_NONE_HIDDEN := "Aucun fady ne reste dans l'ombre."
+const END_WRONG := "Fausses accusations : %d (+%d tody)."
+const END_BROKEN := "Fady brisés : %d par ignorance, %d en connaissance de cause."
+const END_HASINA := "Hasina gagné : %d. Il retombe avec la fin de la partie ; ton savoir, lui, reste."
+const END_TODY := "Tody de la forêt : %d → %d (%s)."
 
 
 ## Un motif en clair : « siffler + la nuit ». Les colonnes vides sont omises.

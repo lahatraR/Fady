@@ -39,6 +39,9 @@ size = Vector2(60, 1000)
 [sub_resource type="CircleShape2D" id="CircleShape2D_ombiasy"]
 radius = 70.0
 
+[sub_resource type="CircleShape2D" id="CircleShape2D_guardian"]
+radius = 60.0
+
 [sub_resource type="Resource" id="ActOption_tomb_point"]
 script = ExtResource("8_act_option")
 label = "Pointer le tombeau du doigt"
@@ -285,9 +288,9 @@ polygon = PackedVector2Array(-120, -195, -40, -205, 60, -190, 130, -150, 150, -6
 
 [node name="Name" type="Label" parent="SacredWood"]
 offset_left = -140.0
-offset_top = -185.0
+offset_top = 168.0
 offset_right = 140.0
-offset_bottom = -160.0
+offset_bottom = 193.0
 theme_override_colors/font_color = Color(0.953, 0.902, 0.784, 0.6)
 theme_override_font_sizes/font_size = 18
 text = "Bois sacré"
@@ -327,6 +330,38 @@ horizontal_alignment = 1
 
 [node name="Shape" type="CollisionShape2D" parent="World/Ombiasy"]
 shape = SubResource("CircleShape2D_ombiasy")
+
+[node name="Guardian" type="Area2D" parent="World" node_paths=PackedStringArray("prompt_label", "name_label")]
+unique_name_in_owner = true
+position = Vector2(1300, 470)
+script = ExtResource("4_interactable")
+prompt = "E : se présenter au jugement"
+prompt_label = NodePath("Prompt")
+name_label = NodePath("Name")
+
+[node name="Tree" parent="World/Guardian" instance=ExtResource("9_decor")]
+texture = ExtResource("t_tree_giant")
+pixel_scale = 4
+footprint = Vector2(10, 4)
+
+[node name="Name" type="Label" parent="World/Guardian"]
+offset_left = -100.0
+offset_top = -150.0
+offset_right = 100.0
+offset_bottom = -126.0
+text = "Arbre des razana"
+horizontal_alignment = 1
+
+[node name="Prompt" type="Label" parent="World/Guardian"]
+offset_left = -150.0
+offset_top = 8.0
+offset_right = 150.0
+offset_bottom = 32.0
+horizontal_alignment = 1
+
+[node name="Shape" type="CollisionShape2D" parent="World/Guardian"]
+position = Vector2(0, 10)
+shape = SubResource("CircleShape2D_guardian")
 
 [node name="Objects" type="Node2D" parent="World"]
 y_sort_enabled = true

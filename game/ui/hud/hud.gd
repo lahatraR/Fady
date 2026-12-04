@@ -27,7 +27,10 @@ const ITEM_ICONS := {
 @onready var sikidy_panel: SikidyPanel = %SikidyPanel
 @onready var act_menu: ActMenu = %ActMenu
 @onready var notebook_panel: NotebookPanel = %NotebookPanel
+@onready var judgement_panel: JudgementPanel = %JudgementPanel
+@onready var run_end_panel: RunEndPanel = %RunEndPanel
 @onready var _notice: Label = %Notice
+@onready var _breath_value: Label = %BreathValue
 @onready var _hasina_value: Label = %HasinaValue
 @onready var _tody_value: Label = %TodyValue
 @onready var _seeds_value: Label = %SeedsValue
@@ -46,11 +49,17 @@ var _notice_frame := -1
 
 ## Met la barre d'état à jour à partir d'une photo de l'état du joueur.
 func show_status(status: HudStatus) -> void:
+	_breath_value.text = "%d/%d" % [status.breath, status.max_breath]
+	# Au dernier souffle, la valeur passe au rouge fady : le danger se voit d'un coup d'œil.
+	if status.breath <= 1:
+		_breath_value.add_theme_color_override("font_color", Palette.FADY_RED)
+	else:
+		_breath_value.remove_theme_color_override("font_color")
 	_hasina_value.text = str(status.hasina)
 	_tody_value.text = "%d · %s" % [status.tody, status.tier_name]
 	_seeds_value.text = str(status.seeds)
 	_phase_icon.texture = PHASE_ICONS[status.is_night]
-	var day_text := GameText.DAY_NUMBER % status.day
+	var day_text := GameText.DAY_NUMBER % [status.day, status.run_days]
 	if status.is_sacred_day:
 		day_text += GameText.SACRED_DAY_TAG
 	_day_value.text = "%s · %s" % [day_text, GameText.PHASE_NIGHT if status.is_night else GameText.PHASE_DAY]

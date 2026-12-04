@@ -10,6 +10,9 @@
 [ext_resource type="Texture2D" path="res://art/icons/icon_day.png" id="8_icon_day"]
 [ext_resource type="Texture2D" path="res://art/icons/icon_shoes.png" id="9_icon_shoes"]
 [ext_resource type="Texture2D" path="res://art/icons/icon_honey.png" id="10_icon_honey"]
+[ext_resource type="Texture2D" path="res://art/icons/icon_breath.png" id="11_icon_breath"]
+[ext_resource type="PackedScene" path="res://ui/judgement/judgement_panel.tscn" id="12_judgement"]
+[ext_resource type="PackedScene" path="res://ui/run_end/run_end_panel.tscn" id="13_run_end"]
 
 [node name="Hud" type="CanvasLayer"]
 layer = 3
@@ -25,6 +28,20 @@ theme_type_variation = &"HudBar"
 [node name="Items" type="HBoxContainer" parent="StatusBar"]
 layout_mode = 2
 theme_override_constants/separation = 18
+
+[node name="BreathGroup" type="HBoxContainer" parent="StatusBar/Items"]
+layout_mode = 2
+tooltip_text = "Souffle : chaque fady brisé par ignorance en coûte un. À zéro, la partie s'arrête."
+
+[node name="Icon" type="TextureRect" parent="StatusBar/Items/BreathGroup"]
+layout_mode = 2
+texture = ExtResource("11_icon_breath")
+stretch_mode = 5
+
+[node name="BreathValue" type="Label" parent="StatusBar/Items/BreathGroup"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "3/3"
 
 [node name="HasinaGroup" type="HBoxContainer" parent="StatusBar/Items"]
 layout_mode = 2
@@ -147,4 +164,10 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 
 [node name="NotebookPanel" parent="." instance=ExtResource("4_notebook")]
+unique_name_in_owner = true
+
+[node name="JudgementPanel" parent="." instance=ExtResource("12_judgement")]
+unique_name_in_owner = true
+
+[node name="RunEndPanel" parent="." instance=ExtResource("13_run_end")]
 unique_name_in_owner = true
