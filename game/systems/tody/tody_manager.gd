@@ -5,16 +5,22 @@ extends Node
 ## - Le tody est la dette envers les ancêtres : une jauge par région, conservée d'une partie
 ##   à l'autre. C'est la mémoire du monde.
 ##
-## Les calculs (combien gagner, quel palier) sont dans TodyRules. Ici, on tient seulement
-## les compteurs et on les sauvegarde.
+## Le hasina se dépense : graines et souffle chez l'ombiasy, offrandes au tombeau.
+##
+## Les calculs (combien gagner, quel palier, quel prix) sont dans TodyRules et HasinaRules.
+## Ici, on tient seulement les compteurs et on les sauvegarde.
 
 const SAVE_SECTION := "tody"
 
 ## Hasina de la partie en cours (jamais sauvegardé).
 var hasina := 0
+## Hasina gagné depuis le début de la partie, dépenses comprises (pour le bilan).
+var hasina_earned := 0
 ## Région de la partie en cours : c'est elle qui reçoit le tody des transgressions.
 var current_region: StringName
 var _tody_by_region: Dictionary[StringName, int] = {}
+## Les fady déjà brisés dans cette partie : les briser encore ne rapporte plus de hasina.
+var _broken_this_run: Array[StringName] = []
 
 
 func _ready() -> void:
@@ -27,6 +33,8 @@ func _ready() -> void:
 func start_run(region: StringName) -> void:
 	current_region = region
 	hasina = 0
+	hasina_earned = 0
+	_broken_this_run.clear()
 
 
 func tody_of(region: StringName) -> int:
@@ -53,9 +61,33 @@ func tier_of(region: StringName) -> TodyRules.Tier:
 	return TodyRules.tier_for(tody_of(region))
 
 
+## Paie ce prix en hasina. Renvoie faux, sans rien prendre, si le joueur n'a pas de quoi.
+func spend_hasina(price: int) -> bool:
+	if not HasinaRules.can_afford(hasina, price):
+		return false
+	hasina -= price
+	return true
+
+
+## Dépose une offrande aux razana pour la région de la partie : si elle est acceptée, le
+## hasina est payé et le tody baisse. Renvoie la réponse des razana.
+func make_offering() -> HasinaRules.Offering:
+	var tody := tody_of(current_region)
+	var answer := HasinaRules.judge_offering(hasina, tody)
+	if answer == HasinaRules.Offering.ACCEPTED:
+		hasina -= HasinaRules.OFFERING_PRICE
+		_tody_by_region[current_region] = tody - HasinaRules.offering_relief(tody)
+		_save()
+	return answer
+
+
 func _on_fady_broken(fady: FadyDefinition, _action: PlayerAction, deliberate: bool) -> void:
 	assert(not current_region.is_empty(), "TodyManager.start_run() doit être appelé en début de partie")
-	hasina += TodyRules.hasina_gain(fady, deliberate)
+	var gain := TodyRules.hasina_gain(fady, deliberate, _broken_this_run.has(fady.id))
+	hasina += gain
+	hasina_earned += gain
+	if not _broken_this_run.has(fady.id):
+		_broken_this_run.append(fady.id)
 	_tody_by_region[current_region] = tody_of(current_region) + TodyRules.tody_gain(fady, deliberate)
 	_save()
 

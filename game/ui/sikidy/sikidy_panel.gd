@@ -1,13 +1,16 @@
 class_name SikidyPanel
 extends PanelContainer
-## L'écran du sikidy : le joueur choisit un élément par colonne, paie et lit la réponse.
+## L'écran de l'ombiasy : le sikidy (le joueur choisit un élément par colonne, paie et lit
+## la réponse), et les échanges de hasina contre des graines ou un souffle.
 ##
-## Cet écran ne contient AUCUNE règle : il demande au Sikidy (autoload) et affiche ce qu'il
-## répond. On pourra donc changer les règles sans toucher à l'écran, et refaire l'écran
-## sans toucher aux règles.
+## Cet écran ne contient AUCUNE règle : il demande au Sikidy et au RunManager (autoloads) et
+## affiche ce qu'ils répondent. On pourra donc changer les règles sans toucher à l'écran, et
+## refaire l'écran sans toucher aux règles.
 
 ## Émis quand le joueur ferme l'écran.
 signal closed
+## Émis après un échange de hasina (graines ou souffle) : la barre d'état doit suivre.
+signal exchanged
 
 @onready var _seeds_label: Label = %Seeds
 @onready var _act_column: SikidyColumn = %ActColumn
@@ -15,6 +18,9 @@ signal closed
 @onready var _when_column: SikidyColumn = %WhenColumn
 @onready var _consult_button: Button = %ConsultButton
 @onready var _close_button: Button = %CloseButton
+@onready var _hasina_label: Label = %Hasina
+@onready var _buy_seeds_button: Button = %BuySeedsButton
+@onready var _buy_breath_button: Button = %BuyBreathButton
 
 
 func _ready() -> void:
@@ -25,6 +31,8 @@ func _ready() -> void:
 	# Brancher un signal en code plutôt que dans l'éditeur : le lien se voit en lisant le script.
 	_consult_button.pressed.connect(_on_consult_pressed)
 	_close_button.pressed.connect(close)
+	_buy_seeds_button.pressed.connect(_on_buy_seeds_pressed)
+	_buy_breath_button.pressed.connect(_on_buy_breath_pressed)
 	hide()
 
 
@@ -64,6 +72,20 @@ func _on_consult_pressed() -> void:
 	_refresh()
 
 
+func _on_buy_seeds_pressed() -> void:
+	if Sikidy.buy_seeds():
+		Sfx.play(&"seeds")
+		_refresh()
+		exchanged.emit()
+
+
+func _on_buy_breath_pressed() -> void:
+	if RunManager.buy_breath():
+		Sfx.play(&"breath_restored")
+		_refresh()
+		exchanged.emit()
+
+
 ## Construit la question à partir des trois colonnes (une colonne sur « (rien) » est ignorée).
 func _build_question() -> FadyPattern:
 	var question := FadyPattern.new()
@@ -79,7 +101,7 @@ func _build_question() -> FadyPattern:
 	return question
 
 
-## Met à jour le compteur de graines et le bouton selon ce qu'il reste.
+## Met à jour les compteurs et les boutons selon ce qu'il reste (graines, hasina, souffle).
 func _refresh() -> void:
 	var seeds: int = Sikidy.seeds
 	var cost: int = Sikidy.next_cost()
@@ -89,3 +111,18 @@ func _refresh() -> void:
 	else:
 		_seeds_label.text = "Graines : %d   —   il en faut %d : plus assez pour consulter" % [seeds, cost]
 	_consult_button.disabled = not can_consult
+	_refresh_trade()
+
+
+## Les échanges : un bouton grisé dit qu'il manque du hasina, ou que le souffle est complet.
+func _refresh_trade() -> void:
+	var hasina: int = TodyManager.hasina
+	var breath: int = RunManager.breath
+	_hasina_label.text = GameText.OMBIASY_HASINA % hasina
+	_buy_seeds_button.text = GameText.BUY_SEEDS % [HasinaRules.SEED_BUNDLE_SIZE, HasinaRules.SEED_BUNDLE_PRICE]
+	_buy_seeds_button.disabled = not HasinaRules.can_afford(hasina, HasinaRules.SEED_BUNDLE_PRICE)
+	if breath >= RunRules.STARTING_BREATH:
+		_buy_breath_button.text = GameText.BREATH_FULL
+	else:
+		_buy_breath_button.text = GameText.BUY_BREATH % HasinaRules.BREATH_PRICE
+	_buy_breath_button.disabled = not HasinaRules.can_restore_breath(breath, hasina)

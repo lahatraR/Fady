@@ -10,9 +10,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -360.0
-offset_top = -180.0
+offset_top = -225.0
 offset_right = 360.0
-offset_bottom = 180.0
+offset_bottom = 225.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
@@ -73,3 +73,33 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(140, 40)
 layout_mode = 2
 text = "Fermer"
+
+[node name="Separator" type="HSeparator" parent="Margin/Layout"]
+layout_mode = 2
+
+[node name="Trade" type="VBoxContainer" parent="Margin/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Hasina" type="Label" parent="Margin/Layout/Trade"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Hasina"
+horizontal_alignment = 1
+
+[node name="TradeButtons" type="HBoxContainer" parent="Margin/Layout/Trade"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="BuySeedsButton" type="Button" parent="Margin/Layout/Trade/TradeButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 36)
+layout_mode = 2
+text = "Graines"
+
+[node name="BuyBreathButton" type="Button" parent="Margin/Layout/Trade/TradeButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 36)
+layout_mode = 2
+text = "Souffle"

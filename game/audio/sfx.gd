@@ -35,6 +35,8 @@ const SOUNDS := {
 	&"item_take": {"files": ["kenney/handleSmallLeather"], "volume_db": -6.0, "pitch": 1.05},
 	&"item_drop": {"files": ["kenney/dropLeather"], "volume_db": -6.0, "pitch": 1.05},
 	&"cloth": {"files": ["kenney/cloth1"], "volume_db": -8.0, "pitch": 1.1},
+	&"offering": {"files": ["generated/clue_chime"], "volume_db": -8.0, "pitch": 1.0},
+	&"breath_restored": {"files": ["generated/clue_chime"], "volume_db": -10.0, "pitch": 1.0},
 	&"run_won": {"files": ["generated/clue_chime"], "volume_db": -6.0, "pitch": 1.0},
 	&"run_lost": {"files": ["generated/world_swell"], "volume_db": -4.0, "pitch": 1.0},
 }

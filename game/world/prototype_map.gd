@@ -40,6 +40,9 @@ func _ready() -> void:
 	_ombiasy.interacted.connect(_on_ombiasy_interacted)
 	_guardian.interacted.connect(_on_guardian_interacted)
 	_hud.sikidy_panel.closed.connect(_on_screen_closed)
+	# Un échange chez l'ombiasy change le hasina, les graines ou le souffle : la barre d'état,
+	# visible derrière l'écran, suit tout de suite.
+	_hud.sikidy_panel.exchanged.connect(_refresh_status)
 	_hud.act_menu.option_chosen.connect(_on_act_chosen)
 	_hud.act_menu.closed.connect(_on_screen_closed)
 	_hud.notebook_panel.closed.connect(_on_screen_closed)
@@ -73,9 +76,11 @@ func _on_world_object_interacted(_by: Player, object: WorldObject) -> void:
 
 
 func _on_act_chosen(option: ActOption) -> void:
-	# Un choix d'observation montre l'indice de son endroit, s'il y en a un.
 	var text := option.message
-	if not option.clue_spot.is_empty():
+	if option.is_offering:
+		text = _make_offering()
+	# Un choix d'observation montre l'indice de son endroit, s'il y en a un.
+	elif not option.clue_spot.is_empty():
 		var clue := _clues.next_clue(option.clue_spot)
 		if not clue.is_empty():
 			text = clue
@@ -86,6 +91,47 @@ func _on_act_chosen(option: ActOption) -> void:
 	if not text.is_empty():
 		_hud.notify(text)
 	_current_object.perform(option, _player)
+
+
+## Une offrande au tombeau : du hasina contre l'apaisement des razana (le tody baisse).
+## Renvoie le message à afficher : la réponse des razana.
+func _make_offering() -> String:
+	var hasina_before: int = TodyManager.hasina
+	var tody_before: int = TodyManager.tody_of(REGION)
+	var answer: HasinaRules.Offering = TodyManager.make_offering()
+	match answer:
+		HasinaRules.Offering.NOTHING_TO_FORGIVE:
+			return GameText.OFFERING_NOTHING_TO_FORGIVE
+		HasinaRules.Offering.NOT_ENOUGH_HASINA:
+			return GameText.OFFERING_NOT_ENOUGH % [HasinaRules.OFFERING_PRICE, hasina_before]
+	Sfx.play(&"offering")
+	_effects.flash(Palette.OCHRE, 0.15)
+	var relief: int = tody_before - TodyManager.tody_of(REGION)
+	var text := GameText.OFFERING_ACCEPTED % [HasinaRules.OFFERING_PRICE, relief]
+	var tier_text := _follow_tier()
+	if not tier_text.is_empty():
+		text += "\n" + tier_text
+	return text
+
+
+## Le monde suit le palier de tody de la région. S'il a changé, dans un sens ou dans l'autre,
+## on le montre et on le fait entendre (ambiance, musique), et on renvoie la phrase qui
+## l'annonce. Sinon, on renvoie une chaîne vide.
+func _follow_tier() -> String:
+	var tier: TodyRules.Tier = TodyManager.tier_of(REGION)
+	if tier == _last_tier:
+		return ""
+	var worse := tier > _last_tier
+	_last_tier = tier
+	# Le monde glisse vers l'ambiance du nouveau palier : on VOIT ses transgressions et ses
+	# réparations, et on les ENTEND (la musique change d'humeur).
+	_effects.show_tier(tier)
+	Music.show_tier(tier)
+	if worse:
+		# Une montée sourde couvre le gong du fady.
+		Sfx.play(&"world_changes")
+		return GameText.WORLD_CHANGES % TodyRules.tier_name(tier)
+	return GameText.WORLD_CALMS % TodyRules.tier_name(tier)
 
 
 ## Place les indices des fady tirés pour cette partie : les indices écrits, rangés endroit
@@ -180,15 +226,9 @@ func _on_fady_broken(fady: FadyDefinition, _action: PlayerAction, deliberate: bo
 	var message := "Tu as brisé un fady %s : %s" % [how, fady.description]
 	if not deliberate:
 		message += "\n" + GameText.FADY_NOTED
-	var tier: TodyRules.Tier = TodyManager.tier_of(REGION)
-	if tier != _last_tier:
-		_last_tier = tier
-		message += "\nLe monde change : %s" % TodyRules.tier_name(tier)
-		# Le monde glisse vers l'ambiance du nouveau palier : on VOIT ses transgressions, et on
-		# les ENTEND (la musique change d'humeur, une montée sourde couvre le gong du fady).
-		_effects.show_tier(tier)
-		Music.show_tier(tier)
-		Sfx.play(&"world_changes")
+	var tier_text := _follow_tier()
+	if not tier_text.is_empty():
+		message += "\n" + tier_text
 	# Le choc de la transgression : un éclair rouge fady et l'écran qui tremble.
 	_effects.flash(Palette.FADY_RED)
 	_effects.shake()

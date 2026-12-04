@@ -73,11 +73,23 @@ const BREATH_LEFT := "Tu perds un souffle. Il t'en reste %d."
 const BREATH_LAST := "Tu perds un souffle. C'est ton dernier : ne brise plus de fady par ignorance."
 const LAST_NIGHT := "Dernière nuit. À l'aube, l'Arbre des razana te convoquera au jugement."
 const SUMMONED := "L'aube se lève : l'Arbre des razana te convoque au jugement."
+const WORLD_CHANGES := "Le monde change : %s"
+const WORLD_CALMS := "Le monde s'apaise : %s"
+
+const OMBIASY_HASINA := "Ton hasina : %d. L'ombiasy accepte de l'échanger."
+const BUY_SEEDS := "+%d graines  (%d hasina)"
+const BUY_BREATH := "+1 souffle  (%d hasina)"
+const BREATH_FULL := "Souffle complet"
+
+const OFFERING_ACCEPTED := "Tu déposes %d hasina sur le tombeau. Les razana s'apaisent (tody −%d)."
+const OFFERING_NOTHING_TO_FORGIVE := "Les razana n'ont rien contre toi : garde ton hasina."
+const OFFERING_NOT_ENOUGH := "Une offrande demande %d hasina. Tu n'en as que %d."
 
 const JUDGEMENT_INTRO := "L'Arbre des razana attend %d noms. Désigne les fady qui pèsent sur cette forêt.
 Chaque fausse accusation offense les ancêtres (+%d tody)."
 const JUDGEMENT_COUNTER := "%d / %d noms choisis"
 const JUDGEMENT_EMPTY := "Rien dans ton carnet."
+const JUDGEMENT_HASINA := "Il te reste %d hasina : il retombera avec la fin de la partie."
 const MAYBE := "Peut-être : %s"
 
 const ENDING_TITLES := {
@@ -98,7 +110,7 @@ const END_HIDDEN_MANY := "%d fady restent dans l'ombre."
 const END_NONE_HIDDEN := "Aucun fady ne reste dans l'ombre."
 const END_WRONG := "Fausses accusations : %d (+%d tody)."
 const END_BROKEN := "Fady brisés : %d par ignorance, %d en connaissance de cause."
-const END_HASINA := "Hasina gagné : %d. Il retombe avec la fin de la partie ; ton savoir, lui, reste."
+const END_HASINA := "Hasina : %d gagné, %d dépensé, %d perdu avec la fin de la partie. Ton savoir, lui, reste."
 const END_TODY := "Tody de la forêt : %d → %d (%s)."
 
 

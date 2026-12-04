@@ -35,6 +35,17 @@ func start_run(region: StringName) -> void:
 	_broken_deliberately = 0
 
 
+## L'ombiasy soigne : un souffle perdu revient, contre du hasina (prix dans HasinaRules).
+## Renvoie faux, sans rien changer, si le souffle est complet, si le joueur n'a pas assez
+## de hasina, ou si la partie est terminée.
+func buy_breath() -> bool:
+	if is_over or not HasinaRules.can_restore_breath(breath, TodyManager.hasina):
+		return false
+	TodyManager.spend_hasina(HasinaRules.BREATH_PRICE)
+	breath += 1
+	return true
+
+
 ## Le jugement des razana : juge les accusations du joueur, en applique les conséquences
 ## (les fady bien nommés entrent pour toujours dans le carnet, les fausses accusations
 ## coûtent du tody), puis termine la partie.
@@ -85,6 +96,7 @@ func _finish(ending: RunRules.Ending, judgement: Judgement, penalty: int) -> voi
 			if not Notebook.is_confirmed(fady.id):
 				result.hidden_count += 1
 	result.false_accusation_tody = penalty
+	result.hasina_earned = TodyManager.hasina_earned
 	result.hasina = TodyManager.hasina
 	result.tody_before = _tody_at_start
 	result.tody_after = TodyManager.tody_of(_region)

@@ -43,6 +43,11 @@ func open(summoned: bool) -> void:
 	var active_fady: Array[FadyDefinition] = FadyEngine.active_fady
 	_slots = RunRules.accusation_slots(active_fady)
 	_intro.text = GameText.JUDGEMENT_INTRO % [_slots, RunRules.FALSE_ACCUSATION_TODY]
+	# Un dernier rappel : le hasina gardé est perdu. Sans convocation, il est encore temps
+	# de repartir le dépenser (ombiasy, tombeau).
+	var hasina: int = TodyManager.hasina
+	if hasina > 0:
+		_intro.text += "\n" + GameText.JUDGEMENT_HASINA % hasina
 	_later_button.visible = not summoned
 	_build_choices()
 	_refresh_counter()

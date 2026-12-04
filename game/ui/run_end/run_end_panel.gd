@@ -55,7 +55,8 @@ func _fill_details(result: RunResult, day: int) -> void:
 	if result.judgement != null and result.judgement.wrong_count > 0:
 		_add_line(GameText.END_WRONG % [result.judgement.wrong_count, result.false_accusation_tody], Palette.FADY_RED)
 	_add_line(GameText.END_BROKEN % [result.broken_by_ignorance, result.broken_deliberately])
-	_add_line(GameText.END_HASINA % result.hasina)
+	var spent := result.hasina_earned - result.hasina
+	_add_line(GameText.END_HASINA % [result.hasina_earned, spent, result.hasina])
 	_add_line(GameText.END_TODY % [result.tody_before, result.tody_after, TodyRules.tier_name(TodyRules.tier_for(result.tody_after))])
 
 

@@ -22,7 +22,13 @@ const IGNORANT_TODY_MULTIPLIER := 2
 
 ## Hasina gagné en brisant ce fady.
 ## deliberate : le joueur avait déjà confirmé ce fady, il l'a brisé en connaissance de cause.
-static func hasina_gain(fady: FadyDefinition, deliberate: bool) -> int:
+## already_broken : ce fady a déjà été brisé dans cette partie. Le pouvoir vient de la
+## transgression, pas de la répétition : la répétition ne rapporte plus rien, mais coûte
+## toujours du tody. Sans cette règle, siffler cent fois la nuit fabriquerait du hasina à
+## volonté, et le hasina achète des graines, du souffle et des offrandes (HasinaRules).
+static func hasina_gain(fady: FadyDefinition, deliberate: bool, already_broken := false) -> int:
+	if already_broken:
+		return 0
 	if deliberate:
 		return fady.hasina_reward
 	return floori(fady.hasina_reward * IGNORANT_HASINA_MULTIPLIER)

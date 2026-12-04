@@ -48,6 +48,12 @@ label = "Pointer le tombeau du doigt"
 verb = 2
 message = "Tu tends le doigt vers le tombeau."
 
+[sub_resource type="Resource" id="ActOption_tomb_offer"]
+script = ExtResource("8_act_option")
+label = "Déposer une offrande aux razana"
+emits_act = false
+is_offering = true
+
 [sub_resource type="Resource" id="ActOption_tomb_touch"]
 script = ExtResource("8_act_option")
 label = "Toucher le tombeau"
@@ -372,7 +378,7 @@ subject = &"tomb"
 display_name = "Tombeau"
 texture = ExtResource("t_tomb")
 color = Color(0.75, 0.75, 0.75, 1)
-options = Array[ExtResource("8_act_option")]([SubResource("ActOption_tomb_observe"), SubResource("ActOption_tomb_point"), SubResource("ActOption_tomb_touch")])
+options = Array[ExtResource("8_act_option")]([SubResource("ActOption_tomb_observe"), SubResource("ActOption_tomb_point"), SubResource("ActOption_tomb_touch"), SubResource("ActOption_tomb_offer")])
 
 [node name="Elder" parent="World/Objects" instance=ExtResource("7_world_object")]
 position = Vector2(140, 760)

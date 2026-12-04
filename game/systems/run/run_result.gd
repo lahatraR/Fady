@@ -14,7 +14,9 @@ var active_count := 0
 var hidden_count := 0
 ## Tody ajouté par les fausses accusations.
 var false_accusation_tody := 0
-## Le hasina gagné pendant la partie. Il retombe à la fin (GDD, section 7).
+## Le hasina gagné pendant la partie, dépenses comprises.
+var hasina_earned := 0
+## Le hasina qui restait à la fin, non dépensé : il retombe avec la partie (GDD, section 7).
 var hasina := 0
 var tody_before := 0
 var tody_after := 0

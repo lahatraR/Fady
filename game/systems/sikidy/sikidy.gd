@@ -33,6 +33,15 @@ func can_consult() -> bool:
 	return seeds >= next_cost()
 
 
+## Achète une poignée de graines à l'ombiasy avec du hasina (prix dans HasinaRules).
+## Renvoie faux, sans rien changer, si le joueur n'a pas assez de hasina.
+func buy_seeds() -> bool:
+	if not TodyManager.spend_hasina(HasinaRules.SEED_BUNDLE_PRICE):
+		return false
+	seeds += HasinaRules.SEED_BUNDLE_SIZE
+	return true
+
+
 ## Consulte le sikidy et paie le prix. Appeler can_consult() avant.
 ## Renvoie une réponse par colonne, dans l'ordre de SikidyRules.Column, et l'annonce sur
 ## l'EventBus (le carnet en garde la trace).
