@@ -1,0 +1,101 @@
+{
+ "scene": 8,
+ "title": "Le lendemain",
+ "world_size": [
+  576,
+  324
+ ],
+ "display_scale": 2,
+ "people": 14,
+ "vehicles": 0,
+ "zones": [
+  {
+   "id": "damage",
+   "kind": "look",
+   "rect": [
+    300,
+    120,
+    200,
+    70
+   ],
+   "label": "Rizière couchée, épis noircis",
+   "letter": "A"
+  },
+  {
+   "id": "pen",
+   "kind": "look",
+   "rect": [
+    400,
+    230,
+    160,
+    82
+   ],
+   "label": "Enclos : un zébu couché, les autres tête basse",
+   "letter": "B"
+  }
+ ],
+ "paths": [
+  {
+   "id": "inspect",
+   "kind": "walk",
+   "points": [
+    [
+     120,
+     140
+    ],
+    [
+     200,
+     150
+    ],
+    [
+     270,
+     176
+    ],
+    [
+     330,
+     120
+    ],
+    [
+     420,
+     150
+    ]
+   ],
+   "label": "On longe les digues pour constater les dégâts"
+  },
+  {
+   "id": "ombiasy",
+   "kind": "walk",
+   "points": [
+    [
+     540,
+     60
+    ],
+    [
+     460,
+     100
+    ],
+    [
+     330,
+     150
+    ]
+   ],
+   "label": "L’ombiasy arrive par le haut du chemin"
+  }
+ ],
+ "stops": [
+  {
+   "id": "dike",
+   "x": 260,
+   "y": 120,
+   "label": "La digue rompue",
+   "number": 1
+  },
+  {
+   "id": "sick",
+   "x": 470,
+   "y": 280,
+   "label": "Le zébu malade",
+   "number": 2
+  }
+ ]
+}

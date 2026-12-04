@@ -1,0 +1,84 @@
+{
+ "scene": 1,
+ "title": "L’avion",
+ "world_size": [
+  576,
+  324
+ ],
+ "display_scale": 2,
+ "people": 60,
+ "vehicles": 0,
+ "zones": [
+  {
+   "id": "aisle",
+   "kind": "flow",
+   "rect": [
+    270,
+    0,
+    36,
+    324
+   ],
+   "label": "Allée : un seul couloir, on se croise de profil",
+   "letter": "A"
+  },
+  {
+   "id": "toilets",
+   "kind": "queue",
+   "rect": [
+    274,
+    290,
+    28,
+    34
+   ],
+   "label": "File pour les toilettes",
+   "letter": "B"
+  }
+ ],
+ "paths": [
+  {
+   "id": "cart",
+   "kind": "vehicle",
+   "points": [
+    [
+     288,
+     20
+    ],
+    [
+     288,
+     300
+    ]
+   ],
+   "label": "Chariot des hôtesses, s’arrête à chaque rang"
+  }
+ ],
+ "stops": [
+  {
+   "id": "baby",
+   "x": 290,
+   "y": 250,
+   "label": "Bébé qui pleure, la mère le berce en marchant",
+   "number": 1
+  },
+  {
+   "id": "old_man",
+   "x": 126,
+   "y": 102,
+   "label": "Le vieil homme collé au hublot : il rentre après 40 ans",
+   "number": 2
+  },
+  {
+   "id": "hero",
+   "x": 194,
+   "y": 154,
+   "label": "L’héroïne, place du milieu",
+   "number": 3
+  },
+  {
+   "id": "window",
+   "x": 530,
+   "y": 76,
+   "label": "Par le hublot : la côte, la terre rouge, les rizières, Tana sur ses collines",
+   "number": 4
+  }
+ ]
+}

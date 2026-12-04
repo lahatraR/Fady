@@ -1,0 +1,146 @@
+{
+ "scene": 2,
+ "title": "L’aéroport d’Ivato",
+ "world_size": [
+  576,
+  324
+ ],
+ "display_scale": 2,
+ "people": 79,
+ "vehicles": 0,
+ "zones": [
+  {
+   "id": "belt",
+   "kind": "wait",
+   "rect": [
+    190,
+    96,
+    190,
+    140
+   ],
+   "label": "On attend sa valise autour du tapis",
+   "letter": "A"
+  },
+  {
+   "id": "greeters",
+   "kind": "wait",
+   "rect": [
+    458,
+    60,
+    116,
+    260
+   ],
+   "label": "Familles derrière la barrière : pancartes, enfants sur les épaules",
+   "letter": "B"
+  }
+ ],
+ "paths": [
+  {
+   "id": "queue",
+   "kind": "walk",
+   "points": [
+    [
+     150,
+     208
+    ],
+    [
+     20,
+     208
+    ],
+    [
+     20,
+     168
+    ],
+    [
+     150,
+     168
+    ],
+    [
+     150,
+     126
+    ],
+    [
+     20,
+     126
+    ],
+    [
+     48,
+     94
+    ]
+   ],
+   "label": "File du contrôle des passeports"
+  },
+  {
+   "id": "to_belt",
+   "kind": "walk",
+   "points": [
+    [
+     100,
+     94
+    ],
+    [
+     190,
+     100
+    ],
+    [
+     240,
+     110
+    ]
+   ],
+   "label": "Vers le tapis à bagages"
+  },
+  {
+   "id": "exit",
+   "kind": "walk",
+   "points": [
+    [
+     300,
+     230
+    ],
+    [
+     380,
+     210
+    ],
+    [
+     395,
+     205
+    ],
+    [
+     440,
+     214
+    ]
+   ],
+   "label": "Sortie par les portes vitrées"
+  }
+ ],
+ "stops": [
+  {
+   "id": "change",
+   "x": 420,
+   "y": 82,
+   "label": "Bureau de change",
+   "number": 1
+  },
+  {
+   "id": "sim",
+   "x": 222,
+   "y": 262,
+   "label": "Vendeur de cartes SIM",
+   "number": 2
+  },
+  {
+   "id": "taxi",
+   "x": 426,
+   "y": 274,
+   "label": "Chauffeurs qui proposent un taxi",
+   "number": 3
+  },
+  {
+   "id": "reunion",
+   "x": 430,
+   "y": 206,
+   "label": "Retrouvailles : Tante Lalao et Toky",
+   "number": 4
+  }
+ ]
+}

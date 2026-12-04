@@ -1,0 +1,100 @@
+{
+ "scene": 0,
+ "title": "L’appel",
+ "world_size": [
+  576,
+  324
+ ],
+ "display_scale": 2,
+ "people": 1,
+ "vehicles": 0,
+ "zones": [
+  {
+   "id": "pack",
+   "kind": "work",
+   "rect": [
+    236,
+    190,
+    150,
+    80
+   ],
+   "label": "Remplir la valise",
+   "letter": "A"
+  }
+ ],
+ "paths": [
+  {
+   "id": "loop",
+   "kind": "walk",
+   "points": [
+    [
+     200,
+     196
+    ],
+    [
+     470,
+     190
+    ],
+    [
+     380,
+     232
+    ],
+    [
+     295,
+     270
+    ],
+    [
+     200,
+     240
+    ],
+    [
+     200,
+     196
+    ]
+   ],
+   "label": "Aller-retour armoire → valise → lit"
+  },
+  {
+   "id": "to_photo",
+   "kind": "walk",
+   "points": [
+    [
+     200,
+     196
+    ],
+    [
+     300,
+     140
+    ],
+    [
+     410,
+     60
+    ]
+   ],
+   "label": "S’approcher de la photo"
+  }
+ ],
+ "stops": [
+  {
+   "id": "phone",
+   "x": 214,
+   "y": 186,
+   "label": "Le téléphone vibre : « Dadabe est mort. »",
+   "number": 1
+  },
+  {
+   "id": "photo",
+   "x": 410,
+   "y": 30,
+   "label": "La photo de Dadabe sur l’étagère",
+   "number": 2
+  },
+  {
+   "id": "valise",
+   "x": 295,
+   "y": 232,
+   "label": "La valise : vêtements, médicaments, un téléphone pour un cousin",
+   "number": 3
+  }
+ ]
+}

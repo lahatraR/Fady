@@ -1,0 +1,116 @@
+{
+ "scene": 3,
+ "title": "Antananarivo",
+ "world_size": [
+  576,
+  324
+ ],
+ "display_scale": 2,
+ "people": 56,
+ "vehicles": 20,
+ "zones": [
+  {
+   "id": "crossing",
+   "kind": "flow",
+   "rect": [
+    250,
+    150,
+    70,
+    86
+   ],
+   "label": "Carrefour : le policier fait passer une voie après l’autre",
+   "letter": "A"
+  },
+  {
+   "id": "sidewalk",
+   "kind": "flow",
+   "rect": [
+    0,
+    122,
+    576,
+    28
+   ],
+   "label": "Trottoir : on marche, on s’arrête, on parle",
+   "letter": "B"
+  },
+  {
+   "id": "market",
+   "kind": "sell",
+   "rect": [
+    0,
+    250,
+    576,
+    74
+   ],
+   "label": "Marché d’Analakely : parasols, étals, friperie",
+   "letter": "C"
+  }
+ ],
+ "paths": [
+  {
+   "id": "lane_w",
+   "kind": "vehicle",
+   "points": [
+    [
+     576,
+     190
+    ],
+    [
+     0,
+     190
+    ]
+   ],
+   "label": "Voie vers l’ouest (bouchon)"
+  },
+  {
+   "id": "lane_e",
+   "kind": "vehicle",
+   "points": [
+    [
+     0,
+     232
+    ],
+    [
+     576,
+     232
+    ]
+   ],
+   "label": "Voie vers l’est"
+  },
+  {
+   "id": "peds",
+   "kind": "walk",
+   "points": [
+    [
+     130,
+     250
+    ],
+    [
+     130,
+     214
+    ],
+    [
+     140,
+     150
+    ]
+   ],
+   "label": "Piétons qui se faufilent entre les voitures"
+  }
+ ],
+ "stops": [
+  {
+   "id": "cop",
+   "x": 286,
+   "y": 186,
+   "label": "Le policier au carrefour",
+   "number": 1
+  },
+  {
+   "id": "evening",
+   "x": 495,
+   "y": 54,
+   "label": "Vignette : le soir chez Tante Lalao, la télé allumée",
+   "number": 2
+  }
+ ]
+}

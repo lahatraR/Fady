@@ -1,0 +1,144 @@
+{
+ "scene": 6,
+ "title": "L’arrivée au village",
+ "world_size": [
+  576,
+  324
+ ],
+ "display_scale": 2,
+ "people": 35,
+ "vehicles": 1,
+ "zones": [
+  {
+   "id": "kitchen",
+   "kind": "work",
+   "rect": [
+    420,
+    250,
+    116,
+    56
+   ],
+   "label": "Cuisine : grandes marmites, on remue, on attise",
+   "letter": "A"
+  },
+  {
+   "id": "men",
+   "kind": "talk",
+   "rect": [
+    180,
+    178,
+    70,
+    40
+   ],
+   "label": "Les hommes discutent sous l’arbre",
+   "letter": "B"
+  },
+  {
+   "id": "mats",
+   "kind": "sit",
+   "rect": [
+    290,
+    216,
+    130,
+    64
+   ],
+   "label": "Nattes au sol (deuil) : on s’assoit, on reçoit",
+   "letter": "C"
+  }
+ ],
+ "paths": [
+  {
+   "id": "arrive",
+   "kind": "walk",
+   "points": [
+    [
+     90,
+     50
+    ],
+    [
+     130,
+     60
+    ],
+    [
+     200,
+     120
+    ],
+    [
+     240,
+     160
+    ]
+   ],
+   "label": "Dernier kilomètre à pied depuis la route"
+  },
+  {
+   "id": "kids",
+   "kind": "run",
+   "points": [
+    [
+     300,
+     200
+    ],
+    [
+     220,
+     150
+    ],
+    [
+     180,
+     110
+    ]
+   ],
+   "label": "Les enfants courent à sa rencontre"
+  }
+ ],
+ "stops": [
+  {
+   "id": "r1",
+   "x": 264,
+   "y": 156,
+   "label": "1 · La grand-mère prend son visage dans ses mains",
+   "number": 1
+  },
+  {
+   "id": "r2",
+   "x": 296,
+   "y": 170,
+   "label": "2 · Le frère lui serre la main, froidement",
+   "number": 2
+  },
+  {
+   "id": "r3",
+   "x": 270,
+   "y": 178,
+   "label": "3 · La tante l’étreint en pleurant",
+   "number": 3
+  },
+  {
+   "id": "r4",
+   "x": 330,
+   "y": 150,
+   "label": "4 · Les nièces se cachent derrière Nirina, puis approchent",
+   "number": 4
+  },
+  {
+   "id": "r5",
+   "x": 372,
+   "y": 140,
+   "label": "5 · L’oncle rappelle les règles de la maison",
+   "number": 5
+  },
+  {
+   "id": "r6",
+   "x": 236,
+   "y": 150,
+   "label": "6 · Les cousins demandent ce qu’il a rapporté",
+   "number": 6
+  },
+  {
+   "id": "r7",
+   "x": 402,
+   "y": 182,
+   "label": "7 · Un vieux voisin raconte une histoire de Dadabe",
+   "number": 7
+  }
+ ]
+}

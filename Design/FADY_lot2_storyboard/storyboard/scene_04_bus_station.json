@@ -1,0 +1,112 @@
+{
+ "scene": 4,
+ "title": "La gare routière, à l’aube",
+ "world_size": [
+  576,
+  324
+ ],
+ "display_scale": 2,
+ "people": 44,
+ "vehicles": 13,
+ "zones": [
+  {
+   "id": "tickets",
+   "kind": "queue",
+   "rect": [
+    20,
+    58,
+    340,
+    40
+   ],
+   "label": "Files aux guichets des coopératives",
+   "letter": "A"
+  },
+  {
+   "id": "boarding",
+   "kind": "wait",
+   "rect": [
+    10,
+    160,
+    556,
+    30
+   ],
+   "label": "Allée : on attend que le minibus soit plein",
+   "letter": "B"
+  }
+ ],
+ "paths": [
+  {
+   "id": "board",
+   "kind": "walk",
+   "points": [
+    [
+     340,
+     176
+    ],
+    [
+     300,
+     166
+    ],
+    [
+     240,
+     146
+    ]
+   ],
+   "label": "Monter dans le minibus"
+  },
+  {
+   "id": "vendors",
+   "kind": "walk",
+   "points": [
+    [
+     90,
+     150
+    ],
+    [
+     170,
+     150
+    ],
+    [
+     250,
+     150
+    ],
+    [
+     390,
+     150
+    ]
+   ],
+   "label": "Vendeurs qui longent les fenêtres"
+  },
+  {
+   "id": "depart",
+   "kind": "vehicle",
+   "points": [
+    [
+     60,
+     138
+    ],
+    [
+     -40,
+     138
+    ]
+   ],
+   "label": "Départ quand c’est plein"
+  }
+ ],
+ "stops": [
+  {
+   "id": "roof",
+   "x": 109,
+   "y": 104,
+   "label": "On charge les toits : valises, matelas, riz, poules, un vélo",
+   "number": 1
+  },
+  {
+   "id": "rabatteur",
+   "x": 150,
+   "y": 146,
+   "label": "Les rabatteurs crient les destinations",
+   "number": 2
+  }
+ ]
+}

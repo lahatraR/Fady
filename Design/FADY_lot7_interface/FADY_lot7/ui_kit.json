@@ -1,0 +1,682 @@
+{
+ "panels/panel_indigo": {
+  "size": [
+   48,
+   48
+  ],
+  "nine_slice_margin": 16,
+  "note": "Menus, pause, porte-monnaie"
+ },
+ "panels/panel_parchment": {
+  "size": [
+   48,
+   48
+  ],
+  "nine_slice_margin": 16,
+  "note": "Dialogues, famille, carte de région"
+ },
+ "panels/panel_wood": {
+  "size": [
+   48,
+   48
+  ],
+  "nine_slice_margin": 12,
+  "note": "Cadre de portrait ou de photo (centre transparent)"
+ },
+ "patterns/carve_strip": {
+  "size": [
+   48,
+   16
+  ],
+  "nine_slice_margin": null,
+  "note": "Bois sculpté, à répéter en X"
+ },
+ "patterns/weave_tile": {
+  "size": [
+   32,
+   16
+  ],
+  "nine_slice_margin": null,
+  "note": "Vannerie, à répéter en X et Y"
+ },
+ "buttons/button_normal": {
+  "size": [
+   96,
+   32
+  ],
+  "nine_slice_margin": 12,
+  "note": "Bouton"
+ },
+ "buttons/button_hover": {
+  "size": [
+   96,
+   32
+  ],
+  "nine_slice_margin": 12,
+  "note": "Bouton"
+ },
+ "buttons/button_pressed": {
+  "size": [
+   96,
+   32
+  ],
+  "nine_slice_margin": 12,
+  "note": "Bouton"
+ },
+ "buttons/button_disabled": {
+  "size": [
+   96,
+   32
+  ],
+  "nine_slice_margin": 12,
+  "note": "Bouton"
+ },
+ "buttons/button_focus": {
+  "size": [
+   96,
+   32
+  ],
+  "nine_slice_margin": 12,
+  "note": "Bouton"
+ },
+ "sliders/slider_track": {
+  "size": [
+   24,
+   12
+  ],
+  "nine_slice_margin": 6,
+  "note": "Rail du curseur (étirer en X)"
+ },
+ "sliders/slider_fill": {
+  "size": [
+   24,
+   12
+  ],
+  "nine_slice_margin": 6,
+  "note": "Partie remplie (étirer en X)"
+ },
+ "sliders/slider_grabber_normal": {
+  "size": [
+   16,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Poignée"
+ },
+ "sliders/slider_grabber_hover": {
+  "size": [
+   16,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Poignée"
+ },
+ "sliders/slider_grabber_pressed": {
+  "size": [
+   16,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Poignée"
+ },
+ "checkboxes/checkbox_mute_off": {
+  "size": [
+   22,
+   22
+  ],
+  "nine_slice_margin": null,
+  "note": "Case « couper » (cochée = son coupé)"
+ },
+ "checkboxes/checkbox_mute_hover": {
+  "size": [
+   22,
+   22
+  ],
+  "nine_slice_margin": null,
+  "note": "Case « couper » (cochée = son coupé)"
+ },
+ "checkboxes/checkbox_mute_on": {
+  "size": [
+   22,
+   22
+  ],
+  "nine_slice_margin": null,
+  "note": "Case « couper » (cochée = son coupé)"
+ },
+ "checkboxes/checkbox_mute_on_hover": {
+  "size": [
+   22,
+   22
+  ],
+  "nine_slice_margin": null,
+  "note": "Case « couper » (cochée = son coupé)"
+ },
+ "icons/icon_music": {
+  "size": [
+   24,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Icône 12 × 12"
+ },
+ "icons/icon_ambiance": {
+  "size": [
+   24,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Icône 12 × 12"
+ },
+ "icons/icon_sfx": {
+  "size": [
+   24,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Icône 12 × 12"
+ },
+ "icons/icon_voice": {
+  "size": [
+   24,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Icône 12 × 12"
+ },
+ "icons/icon_sound_on": {
+  "size": [
+   24,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Icône 12 × 12"
+ },
+ "icons/icon_sound_off": {
+  "size": [
+   24,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Icône 12 × 12"
+ },
+ "icons/icon_play": {
+  "size": [
+   24,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Icône 12 × 12"
+ },
+ "icons/icon_book": {
+  "size": [
+   24,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Icône 12 × 12"
+ },
+ "icons/icon_question": {
+  "size": [
+   24,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Icône 12 × 12"
+ },
+ "icons/icon_home": {
+  "size": [
+   24,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Icône 12 × 12"
+ },
+ "icons/icon_quit": {
+  "size": [
+   24,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Icône 12 × 12"
+ },
+ "icons/icon_tree": {
+  "size": [
+   24,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Icône 12 × 12"
+ },
+ "icons/icon_coin": {
+  "size": [
+   24,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Icône 12 × 12"
+ },
+ "icons/icon_map": {
+  "size": [
+   24,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Icône 12 × 12"
+ },
+ "icons/icon_ticket": {
+  "size": [
+   24,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Icône 12 × 12"
+ },
+ "icons/icon_seed": {
+  "size": [
+   24,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Icône 12 × 12"
+ },
+ "icons/icon_seed_empty": {
+  "size": [
+   24,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Icône 12 × 12"
+ },
+ "icons/icon_close": {
+  "size": [
+   24,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Icône 12 × 12"
+ },
+ "icons/icon_phone": {
+  "size": [
+   24,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Icône 12 × 12"
+ },
+ "icons/icon_music_disabled": {
+  "size": [
+   24,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Icône, état désactivé"
+ },
+ "icons/icon_ambiance_disabled": {
+  "size": [
+   24,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Icône, état désactivé"
+ },
+ "icons/icon_sfx_disabled": {
+  "size": [
+   24,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Icône, état désactivé"
+ },
+ "icons/icon_voice_disabled": {
+  "size": [
+   24,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Icône, état désactivé"
+ },
+ "icons/icon_sound_on_disabled": {
+  "size": [
+   24,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Icône, état désactivé"
+ },
+ "icons/icon_sound_off_disabled": {
+  "size": [
+   24,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Icône, état désactivé"
+ },
+ "icons/icon_play_disabled": {
+  "size": [
+   24,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Icône, état désactivé"
+ },
+ "icons/icon_book_disabled": {
+  "size": [
+   24,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Icône, état désactivé"
+ },
+ "icons/icon_question_disabled": {
+  "size": [
+   24,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Icône, état désactivé"
+ },
+ "icons/icon_home_disabled": {
+  "size": [
+   24,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Icône, état désactivé"
+ },
+ "icons/icon_quit_disabled": {
+  "size": [
+   24,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Icône, état désactivé"
+ },
+ "icons/icon_tree_disabled": {
+  "size": [
+   24,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Icône, état désactivé"
+ },
+ "icons/icon_map_disabled": {
+  "size": [
+   24,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Icône, état désactivé"
+ },
+ "icons/icon_ticket_disabled": {
+  "size": [
+   24,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Icône, état désactivé"
+ },
+ "icons/icon_phone_disabled": {
+  "size": [
+   24,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Icône, état désactivé"
+ },
+ "bubbles/bubble_thought": {
+  "size": [
+   48,
+   40
+  ],
+  "nine_slice_margin": 14,
+  "note": "Pensée du héros (texte crème, italique)"
+ },
+ "bubbles/bubble_thought_tail": {
+  "size": [
+   28,
+   28
+  ],
+  "nine_slice_margin": null,
+  "note": "Queue de la pensée"
+ },
+ "bubbles/bubble_speech": {
+  "size": [
+   48,
+   40
+  ],
+  "nine_slice_margin": 12,
+  "note": "Parole des habitants (texte encre)"
+ },
+ "bubbles/bubble_speech_tail_left": {
+  "size": [
+   24,
+   20
+  ],
+  "nine_slice_margin": null,
+  "note": "Pointe"
+ },
+ "bubbles/bubble_speech_tail_right": {
+  "size": [
+   24,
+   20
+  ],
+  "nine_slice_margin": null,
+  "note": "Pointe"
+ },
+ "narrator/narrator_band": {
+  "size": [
+   48,
+   92
+  ],
+  "nine_slice_margin": null,
+  "note": "Bandeau du Conteur (étirer en X ; bande sculptée par-dessus)"
+ },
+ "narrator/narrator_mark": {
+  "size": [
+   40,
+   24
+  ],
+  "nine_slice_margin": null,
+  "note": "Signe du Conteur"
+ },
+ "narrator/letterbox_bar": {
+  "size": [
+   16,
+   52
+  ],
+  "nine_slice_margin": null,
+  "note": "Bande de cinéma (étirer en X), en haut et en bas"
+ },
+ "family/portrait_frame_found": {
+  "size": [
+   104,
+   104
+  ],
+  "nine_slice_margin": 12,
+  "note": "Cadre de visage (centre transparent)"
+ },
+ "family/portrait_frame_unknown": {
+  "size": [
+   104,
+   104
+  ],
+  "nine_slice_margin": 12,
+  "note": "Cadre de visage (centre transparent)"
+ },
+ "family/portrait_frame_photo": {
+  "size": [
+   104,
+   104
+  ],
+  "nine_slice_margin": 12,
+  "note": "Cadre de visage (centre transparent)"
+ },
+ "family/portrait_frame_current": {
+  "size": [
+   104,
+   104
+  ],
+  "nine_slice_margin": 12,
+  "note": "Cadre de visage (centre transparent)"
+ },
+ "family/face_unknown": {
+  "size": [
+   96,
+   96
+  ],
+  "nine_slice_margin": null,
+  "note": "Visage pas encore retrouvé"
+ },
+ "family/nameplate": {
+  "size": [
+   80,
+   20
+  ],
+  "nine_slice_margin": 8,
+  "note": "Plaque de nom"
+ },
+ "money/coin_1": {
+  "size": [
+   28,
+   28
+  ],
+  "nine_slice_margin": null,
+  "note": "Pièce de 1 Ar (stylisée)"
+ },
+ "money/coin_2": {
+  "size": [
+   28,
+   28
+  ],
+  "nine_slice_margin": null,
+  "note": "Pièce de 2 Ar (stylisée)"
+ },
+ "money/coin_5": {
+  "size": [
+   28,
+   28
+  ],
+  "nine_slice_margin": null,
+  "note": "Pièce de 5 Ar (stylisée)"
+ },
+ "money/coin_10": {
+  "size": [
+   28,
+   28
+  ],
+  "nine_slice_margin": null,
+  "note": "Pièce de 10 Ar (stylisée)"
+ },
+ "money/coin_20": {
+  "size": [
+   28,
+   28
+  ],
+  "nine_slice_margin": null,
+  "note": "Pièce de 20 Ar (stylisée)"
+ },
+ "money/coin_50": {
+  "size": [
+   28,
+   28
+  ],
+  "nine_slice_margin": null,
+  "note": "Pièce de 50 Ar (stylisée)"
+ },
+ "money/note_100": {
+  "size": [
+   96,
+   48
+  ],
+  "nine_slice_margin": null,
+  "note": "Billet de 100 Ar (stylisé, aucun billet réel)"
+ },
+ "money/note_200": {
+  "size": [
+   96,
+   48
+  ],
+  "nine_slice_margin": null,
+  "note": "Billet de 200 Ar (stylisé, aucun billet réel)"
+ },
+ "money/note_500": {
+  "size": [
+   96,
+   48
+  ],
+  "nine_slice_margin": null,
+  "note": "Billet de 500 Ar (stylisé, aucun billet réel)"
+ },
+ "money/note_1000": {
+  "size": [
+   96,
+   48
+  ],
+  "nine_slice_margin": null,
+  "note": "Billet de 1000 Ar (stylisé, aucun billet réel)"
+ },
+ "money/note_2000": {
+  "size": [
+   96,
+   48
+  ],
+  "nine_slice_margin": null,
+  "note": "Billet de 2000 Ar (stylisé, aucun billet réel)"
+ },
+ "money/note_5000": {
+  "size": [
+   96,
+   48
+  ],
+  "nine_slice_margin": null,
+  "note": "Billet de 5000 Ar (stylisé, aucun billet réel)"
+ },
+ "money/note_10000": {
+  "size": [
+   96,
+   48
+  ],
+  "nine_slice_margin": null,
+  "note": "Billet de 10000 Ar (stylisé, aucun billet réel)"
+ },
+ "money/note_20000": {
+  "size": [
+   96,
+   48
+  ],
+  "nine_slice_margin": null,
+  "note": "Billet de 20000 Ar (stylisé, aucun billet réel)"
+ },
+ "money/wallet": {
+  "size": [
+   80,
+   60
+  ],
+  "nine_slice_margin": null,
+  "note": "Porte-monnaie en vannerie"
+ },
+ "cards/ticket_taxi_brousse": {
+  "size": [
+   420,
+   160
+  ],
+  "nine_slice_margin": null,
+  "note": "Billet vierge, le texte est posé par Godot"
+ },
+ "cards/region_card": {
+  "size": [
+   440,
+   208
+  ],
+  "nine_slice_margin": null,
+  "note": "Carte « arrivée dans une région » (vierge)"
+ },
+ "title/logo_fady": {
+  "size": [
+   272,
+   88
+  ],
+  "nine_slice_margin": null,
+  "note": "Titre"
+ }
+}

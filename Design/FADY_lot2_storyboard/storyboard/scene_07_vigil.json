@@ -1,0 +1,90 @@
+{
+ "scene": 7,
+ "title": "La veillée et les funérailles",
+ "world_size": [
+  576,
+  324
+ ],
+ "display_scale": 2,
+ "people": 30,
+ "vehicles": 0,
+ "zones": [
+  {
+   "id": "assembly",
+   "kind": "sit",
+   "rect": [
+    236,
+    222,
+    150,
+    74
+   ],
+   "label": "Assemblée sur les nattes, tournée vers l’orateur",
+   "letter": "A"
+  },
+  {
+   "id": "singers",
+   "kind": "sit",
+   "rect": [
+    186,
+    230,
+    44,
+    44
+   ],
+   "label": "Chants",
+   "letter": "B"
+  },
+  {
+   "id": "coffee",
+   "kind": "work",
+   "rect": [
+    440,
+    196,
+    60,
+    30
+   ],
+   "label": "Café, enveloppes de condoléances",
+   "letter": "C"
+  }
+ ],
+ "paths": [
+  {
+   "id": "serve",
+   "kind": "walk",
+   "points": [
+    [
+     470,
+     216
+    ],
+    [
+     430,
+     226
+    ],
+    [
+     380,
+     236
+    ],
+    [
+     330,
+     250
+    ]
+   ],
+   "label": "On sert le café de natte en natte"
+  }
+ ],
+ "stops": [
+  {
+   "id": "kabary",
+   "x": 300,
+   "y": 200,
+   "label": "Discours (kabary) des anciens",
+   "number": 1
+  },
+  {
+   "id": "dawn",
+   "x": 480,
+   "y": 50,
+   "label": "Vignette : à l’aube, la procession vers le tombeau, vue de loin. Puis le silence.",
+   "number": 2
+  }
+ ]
+}

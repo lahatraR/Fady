@@ -1,0 +1,691 @@
+{
+ "chicken_laterite": {
+  "cell": [
+   16,
+   16
+  ],
+  "anchor": [
+   8,
+   14
+  ],
+  "animations": {
+   "walk": {
+    "frames": 4,
+    "fps": 8,
+    "loop": true,
+    "rows": {
+     "down": 0,
+     "left": 1,
+     "right": 2,
+     "up": 3
+    }
+   },
+   "peck": {
+    "frames": 4,
+    "fps": 6,
+    "loop": true,
+    "rows": {
+     "down": 4,
+     "left": 5,
+     "right": 6,
+     "up": 7
+    }
+   }
+  }
+ },
+ "chicken_blanc": {
+  "cell": [
+   16,
+   16
+  ],
+  "anchor": [
+   8,
+   14
+  ],
+  "animations": {
+   "walk": {
+    "frames": 4,
+    "fps": 8,
+    "loop": true,
+    "rows": {
+     "down": 0,
+     "left": 1,
+     "right": 2,
+     "up": 3
+    }
+   },
+   "peck": {
+    "frames": 4,
+    "fps": 6,
+    "loop": true,
+    "rows": {
+     "down": 4,
+     "left": 5,
+     "right": 6,
+     "up": 7
+    }
+   }
+  }
+ },
+ "chicken_peau1": {
+  "cell": [
+   16,
+   16
+  ],
+  "anchor": [
+   8,
+   14
+  ],
+  "animations": {
+   "walk": {
+    "frames": 4,
+    "fps": 8,
+    "loop": true,
+    "rows": {
+     "down": 0,
+     "left": 1,
+     "right": 2,
+     "up": 3
+    }
+   },
+   "peck": {
+    "frames": 4,
+    "fps": 6,
+    "loop": true,
+    "rows": {
+     "down": 4,
+     "left": 5,
+     "right": 6,
+     "up": 7
+    }
+   }
+  }
+ },
+ "chicken_paille": {
+  "cell": [
+   16,
+   16
+  ],
+  "anchor": [
+   8,
+   14
+  ],
+  "animations": {
+   "walk": {
+    "frames": 4,
+    "fps": 8,
+    "loop": true,
+    "rows": {
+     "down": 0,
+     "left": 1,
+     "right": 2,
+     "up": 3
+    }
+   },
+   "peck": {
+    "frames": 4,
+    "fps": 6,
+    "loop": true,
+    "rows": {
+     "down": 4,
+     "left": 5,
+     "right": 6,
+     "up": 7
+    }
+   }
+  }
+ },
+ "duck_blanc": {
+  "cell": [
+   16,
+   16
+  ],
+  "anchor": [
+   8,
+   14
+  ],
+  "animations": {
+   "walk": {
+    "frames": 4,
+    "fps": 6,
+    "loop": true,
+    "rows": {
+     "down": 0,
+     "left": 1,
+     "right": 2,
+     "up": 3
+    }
+   },
+   "swim": {
+    "frames": 4,
+    "fps": 4,
+    "loop": true,
+    "rows": {
+     "down": 4,
+     "left": 5,
+     "right": 6,
+     "up": 7
+    }
+   }
+  }
+ },
+ "duck_bois": {
+  "cell": [
+   16,
+   16
+  ],
+  "anchor": [
+   8,
+   14
+  ],
+  "animations": {
+   "walk": {
+    "frames": 4,
+    "fps": 6,
+    "loop": true,
+    "rows": {
+     "down": 0,
+     "left": 1,
+     "right": 2,
+     "up": 3
+    }
+   },
+   "swim": {
+    "frames": 4,
+    "fps": 4,
+    "loop": true,
+    "rows": {
+     "down": 4,
+     "left": 5,
+     "right": 6,
+     "up": 7
+    }
+   }
+  }
+ },
+ "dog_taxi": {
+  "cell": [
+   24,
+   24
+  ],
+  "anchor": [
+   12,
+   21
+  ],
+  "animations": {
+   "walk": {
+    "frames": 4,
+    "fps": 8,
+    "loop": true,
+    "rows": {
+     "down": 0,
+     "left": 1,
+     "right": 2,
+     "up": 3
+    }
+   },
+   "sit": {
+    "frames": 2,
+    "fps": 2,
+    "loop": true,
+    "rows": {
+     "down": 4,
+     "left": 5,
+     "right": 6,
+     "up": 7
+    }
+   },
+   "bark": {
+    "frames": 4,
+    "fps": 8,
+    "loop": true,
+    "rows": {
+     "down": 8,
+     "left": 9,
+     "right": 10,
+     "up": 11
+    }
+   }
+  }
+ },
+ "dog_peau1": {
+  "cell": [
+   24,
+   24
+  ],
+  "anchor": [
+   12,
+   21
+  ],
+  "animations": {
+   "walk": {
+    "frames": 4,
+    "fps": 8,
+    "loop": true,
+    "rows": {
+     "down": 0,
+     "left": 1,
+     "right": 2,
+     "up": 3
+    }
+   },
+   "sit": {
+    "frames": 2,
+    "fps": 2,
+    "loop": true,
+    "rows": {
+     "down": 4,
+     "left": 5,
+     "right": 6,
+     "up": 7
+    }
+   },
+   "bark": {
+    "frames": 4,
+    "fps": 8,
+    "loop": true,
+    "rows": {
+     "down": 8,
+     "left": 9,
+     "right": 10,
+     "up": 11
+    }
+   }
+  }
+ },
+ "dog_bois": {
+  "cell": [
+   24,
+   24
+  ],
+  "anchor": [
+   12,
+   21
+  ],
+  "animations": {
+   "walk": {
+    "frames": 4,
+    "fps": 8,
+    "loop": true,
+    "rows": {
+     "down": 0,
+     "left": 1,
+     "right": 2,
+     "up": 3
+    }
+   },
+   "sit": {
+    "frames": 2,
+    "fps": 2,
+    "loop": true,
+    "rows": {
+     "down": 4,
+     "left": 5,
+     "right": 6,
+     "up": 7
+    }
+   },
+   "bark": {
+    "frames": 4,
+    "fps": 8,
+    "loop": true,
+    "rows": {
+     "down": 8,
+     "left": 9,
+     "right": 10,
+     "up": 11
+    }
+   }
+  }
+ },
+ "cat_cendre": {
+  "cell": [
+   24,
+   24
+  ],
+  "anchor": [
+   12,
+   21
+  ],
+  "animations": {
+   "walk": {
+    "frames": 4,
+    "fps": 8,
+    "loop": true,
+    "rows": {
+     "down": 0,
+     "left": 1,
+     "right": 2,
+     "up": 3
+    }
+   },
+   "sit": {
+    "frames": 2,
+    "fps": 2,
+    "loop": true,
+    "rows": {
+     "down": 4,
+     "left": 5,
+     "right": 6,
+     "up": 7
+    }
+   }
+  }
+ },
+ "cat_paille": {
+  "cell": [
+   24,
+   24
+  ],
+  "anchor": [
+   12,
+   21
+  ],
+  "animations": {
+   "walk": {
+    "frames": 4,
+    "fps": 8,
+    "loop": true,
+    "rows": {
+     "down": 0,
+     "left": 1,
+     "right": 2,
+     "up": 3
+    }
+   },
+   "sit": {
+    "frames": 2,
+    "fps": 2,
+    "loop": true,
+    "rows": {
+     "down": 4,
+     "left": 5,
+     "right": 6,
+     "up": 7
+    }
+   }
+  }
+ },
+ "cat_peau1": {
+  "cell": [
+   24,
+   24
+  ],
+  "anchor": [
+   12,
+   21
+  ],
+  "animations": {
+   "walk": {
+    "frames": 4,
+    "fps": 8,
+    "loop": true,
+    "rows": {
+     "down": 0,
+     "left": 1,
+     "right": 2,
+     "up": 3
+    }
+   },
+   "sit": {
+    "frames": 2,
+    "fps": 2,
+    "loop": true,
+    "rows": {
+     "down": 4,
+     "left": 5,
+     "right": 6,
+     "up": 7
+    }
+   }
+  }
+ },
+ "zebu_taxi": {
+  "cell": [
+   48,
+   40
+  ],
+  "anchor": [
+   24,
+   37
+  ],
+  "animations": {
+   "walk": {
+    "frames": 4,
+    "fps": 6,
+    "loop": true,
+    "rows": {
+     "down": 0,
+     "left": 1,
+     "right": 2,
+     "up": 3
+    }
+   },
+   "graze": {
+    "frames": 4,
+    "fps": 3,
+    "loop": true,
+    "rows": {
+     "down": 4,
+     "left": 5,
+     "right": 6,
+     "up": 7
+    }
+   },
+   "pull": {
+    "frames": 4,
+    "fps": 6,
+    "loop": true,
+    "rows": {
+     "down": 8,
+     "left": 9,
+     "right": 10,
+     "up": 11
+    }
+   }
+  }
+ },
+ "zebu_blanc": {
+  "cell": [
+   48,
+   40
+  ],
+  "anchor": [
+   24,
+   37
+  ],
+  "animations": {
+   "walk": {
+    "frames": 4,
+    "fps": 6,
+    "loop": true,
+    "rows": {
+     "down": 0,
+     "left": 1,
+     "right": 2,
+     "up": 3
+    }
+   },
+   "graze": {
+    "frames": 4,
+    "fps": 3,
+    "loop": true,
+    "rows": {
+     "down": 4,
+     "left": 5,
+     "right": 6,
+     "up": 7
+    }
+   },
+   "pull": {
+    "frames": 4,
+    "fps": 6,
+    "loop": true,
+    "rows": {
+     "down": 8,
+     "left": 9,
+     "right": 10,
+     "up": 11
+    }
+   }
+  }
+ },
+ "zebu_peau3": {
+  "cell": [
+   48,
+   40
+  ],
+  "anchor": [
+   24,
+   37
+  ],
+  "animations": {
+   "walk": {
+    "frames": 4,
+    "fps": 6,
+    "loop": true,
+    "rows": {
+     "down": 0,
+     "left": 1,
+     "right": 2,
+     "up": 3
+    }
+   },
+   "graze": {
+    "frames": 4,
+    "fps": 3,
+    "loop": true,
+    "rows": {
+     "down": 4,
+     "left": 5,
+     "right": 6,
+     "up": 7
+    }
+   },
+   "pull": {
+    "frames": 4,
+    "fps": 6,
+    "loop": true,
+    "rows": {
+     "down": 8,
+     "left": 9,
+     "right": 10,
+     "up": 11
+    }
+   }
+  }
+ },
+ "zebu_peau1": {
+  "cell": [
+   48,
+   40
+  ],
+  "anchor": [
+   24,
+   37
+  ],
+  "animations": {
+   "walk": {
+    "frames": 4,
+    "fps": 6,
+    "loop": true,
+    "rows": {
+     "down": 0,
+     "left": 1,
+     "right": 2,
+     "up": 3
+    }
+   },
+   "graze": {
+    "frames": 4,
+    "fps": 3,
+    "loop": true,
+    "rows": {
+     "down": 4,
+     "left": 5,
+     "right": 6,
+     "up": 7
+    }
+   },
+   "pull": {
+    "frames": 4,
+    "fps": 6,
+    "loop": true,
+    "rows": {
+     "down": 8,
+     "left": 9,
+     "right": 10,
+     "up": 11
+    }
+   }
+  }
+ },
+ "bird_cendre": {
+  "cell": [
+   16,
+   16
+  ],
+  "anchor": [
+   8,
+   14
+  ],
+  "animations": {
+   "idle": {
+    "frames": 2,
+    "fps": 4,
+    "loop": true,
+    "rows": {
+     "down": 0,
+     "left": 1,
+     "right": 2,
+     "up": 3
+    }
+   },
+   "fly": {
+    "frames": 4,
+    "fps": 10,
+    "loop": false,
+    "rows": {
+     "down": 4,
+     "left": 5,
+     "right": 6,
+     "up": 7
+    }
+   }
+  }
+ },
+ "bird_bois": {
+  "cell": [
+   16,
+   16
+  ],
+  "anchor": [
+   8,
+   14
+  ],
+  "animations": {
+   "idle": {
+    "frames": 2,
+    "fps": 4,
+    "loop": true,
+    "rows": {
+     "down": 0,
+     "left": 1,
+     "right": 2,
+     "up": 3
+    }
+   },
+   "fly": {
+    "frames": 4,
+    "fps": 10,
+    "loop": false,
+    "rows": {
+     "down": 4,
+     "left": 5,
+     "right": 6,
+     "up": 7
+    }
+   }
+  }
+ }
+}

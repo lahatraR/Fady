@@ -1,0 +1,863 @@
+{
+ "locations": {
+  "airport": {
+   "name": "Aéroport d’Ivato",
+   "note": "Hall d’arrivée, contrôle des passeports, tapis à bagages, sortie avec barrières.",
+   "size": "1152x648 (576x324 ×2)",
+   "layers": [
+    "bg",
+    "mid",
+    "fg"
+   ],
+   "variants": [
+    "day",
+    "night"
+   ],
+   "props": [
+    "barrier_post",
+    "bench",
+    "exchange_desk",
+    "luggage_cart",
+    "passport_booth",
+    "stanchion"
+   ],
+   "tiles": [
+    "airport_floor",
+    "airport_outside"
+   ],
+   "lights": [
+    [
+     60,
+     20
+    ],
+    [
+     180,
+     20
+    ],
+    [
+     300,
+     20
+    ],
+    [
+     420,
+     82
+    ]
+   ]
+  },
+  "tana_street": {
+   "name": "Antananarivo — rue en pente",
+   "note": "Rues en pente, escaliers, maisons à balcons, poteaux aux fils emmêlés, marché ; le Rova au loin (silhouette générique).",
+   "size": "1152x648 (576x324 ×2)",
+   "layers": [
+    "bg",
+    "mid",
+    "fg"
+   ],
+   "variants": [
+    "day",
+    "night"
+   ],
+   "props": [
+    "balcony_house",
+    "electric_pole",
+    "market_stall"
+   ],
+   "tiles": [
+    "tana_asphalt",
+    "tana_market_dirt",
+    "tana_sidewalk",
+    "tana_stairs"
+   ],
+   "lights": [
+    [
+     20,
+     80
+    ],
+    [
+     80,
+     80
+    ],
+    [
+     140,
+     80
+    ],
+    [
+     200,
+     80
+    ],
+    [
+     260,
+     80
+    ],
+    [
+     320,
+     80
+    ],
+    [
+     380,
+     80
+    ],
+    [
+     440,
+     80
+    ],
+    [
+     500,
+     80
+    ],
+    [
+     560,
+     80
+    ]
+   ]
+  },
+  "tana_lake": {
+   "name": "Antananarivo — lac Anosy",
+   "note": "Le lac et ses jacarandas violets, les rizières aux portes de la ville, les briqueteries qui fument.",
+   "size": "1152x648 (576x324 ×2)",
+   "layers": [
+    "bg",
+    "mid",
+    "fg"
+   ],
+   "variants": [
+    "day",
+    "night"
+   ],
+   "props": [
+    "brick_kiln",
+    "jacaranda"
+   ],
+   "tiles": [
+    "brickyard",
+    "lake_water",
+    "paddy"
+   ],
+   "lights": [
+    [
+     200,
+     196
+    ],
+    [
+     250,
+     196
+    ],
+    [
+     300,
+     196
+    ],
+    [
+     350,
+     196
+    ],
+    [
+     400,
+     196
+    ],
+    [
+     450,
+     196
+    ]
+   ]
+  },
+  "bus_station": {
+   "name": "Gare routière",
+   "note": "Minibus en rangées, toits chargés, guichets des coopératives (sans nom), vendeurs.",
+   "size": "1152x648 (576x324 ×2)",
+   "layers": [
+    "bg",
+    "mid",
+    "fg"
+   ],
+   "variants": [
+    "day",
+    "night"
+   ],
+   "props": [
+    "bench",
+    "chicken_cage",
+    "crates",
+    "ticket_booth"
+   ],
+   "tiles": [
+    "oil_puddle",
+    "station_ground"
+   ],
+   "lights": [
+    [
+     52,
+     36
+    ],
+    [
+     142,
+     36
+    ],
+    [
+     232,
+     36
+    ],
+    [
+     322,
+     36
+    ],
+    [
+     412,
+     36
+    ],
+    [
+     502,
+     36
+    ]
+   ]
+  },
+  "road": {
+   "name": "La route (RN2)",
+   "note": "Virages, village-rue, étals de fruits et de charbon, hotely. Les eucalyptus du premier plan passent devant les personnages.",
+   "size": "1152x648 (576x324 ×2)",
+   "layers": [
+    "bg",
+    "mid",
+    "fg"
+   ],
+   "variants": [
+    "day",
+    "night"
+   ],
+   "props": [
+    "bench",
+    "charcoal_sack",
+    "fruit_stall",
+    "hotely",
+    "hotely_sign",
+    "km_marker",
+    "roadside_house"
+   ],
+   "tiles": [
+    "red_earth",
+    "road_asphalt",
+    "road_shoulder"
+   ],
+   "lights": [
+    [
+     80,
+     135
+    ],
+    [
+     400,
+     127
+    ],
+    [
+     460,
+     140
+    ]
+   ]
+  },
+  "village": {
+   "name": "Le village familial",
+   "note": "Cour, maison de famille, cuisine extérieure, grenier à riz, puits, église, école, épicerie, terrain de foot, tombeau sur la colline.",
+   "size": "1152x648 (576x324 ×2)",
+   "layers": [
+    "bg",
+    "mid",
+    "fg"
+   ],
+   "variants": [
+    "day",
+    "night"
+   ],
+   "props": [
+    "bench",
+    "chair",
+    "church",
+    "family_house",
+    "football_goal",
+    "granary",
+    "grocery",
+    "mat",
+    "mortar",
+    "outdoor_kitchen",
+    "school",
+    "tomb_on_hill",
+    "well"
+   ],
+   "tiles": [
+    "courtyard_earth",
+    "grass",
+    "mud_path",
+    "paddy"
+   ],
+   "lights": [
+    [
+     330,
+     112
+    ],
+    [
+     365,
+     112
+    ],
+    [
+     400,
+     112
+    ],
+    [
+     520,
+     180
+    ],
+    [
+     420,
+     280
+    ]
+   ]
+  }
+ },
+ "landscapes": {
+  "highlands": {
+   "name": "Hautes Terres",
+   "note": "Rizières en terrasses, maisons de brique à étage, lavaka (érosion rouge), eucalyptus.",
+   "size": "1152x648 (576x324 ×2)",
+   "layers": [
+    "bg",
+    "mid",
+    "fg"
+   ],
+   "variants": [
+    "day",
+    "night",
+    "rain",
+    "anger",
+    "morning_mist"
+   ],
+   "props": [
+    "brick_house",
+    "granary"
+   ]
+  },
+  "east_coast": {
+   "name": "Côte Est et forêt humide",
+   "note": "Ravinala, cases sur pilotis, canal et pirogues, forêt dense sur les collines.",
+   "size": "1152x648 (576x324 ×2)",
+   "layers": [
+    "bg",
+    "mid",
+    "fg"
+   ],
+   "variants": [
+    "day",
+    "night",
+    "rain",
+    "anger"
+   ],
+   "props": [
+    "pirogue",
+    "ravinala",
+    "stilt_house"
+   ]
+  },
+  "west": {
+   "name": "Ouest",
+   "note": "Allée de baobabs, savane, fleuve et pirogue, mangrove au premier plan.",
+   "size": "1152x648 (576x324 ×2)",
+   "layers": [
+    "bg",
+    "mid",
+    "fg"
+   ],
+   "variants": [
+    "day",
+    "night",
+    "rain",
+    "anger"
+   ],
+   "props": [
+    "baobab",
+    "pirogue"
+   ]
+  },
+  "tsingy": {
+   "name": "Tsingy",
+   "note": "Aiguilles de calcaire en trois profondeurs, forêt dans les failles, pont de corde.",
+   "size": "1152x648 (576x324 ×2)",
+   "layers": [
+    "bg",
+    "mid",
+    "fg"
+   ],
+   "variants": [
+    "day",
+    "night",
+    "rain",
+    "anger"
+   ],
+   "props": [
+    "rope_bridge"
+   ]
+  },
+  "south": {
+   "name": "Sud",
+   "note": "Forêt épineuse (didiéracées et arbres-pieuvres), zébus, massifs de grès de l’Isalo. Tombeau au loin, petit et sobre.",
+   "size": "1152x648 (576x324 ×2)",
+   "layers": [
+    "bg",
+    "mid",
+    "fg"
+   ],
+   "variants": [
+    "day",
+    "night",
+    "rain",
+    "anger",
+    "heat_haze"
+   ],
+   "props": [
+    "octopus_tree",
+    "spiny_tree",
+    "stone_tomb_far"
+   ]
+  },
+  "north": {
+   "name": "Nord",
+   "note": "Montagne d’Ambre dans la brume, baie et îlot, plage, plantation de vanille sur tuteurs.",
+   "size": "1152x648 (576x324 ×2)",
+   "layers": [
+    "bg",
+    "mid",
+    "fg"
+   ],
+   "variants": [
+    "day",
+    "night",
+    "rain",
+    "anger"
+   ],
+   "props": [
+    "palm",
+    "pirogue",
+    "stilt_house",
+    "vanilla_drying_tray",
+    "vanilla_vine"
+   ]
+  }
+ },
+ "tiles": {
+  "tile_airport_floor": {
+   "size": "32x32",
+   "used_in": [
+    "airport"
+   ]
+  },
+  "tile_airport_outside": {
+   "size": "32x32",
+   "used_in": [
+    "airport"
+   ]
+  },
+  "tile_tana_asphalt": {
+   "size": "32x32",
+   "used_in": [
+    "tana_street"
+   ]
+  },
+  "tile_tana_sidewalk": {
+   "size": "32x32",
+   "used_in": [
+    "tana_street"
+   ]
+  },
+  "tile_tana_stairs": {
+   "size": "32x32",
+   "used_in": [
+    "tana_street"
+   ]
+  },
+  "tile_tana_market_dirt": {
+   "size": "32x32",
+   "used_in": [
+    "tana_street"
+   ]
+  },
+  "tile_lake_water": {
+   "size": "32x32",
+   "used_in": [
+    "tana_lake"
+   ]
+  },
+  "tile_paddy": {
+   "size": "32x32",
+   "used_in": [
+    "tana_lake",
+    "village"
+   ]
+  },
+  "tile_brickyard": {
+   "size": "32x32",
+   "used_in": [
+    "tana_lake"
+   ]
+  },
+  "tile_station_ground": {
+   "size": "32x32",
+   "used_in": [
+    "bus_station"
+   ]
+  },
+  "tile_oil_puddle": {
+   "size": "32x32",
+   "used_in": [
+    "bus_station"
+   ]
+  },
+  "tile_road_asphalt": {
+   "size": "32x32",
+   "used_in": [
+    "road"
+   ]
+  },
+  "tile_road_shoulder": {
+   "size": "32x32",
+   "used_in": [
+    "road"
+   ]
+  },
+  "tile_red_earth": {
+   "size": "32x32",
+   "used_in": [
+    "road"
+   ]
+  },
+  "tile_courtyard_earth": {
+   "size": "32x32",
+   "used_in": [
+    "village"
+   ]
+  },
+  "tile_grass": {
+   "size": "32x32",
+   "used_in": [
+    "village"
+   ]
+  },
+  "tile_mud_path": {
+   "size": "32x32",
+   "used_in": [
+    "village"
+   ]
+  }
+ },
+ "props": {
+  "balcony_house": {
+   "size_native": "56x47",
+   "anchor": "(28, 46)",
+   "used_in": [
+    "tana_street"
+   ]
+  },
+  "baobab": {
+   "size_native": "29x82",
+   "anchor": "(14, 81)",
+   "used_in": [
+    "west"
+   ]
+  },
+  "barrier_post": {
+   "size_native": "6x14",
+   "anchor": "(3, 13)",
+   "used_in": [
+    "airport"
+   ]
+  },
+  "bench": {
+   "size_native": "42x10",
+   "anchor": "(21, 9)",
+   "used_in": [
+    "airport",
+    "bus_station",
+    "road",
+    "village"
+   ]
+  },
+  "brick_house": {
+   "size_native": "65x63",
+   "anchor": "(32, 62)",
+   "used_in": [
+    "highlands"
+   ]
+  },
+  "brick_kiln": {
+   "size_native": "39x36",
+   "anchor": "(19, 35)",
+   "used_in": [
+    "tana_lake"
+   ]
+  },
+  "chair": {
+   "size_native": "12x16",
+   "anchor": "(6, 15)",
+   "used_in": [
+    "village"
+   ]
+  },
+  "charcoal_sack": {
+   "size_native": "12x15",
+   "anchor": "(6, 14)",
+   "used_in": [
+    "road"
+   ]
+  },
+  "chicken_cage": {
+   "size_native": "20x14",
+   "anchor": "(10, 13)",
+   "used_in": [
+    "bus_station"
+   ]
+  },
+  "church": {
+   "size_native": "71x76",
+   "anchor": "(35, 75)",
+   "used_in": [
+    "village"
+   ]
+  },
+  "crates": {
+   "size_native": "24x12",
+   "anchor": "(12, 11)",
+   "used_in": [
+    "bus_station"
+   ]
+  },
+  "electric_pole": {
+   "size_native": "18x58",
+   "anchor": "(9, 57)",
+   "used_in": [
+    "tana_street"
+   ]
+  },
+  "exchange_desk": {
+   "size_native": "62x34",
+   "anchor": "(31, 33)",
+   "used_in": [
+    "airport"
+   ]
+  },
+  "family_house": {
+   "size_native": "131x73",
+   "anchor": "(65, 72)",
+   "used_in": [
+    "village"
+   ]
+  },
+  "football_goal": {
+   "size_native": "42x24",
+   "anchor": "(21, 23)",
+   "used_in": [
+    "village"
+   ]
+  },
+  "fruit_stall": {
+   "size_native": "32x17",
+   "anchor": "(16, 16)",
+   "used_in": [
+    "road"
+   ]
+  },
+  "granary": {
+   "size_native": "28x42",
+   "anchor": "(14, 41)",
+   "used_in": [
+    "highlands",
+    "village"
+   ]
+  },
+  "grocery": {
+   "size_native": "55x44",
+   "anchor": "(27, 43)",
+   "used_in": [
+    "village"
+   ]
+  },
+  "hotely": {
+   "size_native": "81x43",
+   "anchor": "(40, 42)",
+   "used_in": [
+    "road"
+   ]
+  },
+  "hotely_sign": {
+   "size_native": "24x20",
+   "anchor": "(12, 19)",
+   "used_in": [
+    "road"
+   ]
+  },
+  "jacaranda": {
+   "size_native": "42x46",
+   "anchor": "(21, 45)",
+   "used_in": [
+    "tana_lake"
+   ]
+  },
+  "km_marker": {
+   "size_native": "10x16",
+   "anchor": "(5, 15)",
+   "used_in": [
+    "road"
+   ]
+  },
+  "luggage_cart": {
+   "size_native": "24x21",
+   "anchor": "(12, 20)",
+   "used_in": [
+    "airport"
+   ]
+  },
+  "market_stall": {
+   "size_native": "38x17",
+   "anchor": "(19, 16)",
+   "used_in": [
+    "tana_street"
+   ]
+  },
+  "mat": {
+   "size_native": "46x22",
+   "anchor": "(23, 21)",
+   "used_in": [
+    "village"
+   ]
+  },
+  "mortar": {
+   "size_native": "14x14",
+   "anchor": "(7, 13)",
+   "used_in": [
+    "village"
+   ]
+  },
+  "octopus_tree": {
+   "size_native": "30x38",
+   "anchor": "(15, 37)",
+   "used_in": [
+    "south"
+   ]
+  },
+  "outdoor_kitchen": {
+   "size_native": "50x23",
+   "anchor": "(25, 22)",
+   "used_in": [
+    "village"
+   ]
+  },
+  "palm": {
+   "size_native": "33x61",
+   "anchor": "(16, 60)",
+   "used_in": [
+    "north"
+   ]
+  },
+  "passport_booth": {
+   "size_native": "42x36",
+   "anchor": "(21, 35)",
+   "used_in": [
+    "airport"
+   ]
+  },
+  "pirogue": {
+   "size_native": "50x11",
+   "anchor": "(25, 10)",
+   "used_in": [
+    "east_coast",
+    "north",
+    "west"
+   ]
+  },
+  "ravinala": {
+   "size_native": "45x59",
+   "anchor": "(22, 58)",
+   "used_in": [
+    "east_coast"
+   ]
+  },
+  "roadside_house": {
+   "size_native": "59x43",
+   "anchor": "(29, 42)",
+   "used_in": [
+    "road"
+   ]
+  },
+  "rope_bridge": {
+   "size_native": "202x20",
+   "anchor": "(101, 19)",
+   "used_in": [
+    "tsingy"
+   ]
+  },
+  "school": {
+   "size_native": "101x50",
+   "anchor": "(50, 49)",
+   "used_in": [
+    "village"
+   ]
+  },
+  "spiny_tree": {
+   "size_native": "17x63",
+   "anchor": "(8, 62)",
+   "used_in": [
+    "south"
+   ]
+  },
+  "stanchion": {
+   "size_native": "6x14",
+   "anchor": "(3, 13)",
+   "used_in": [
+    "airport"
+   ]
+  },
+  "stilt_house": {
+   "size_native": "56x54",
+   "anchor": "(28, 53)",
+   "used_in": [
+    "east_coast",
+    "north"
+   ]
+  },
+  "stone_tomb_far": {
+   "size_native": "32x18",
+   "anchor": "(16, 17)",
+   "used_in": [
+    "south"
+   ]
+  },
+  "ticket_booth": {
+   "size_native": "66x42",
+   "anchor": "(33, 41)",
+   "used_in": [
+    "bus_station"
+   ]
+  },
+  "tomb_on_hill": {
+   "size_native": "62x32",
+   "anchor": "(31, 31)",
+   "used_in": [
+    "village"
+   ]
+  },
+  "vanilla_drying_tray": {
+   "size_native": "42x8",
+   "anchor": "(21, 7)",
+   "used_in": [
+    "north"
+   ]
+  },
+  "vanilla_vine": {
+   "size_native": "10x32",
+   "anchor": "(5, 31)",
+   "used_in": [
+    "north"
+   ]
+  },
+  "well": {
+   "size_native": "24x27",
+   "anchor": "(12, 26)",
+   "used_in": [
+    "village"
+   ]
+  }
+ }
+}

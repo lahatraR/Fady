@@ -1,0 +1,120 @@
+{
+ "scene": 5,
+ "title": "La route (RN2, vers l’Est)",
+ "world_size": [
+  576,
+  324
+ ],
+ "display_scale": 2,
+ "people": 23,
+ "vehicles": 2,
+ "zones": [
+  {
+   "id": "wait",
+   "kind": "wait",
+   "rect": [
+    170,
+    195,
+    270,
+    41
+   ],
+   "label": "Tout le monde descend et attend sur le bas-côté",
+   "letter": "A"
+  },
+  {
+   "id": "stalls",
+   "kind": "sell",
+   "rect": [
+    456,
+    206,
+    110,
+    32
+   ],
+   "label": "Étals : fruits, sacs de charbon",
+   "letter": "B"
+  }
+ ],
+ "paths": [
+  {
+   "id": "road",
+   "kind": "vehicle",
+   "points": [
+    [
+     0,
+     193
+    ],
+    [
+     150,
+     162
+    ],
+    [
+     300,
+     155
+    ],
+    [
+     450,
+     177
+    ],
+    [
+     576,
+     213
+    ]
+   ],
+   "label": "RN2 : virages, on double en klaxonnant"
+  },
+  {
+   "id": "to_hotely",
+   "kind": "walk",
+   "points": [
+    [
+     240,
+     203
+    ],
+    [
+     150,
+     158
+    ],
+    [
+     80,
+     159
+    ]
+   ],
+   "label": "Certains montent manger au hotely"
+  },
+  {
+   "id": "kids",
+   "kind": "run",
+   "points": [
+    [
+     156,
+     146
+    ],
+    [
+     200,
+     131
+    ],
+    [
+     260,
+     128
+    ]
+   ],
+   "label": "Les enfants courent saluer"
+  }
+ ],
+ "stops": [
+  {
+   "id": "flat",
+   "x": 336,
+   "y": 181,
+   "label": "La crevaison : le chauffeur change la roue",
+   "number": 1
+  },
+  {
+   "id": "hotely",
+   "x": 80,
+   "y": 145,
+   "label": "Hotely : riz, brochettes, bouillon",
+   "number": 2
+  }
+ ]
+}

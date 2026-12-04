@@ -1,0 +1,835 @@
+[
+ {
+  "id": "passerby_01",
+  "label": "Vendeuse de mofo gasy",
+  "spec": {
+   "age": "adult",
+   "build": "regular",
+   "skin": "peau2",
+   "hair": "scarf",
+   "scarf_col": "jaune",
+   "top": [
+    "blouse",
+    "eau"
+   ],
+   "bottom": [
+    "wrap",
+    "magenta",
+    "jaune"
+   ],
+   "shoes": [
+    "barefoot"
+   ],
+   "acc": [
+    [
+     "sobika"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "passerby_02",
+  "label": "Étudiant au téléphone",
+  "spec": {
+   "age": "teen",
+   "build": "slim",
+   "skin": "peau3",
+   "hair": "coily",
+   "top": [
+    "tshirt",
+    "fady"
+   ],
+   "bottom": [
+    "jeans",
+    "jean"
+   ],
+   "shoes": [
+    "sneakers",
+    "blanc"
+   ],
+   "acc": [
+    [
+     "backpack",
+     "nuit"
+    ],
+    [
+     "phone"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "passerby_03",
+  "label": "Grand-père à la canne",
+  "spec": {
+   "age": "elder",
+   "build": "slim",
+   "skin": "peau2",
+   "hair": "white",
+   "top": [
+    "shirt",
+    "blanc"
+   ],
+   "bottom": [
+    "pants",
+    "tole"
+   ],
+   "shoes": [
+    "sandals"
+   ],
+   "acc": [
+    [
+     "straw_hat"
+    ],
+    [
+     "cane"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "passerby_04",
+  "label": "Mère, bébé au dos",
+  "spec": {
+   "age": "adult",
+   "build": "regular",
+   "skin": "peau3",
+   "hair": "bun",
+   "top": [
+    "blouse",
+    "riz"
+   ],
+   "bottom": [
+    "wrap",
+    "ocre",
+    "fady"
+   ],
+   "shoes": [
+    "sandals"
+   ],
+   "acc": [
+    [
+     "baby_back",
+     "jaune",
+     "foret"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "passerby_05",
+  "label": "Porteur de bidon jaune",
+  "spec": {
+   "age": "adult",
+   "build": "broad",
+   "skin": "peau2",
+   "hair": "shaved",
+   "top": [
+    "tshirt",
+    "cendre"
+   ],
+   "bottom": [
+    "shorts",
+    "tole"
+   ],
+   "shoes": [
+    "barefoot"
+   ],
+   "acc": [
+    [
+     "jerrycan"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "passerby_06",
+  "label": "Femme d'affaires pressée",
+  "spec": {
+   "age": "adult",
+   "build": "slim",
+   "skin": "peau4",
+   "hair": "straight",
+   "top": [
+    "jacket",
+    "jacaranda",
+    "blanc"
+   ],
+   "bottom": [
+    "skirt",
+    "nuit"
+   ],
+   "shoes": [
+    "dress_shoes"
+   ],
+   "acc": [
+    [
+     "phone"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "passerby_07",
+  "label": "Écolier, cartable",
+  "spec": {
+   "age": "kid",
+   "skin": "peau3",
+   "hair": "coily",
+   "top": [
+    "shirt",
+    "blanc"
+   ],
+   "bottom": [
+    "shorts",
+    "jean"
+   ],
+   "shoes": [
+    "sandals"
+   ],
+   "acc": [
+    [
+     "backpack",
+     "fady"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "passerby_08",
+  "label": "Écolière",
+  "spec": {
+   "age": "child",
+   "skin": "peau2",
+   "hair": "braids",
+   "top": [
+    "dress",
+    "eau"
+   ],
+   "bottom": [
+    "skirt",
+    "eau"
+   ],
+   "shoes": [
+    "sandals"
+   ],
+   "acc": [
+    [
+     "backpack",
+     "jaune"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "passerby_09",
+  "label": "Chauffeur de taxi",
+  "spec": {
+   "age": "adult",
+   "build": "broad",
+   "skin": "peau3",
+   "hair": "graying",
+   "top": [
+    "polo",
+    "taxi"
+   ],
+   "bottom": [
+    "pants",
+    "nuit"
+   ],
+   "shoes": [
+    "sandals"
+   ],
+   "acc": [
+    [
+     "cap",
+     "tole"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "passerby_10",
+  "label": "Marchande de légumes",
+  "spec": {
+   "age": "adult",
+   "build": "broad",
+   "skin": "peau2",
+   "hair": "scarf",
+   "scarf_col": "foret",
+   "top": [
+    "blouse",
+    "fady"
+   ],
+   "bottom": [
+    "wrap",
+    "jaune",
+    "foret"
+   ],
+   "shoes": [
+    "barefoot"
+   ],
+   "acc": [
+    [
+     "market_bag"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "passerby_11",
+  "label": "Voyageuse à valise",
+  "spec": {
+   "age": "adult",
+   "build": "regular",
+   "skin": "peau3",
+   "hair": "braids",
+   "top": [
+    "sweater",
+    "ciel"
+   ],
+   "bottom": [
+    "jeans",
+    "jean"
+   ],
+   "shoes": [
+    "sneakers",
+    "blanc"
+   ],
+   "acc": [
+    [
+     "suitcase",
+     "fady"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "passerby_12",
+  "label": "Jeune à la casquette",
+  "spec": {
+   "age": "adult",
+   "build": "slim",
+   "skin": "peau2",
+   "hair": "coily",
+   "top": [
+    "tshirt",
+    "jaune"
+   ],
+   "bottom": [
+    "shorts",
+    "jean"
+   ],
+   "shoes": [
+    "sneakers",
+    "blanc"
+   ],
+   "acc": [
+    [
+     "cap",
+     "nuit"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "passerby_13",
+  "label": "Gardien de zébus",
+  "spec": {
+   "age": "teen",
+   "build": "slim",
+   "skin": "peau2",
+   "hair": "coily",
+   "top": [
+    "tshirt",
+    "cendre"
+   ],
+   "bottom": [
+    "shorts",
+    "bois"
+   ],
+   "shoes": [
+    "barefoot"
+   ],
+   "acc": [
+    [
+     "lamba",
+     "paille",
+     "laterite"
+    ],
+    [
+     "staff"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "passerby_14",
+  "label": "Dame à l'ombrelle",
+  "spec": {
+   "age": "elder",
+   "build": "slim",
+   "upright": true,
+   "skin": "peau3",
+   "hair": "white_bun",
+   "top": [
+    "blouse",
+    "magenta"
+   ],
+   "bottom": [
+    "long_skirt",
+    "nuit",
+    "tole"
+   ],
+   "shoes": [
+    "sandals"
+   ],
+   "acc": [
+    [
+     "umbrella",
+     "nuit"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "passerby_15",
+  "label": "Rabatteur de gare",
+  "spec": {
+   "age": "adult",
+   "build": "slim",
+   "skin": "peau3",
+   "hair": "coily",
+   "top": [
+    "jacket",
+    "tole",
+    "jaune"
+   ],
+   "bottom": [
+    "pants",
+    "nuit"
+   ],
+   "shoes": [
+    "sneakers",
+    "gris"
+   ],
+   "acc": [
+    [
+     "cap",
+     "jaune"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "passerby_16",
+  "label": "Vendeur de cartes SIM",
+  "spec": {
+   "age": "adult",
+   "build": "regular",
+   "skin": "peau4",
+   "hair": "coily",
+   "top": [
+    "polo",
+    "jaune"
+   ],
+   "bottom": [
+    "jeans",
+    "jean"
+   ],
+   "shoes": [
+    "sandals"
+   ],
+   "acc": [
+    [
+     "phone"
+    ],
+    [
+     "apron",
+     "fady"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "passerby_17",
+  "label": "Lycéenne, livre en main",
+  "spec": {
+   "age": "teen",
+   "build": "slim",
+   "skin": "peau2",
+   "hair": "straight",
+   "top": [
+    "shirt",
+    "blanc"
+   ],
+   "bottom": [
+    "skirt",
+    "nuit"
+   ],
+   "shoes": [
+    "sandals"
+   ],
+   "acc": [
+    [
+     "book",
+     "fady"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "passerby_18",
+  "label": "Vieille dame au lamba",
+  "spec": {
+   "age": "elder",
+   "build": "slim",
+   "upright": true,
+   "skin": "peau1",
+   "hair": "white",
+   "top": [
+    "blouse",
+    "tole"
+   ],
+   "bottom": [
+    "long_skirt",
+    "nuit",
+    "tole"
+   ],
+   "shoes": [
+    "barefoot"
+   ],
+   "acc": [
+    [
+     "lamba",
+     "blanc",
+     "gris"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "passerby_19",
+  "label": "Agent de circulation",
+  "spec": {
+   "age": "adult",
+   "build": "regular",
+   "skin": "peau2",
+   "hair": "coily",
+   "top": [
+    "shirt",
+    "ciel"
+   ],
+   "bottom": [
+    "pants",
+    "nuit"
+   ],
+   "shoes": [
+    "dress_shoes"
+   ],
+   "acc": [
+    [
+     "cap",
+     "nuit"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "passerby_20",
+  "label": "Enfant qui court",
+  "spec": {
+   "age": "kid",
+   "skin": "peau2",
+   "hair": "shaved",
+   "top": [
+    "tshirt",
+    "fady"
+   ],
+   "bottom": [
+    "shorts",
+    "jean"
+   ],
+   "shoes": [
+    "barefoot"
+   ]
+  }
+ },
+ {
+  "id": "passerby_21",
+  "label": "Porteuse de fruits",
+  "spec": {
+   "age": "teen",
+   "build": "regular",
+   "skin": "peau3",
+   "hair": "scarf",
+   "scarf_col": "ocre",
+   "top": [
+    "tshirt",
+    "foret"
+   ],
+   "bottom": [
+    "wrap",
+    "jaune",
+    "fady"
+   ],
+   "shoes": [
+    "barefoot"
+   ],
+   "acc": [
+    [
+     "sobika"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "passerby_22",
+  "label": "Voyageur de la diaspora",
+  "spec": {
+   "age": "adult",
+   "build": "broad",
+   "skin": "peau3",
+   "hair": "coily",
+   "top": [
+    "sweater",
+    "nuit"
+   ],
+   "bottom": [
+    "jeans",
+    "jean"
+   ],
+   "shoes": [
+    "sneakers",
+    "blanc"
+   ],
+   "acc": [
+    [
+     "suitcase",
+     "tole"
+    ],
+    [
+     "backpack",
+     "eucalyptus"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "passerby_23",
+  "label": "Homme au lamba, Hautes Terres",
+  "spec": {
+   "age": "adult",
+   "build": "regular",
+   "skin": "peau2",
+   "hair": "coily",
+   "top": [
+    "shirt",
+    "taxi"
+   ],
+   "bottom": [
+    "pants",
+    "bois"
+   ],
+   "shoes": [
+    "barefoot"
+   ],
+   "acc": [
+    [
+     "lamba",
+     "blanc",
+     "terre"
+    ],
+    [
+     "straw_hat"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "passerby_24",
+  "label": "Vendeuse de friperie",
+  "spec": {
+   "age": "adult",
+   "build": "regular",
+   "skin": "peau4",
+   "hair": "bun",
+   "top": [
+    "blouse",
+    "jacaranda",
+    "creme",
+    "print"
+   ],
+   "bottom": [
+    "skirt",
+    "foret"
+   ],
+   "shoes": [
+    "sandals"
+   ],
+   "acc": [
+    [
+     "market_bag"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "passerby_25",
+  "label": "Mécanicien",
+  "spec": {
+   "age": "adult",
+   "build": "broad",
+   "skin": "peau2",
+   "hair": "shaved",
+   "top": [
+    "tshirt",
+    "tole"
+   ],
+   "bottom": [
+    "jeans",
+    "jean"
+   ],
+   "shoes": [
+    "sneakers",
+    "cendre"
+   ]
+  }
+ },
+ {
+  "id": "passerby_26",
+  "label": "Ado au téléphone",
+  "spec": {
+   "age": "teen",
+   "build": "slim",
+   "skin": "peau4",
+   "hair": "bun",
+   "top": [
+    "tshirt",
+    "magenta"
+   ],
+   "bottom": [
+    "jeans",
+    "jean"
+   ],
+   "shoes": [
+    "sneakers",
+    "blanc"
+   ],
+   "acc": [
+    [
+     "phone"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "passerby_27",
+  "label": "Pêcheur de la côte",
+  "spec": {
+   "age": "adult",
+   "build": "slim",
+   "skin": "peau1",
+   "hair": "coily",
+   "top": [
+    "tank",
+    "eau"
+   ],
+   "bottom": [
+    "shorts",
+    "ocre"
+   ],
+   "shoes": [
+    "barefoot"
+   ],
+   "acc": [
+    [
+     "straw_hat"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "passerby_28",
+  "label": "Grand-mère au marché",
+  "spec": {
+   "age": "elder",
+   "build": "slim",
+   "skin": "peau2",
+   "hair": "scarf",
+   "scarf_col": "eau",
+   "top": [
+    "blouse",
+    "paille"
+   ],
+   "bottom": [
+    "wrap",
+    "fady",
+    "jaune"
+   ],
+   "shoes": [
+    "sandals"
+   ],
+   "acc": [
+    [
+     "market_bag"
+    ],
+    [
+     "cane"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "passerby_29",
+  "label": "Infirmière",
+  "spec": {
+   "age": "adult",
+   "build": "regular",
+   "skin": "peau3",
+   "hair": "bun",
+   "top": [
+    "shirt",
+    "blanc"
+   ],
+   "bottom": [
+    "pants",
+    "blanc"
+   ],
+   "shoes": [
+    "sneakers",
+    "blanc"
+   ]
+  }
+ },
+ {
+  "id": "passerby_30",
+  "label": "Fonctionnaire à lunettes",
+  "spec": {
+   "age": "adult",
+   "build": "regular",
+   "skin": "peau3",
+   "hair": "graying",
+   "top": [
+    "shirt",
+    "ciel"
+   ],
+   "bottom": [
+    "pants",
+    "nuit"
+   ],
+   "shoes": [
+    "dress_shoes"
+   ],
+   "acc": [
+    [
+     "glasses"
+    ],
+    [
+     "book",
+     "creme"
+    ]
+   ]
+  }
+ }
+]
