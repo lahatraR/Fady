@@ -22,6 +22,9 @@ const BUS := &"Sfx"
 ## pitch : variation de hauteur au hasard (1.1 = jusqu'à 10 % plus aigu ou plus grave).
 const SOUNDS := {
 	&"footstep": {"files": ["kenney/footstep_grass_000", "kenney/footstep_grass_001", "kenney/footstep_grass_002", "kenney/footstep_grass_003", "kenney/footstep_grass_004"], "volume_db": -14.0, "pitch": 1.15},
+	# Pieds nus, le pas est plus feutré.
+	&"footstep_bare": {"files": ["kenney/footstep_grass_000", "kenney/footstep_grass_001", "kenney/footstep_grass_002", "kenney/footstep_grass_003", "kenney/footstep_grass_004"], "volume_db": -19.0, "pitch": 1.2},
+	&"splash": {"files": ["generated/splash_1", "generated/splash_2", "generated/splash_3"], "volume_db": -10.0, "pitch": 1.1},
 	&"fady_broken": {"files": ["generated/fady_gong"], "volume_db": -10.0, "pitch": 1.0},
 	&"world_changes": {"files": ["generated/world_swell"], "volume_db": -6.0, "pitch": 1.0},
 	&"clue_found": {"files": ["generated/clue_chime"], "volume_db": -12.0, "pitch": 1.0},
@@ -35,6 +38,8 @@ const SOUNDS := {
 	&"item_take": {"files": ["kenney/handleSmallLeather"], "volume_db": -6.0, "pitch": 1.05},
 	&"item_drop": {"files": ["kenney/dropLeather"], "volume_db": -6.0, "pitch": 1.05},
 	&"cloth": {"files": ["kenney/cloth1"], "volume_db": -8.0, "pitch": 1.1},
+	# Les sifflements restent à leur hauteur (pitch 1.0) : ils sont accordés avec la musique.
+	&"whistle": {"files": ["generated/whistle_1", "generated/whistle_2", "generated/whistle_3"], "volume_db": -14.0, "pitch": 1.0},
 	&"offering": {"files": ["generated/clue_chime"], "volume_db": -8.0, "pitch": 1.0},
 	&"breath_restored": {"files": ["generated/clue_chime"], "volume_db": -10.0, "pitch": 1.0},
 	&"run_won": {"files": ["generated/clue_chime"], "volume_db": -6.0, "pitch": 1.0},

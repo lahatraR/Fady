@@ -11,6 +11,9 @@ signal shoes_changed(wearing: bool)
 ## Le joueur a pris ou posé un objet (vide = mains libres).
 signal item_changed(item: StringName)
 
+## Le groupe du joueur : les habitants et les animaux le retrouvent ainsi, sans lien à régler.
+const GROUP := &"player"
+
 ## Vitesse de déplacement, en pixels par seconde.
 const SPEED := 220.0
 ## Durée d'un pas, en secondes : un pas sur deux, le dessin monte d'un pixel.
@@ -21,6 +24,15 @@ const SACRED_EXIT_WINDOW := 2.0
 ## À quel point il faut se diriger vers le lieu saint pour « se retourner »
 ## (1 = droit dessus, 0 = de côté).
 const TURN_BACK_THRESHOLD := 0.5
+## Durée d'un sifflement, en secondes (le plus long des sons, sans son écho) : on ne peut
+## pas resiffler avant la fin du précédent.
+const WHISTLE_DURATION := 1.0
+## Le groupe des étendues d'eau (la rivière, plus tard des mares) : le héros y entre jusqu'aux
+## chevilles. Une zone d'eau n'a qu'à être dans ce groupe.
+const WATER_GROUP := &"water"
+## De combien de pixels du dessin le héros s'enfonce dans l'eau : ses jambes sont courtes
+## (6 pixels), 2 pixels suffisent à cacher les pieds, l'eau aux chevilles.
+const WADE_DEPTH := 2
 
 ## L'horloge du monde, pour savoir s'il fait nuit et si c'est un jour fady.
 ## Se branche dans l'Inspecteur.
@@ -54,15 +66,32 @@ var _sacred_place_position := Vector2.ZERO
 var _walk_time := 0.0
 ## Le numéro du dernier demi-pas, pour jouer un bruit de pas une seule fois par pas.
 var _last_step := 0
+## Temps restant avant de pouvoir siffler de nouveau (0 = libre).
+var _whistle_time_left := 0.0
+## La direction où regarde le héros (pour savoir de quel côté partent les notes sifflées).
+var _facing := Vector2.DOWN
+## Vrai quand le héros a les pieds dans l'eau.
+var _wading := false
+## La question posée au moteur physique pour savoir si les pieds sont dans l'eau.
+var _feet_query := PhysicsPointQueryParameters2D.new()
 
 @onready var _sprite: Sprite2D = $Sprite
+@onready var _notes: WhistleNotes = $WhistleNotes
+@onready var _thought: SpeechBubble = $Thought
+@onready var _splash: Splash = $Splash
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	PixelArt.setup_sprite(_sprite, sprite_down)
+	# On ne cherche que des zones (Area2D) : la rivière en est une, les murs n'en sont pas.
+	_feet_query.collide_with_areas = true
+	_feet_query.collide_with_bodies = false
 
 
 func _physics_process(delta: float) -> void:
+	# Le sifflement en cours se termine même si le joueur est figé par un écran.
+	_whistle_time_left = maxf(_whistle_time_left - delta, 0.0)
 	if frozen:
 		velocity = Vector2.ZERO
 		_bob(Vector2.ZERO, delta)
@@ -73,6 +102,7 @@ func _physics_process(delta: float) -> void:
 	velocity = direction * SPEED
 	# move_and_slide déplace le corps et le fait glisser le long des murs au lieu de s'y bloquer.
 	move_and_slide()
+	_set_wading(_feet_in_water())
 	_face(direction)
 	_bob(direction, delta)
 	_check_turning_back(direction, delta)
@@ -89,10 +119,48 @@ func _bob(direction: Vector2, delta: float) -> void:
 	_walk_time += delta
 	var step := int(_walk_time / STEP_DURATION)
 	_sprite.position.y = -PixelArt.SCALE if step % 2 == 1 else 0
-	# Le pied retouche le sol (le dessin redescend) : un bruit de pas, synchronisé avec l'image.
+	# Le pied retouche le sol (le dessin redescend) : un pas, synchronisé avec l'image.
 	if step != _last_step and step % 2 == 0:
-		Sfx.play(&"footstep")
+		_step_down()
 	_last_step = step
+
+
+## Un pied touche le sol : le bruit qui va avec (l'eau, la terre, chaussé ou pieds nus).
+## (Les traces de pas, elles, suivent la distance parcourue : voir Footprints.)
+func _step_down() -> void:
+	if _wading:
+		Sfx.play(&"splash")
+		_splash.restart()
+	else:
+		Sfx.play(&"footstep" if wearing_shoes else &"footstep_bare")
+
+
+## Vrai quand le héros a les pieds dans l'eau.
+func is_wading() -> bool:
+	return _wading
+
+
+## On demande au moteur physique quelles zones contiennent le point des pieds : c'est précis
+## (le bord de la rivière compte au pixel près) et ça marche pour toute forme d'eau.
+func _feet_in_water() -> bool:
+	_feet_query.position = global_position
+	for hit: Dictionary in get_world_2d().direct_space_state.intersect_point(_feet_query):
+		var area := hit["collider"] as Node
+		if area != null and area.is_in_group(WATER_GROUP):
+			return true
+	return false
+
+
+## Dans l'eau, on ne dessine pas le bas des jambes et le corps descend d'autant : la surface
+## passe aux chevilles. (region = la partie du dessin qu'on affiche.)
+func _set_wading(wading: bool) -> void:
+	if wading == _wading:
+		return
+	_wading = wading
+	var depth := WADE_DEPTH if wading else 0
+	_sprite.region_enabled = wading
+	_sprite.region_rect = Rect2(0.0, 0.0, _sprite.texture.get_width(), PixelArt.FOOT_ANCHOR.y - depth)
+	_sprite.offset.y = -PixelArt.FOOT_ANCHOR.y + depth
 
 
 ## Tourne le héros vers la direction de la marche. L'axe le plus fort l'emporte : en
@@ -100,6 +168,7 @@ func _bob(direction: Vector2, delta: float) -> void:
 func _face(direction: Vector2) -> void:
 	if direction == Vector2.ZERO:
 		return
+	_facing = direction
 	if absf(direction.x) > absf(direction.y):
 		_sprite.texture = sprite_right if direction.x > 0.0 else sprite_left
 	else:
@@ -113,11 +182,36 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"interact") and is_instance_valid(_interactable):
 		_interactable.interact(self)
 	elif event.is_action_pressed(&"whistle"):
-		act(PlayerAction.Verb.WHISTLE)
+		whistle()
 	elif event.is_action_pressed(&"toggle_shoes"):
 		wearing_shoes = not wearing_shoes
 		Sfx.play(&"cloth")
 		shoes_changed.emit(wearing_shoes)
+
+
+## Siffle : l'un des sifflements au hasard, et l'acte « siffler ». Rien tant que le
+## sifflement précédent dure : un appui = un sifflement entendu = un acte. Sinon, marteler F
+## empilerait les sons en cacophonie, et chaque appui compterait comme un acte de plus
+## (un fady brisé à chaque fois, la nuit).
+func whistle() -> void:
+	if _whistle_time_left > 0.0:
+		return
+	_whistle_time_left = WHISTLE_DURATION
+	Sfx.play(&"whistle")
+	# Les notes partent du côté où il regarde (de face ou de dos : vers la droite).
+	_notes.play(-1.0 if _facing.x < 0.0 else 1.0)
+	act(PlayerAction.Verb.WHISTLE)
+
+
+## Le héros pense tout haut : une bulle de pensée au-dessus de sa tête. C'est sa voix
+## intérieure (voir InnerVoice) : on entre dans sa tête, pas seulement dans ses gestes.
+func think(text: String) -> void:
+	_thought.say(text)
+
+
+## Vrai tant qu'une pensée est affichée.
+func is_thinking() -> bool:
+	return _thought.is_speaking()
 
 
 ## Annonce un acte du joueur au reste du jeu, avec le où et le quand du moment.

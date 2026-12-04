@@ -29,6 +29,13 @@ redonne la même musique. Ils appartiennent au projet.
 | `game/audio/generated/fady_gong.ogg` | Fady brisé |
 | `game/audio/generated/clue_chime.ogg` | Indice relevé |
 | `game/audio/generated/world_swell.ogg` | Le monde change de palier de tody |
+| `game/audio/generated/whistle_*.ogg` | Le joueur siffle (touche F) : 3 petites phrases sur Fa et Si bémol |
+| `game/audio/generated/bird_*.ogg` | Chants d'oiseaux, joués au hasard autour du héros le jour |
+| `game/audio/generated/splash_*.ogg` | Un pas dans l'eau (la rivière) |
+| `game/audio/generated/voice_*.ogg` | Les petites voix des habitants : une syllabe chantée (a, é, o), rejouée sur Fa et Si bémol |
+| `game/audio/ambience/day.ogg` | Ambiance du jour : le vent dans les feuilles |
+| `game/audio/ambience/night.ogg` | Ambiance de la nuit : grillons et grenouilles |
+| `game/audio/ambience/river.ogg` | La rivière, entendue de plus en plus fort en s'approchant |
 
 Comme les bruitages Kenney, ils seront remplacés par les créations de musiciens malgaches
 pour la version finale (GDD, section 13).

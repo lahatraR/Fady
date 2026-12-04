@@ -3,7 +3,10 @@
 Usage (depuis la racine du dépôt) :
     python tools/music/generate_music.py                    # écrit les .ogg dans game/audio/
     python tools/music/generate_music.py --report DOSSIER   # + un rapport (niveaux, spectrogrammes)
-    python tools/music/generate_music.py --only tale        # un seul morceau : day, night, tale ou sfx
+    python tools/music/generate_music.py --only tale        # un seul morceau : day, night, tale,
+                                                            # sfx (bruitages), whistle (sifflements)
+                                                            # ambience (ambiances et oiseaux)
+                                                            # ou life (pas dans l'eau, voix)
 
 Tout est composé et synthétisé ici, à partir de règles de théorie musicale et de graines
 fixes : relancer le script redonne exactement la même musique. Aucune mélodie existante
@@ -32,6 +35,7 @@ SAMPLE_RATE = 44100
 REPO_ROOT = Path(__file__).resolve().parents[2]
 MUSIC_DIR = REPO_ROOT / "game" / "audio" / "music"
 SFX_DIR = REPO_ROOT / "game" / "audio" / "generated"
+AMBIENCE_DIR = REPO_ROOT / "game" / "audio" / "ambience"
 
 # --- Théorie musicale -------------------------------------------------------------------
 
@@ -557,12 +561,288 @@ def sfx_world_swell() -> np.ndarray:
     return chord + 0.25 * whoosh
 
 
-def render_sfx(sound: np.ndarray, peak: float) -> np.ndarray:
+## Les sifflements du joueur (touche F) : trois petites phrases, le jeu en tire une au hasard.
+## Chaque note : (note MIDI, durée en secondes, liée à la suivante). Une note liée glisse vers
+## la suivante sans reprendre son souffle ; sinon, un court silence les sépare.
+## Seulement Fa et Si bémol (Fa5 = 77, Si bémol5 = 82, Fa6 = 89) : comme le carillon, le
+## sifflement ne sonne jamais faux, quels que soient le morceau et son humeur. Les glissés
+## entre ces notes et le souffle font le reste : c'est ce qui le rend humain.
+WHISTLES = (
+    ((77, 0.16, True), (82, 0.62, False)),  # un appel qui monte d'une quarte
+    ((82, 0.13, True), (89, 0.14, True), (82, 0.55, False)),  # monte d'une quinte et revient
+    ((89, 0.17, True), (82, 0.15, False), (82, 0.11, True), (89, 0.5, False)),  # joueur
+)
+WHISTLE_GAP_S = 0.07  # silence entre deux notes non liées
+WHISTLE_GLIDE_S = 0.045  # durée d'un glissé entre deux notes liées
+WHISTLE_SCOOP = -0.8  # une note attaquée « à froid » part un peu en dessous (en demi-tons)
+WHISTLE_VIBRATO = 0.3  # profondeur du vibrato des notes longues (en demi-tons)
+
+
+def sfx_whistle(phrase: tuple, seed: int) -> np.ndarray:
+    """Un sifflement : un son presque pur (une sinusoïde, c'est ce qu'est un sifflement), dont
+    la hauteur glisse d'une note à l'autre et ondule sur les notes longues (vibrato), plus un
+    peu de souffle filtré, plus fort à chaque attaque (le « ffu » des lèvres)."""
+    rng = np.random.default_rng(seed)
+    breaths = sum(1 for _, _, legato in phrase if not legato)
+    total_s = sum(length for _, length, _ in phrase) + WHISTLE_GAP_S * breaths + 0.1
+    t = time_axis(total_s)
+    steps = np.full_like(t, float(phrase[0][0]))  # la hauteur voulue, en marches d'escalier
+    amp = np.zeros_like(t)
+    vibrato_depth = np.zeros_like(t)
+    puffs = np.zeros_like(t)  # les bouffées de souffle des attaques
+    attacks: list[float] = []  # instants des notes attaquées après un silence
+    ties: list[float] = []  # instants où une note liée passe à la suivante
+    start = 0.0
+    for index, (midi_note, length, legato) in enumerate(phrase):
+        a, b = int(start * SAMPLE_RATE), int((start + length) * SAMPLE_RATE)
+        local = t[a:b] - start
+        steps[a:] = midi_note
+        envelope = np.ones_like(local)
+        if index == 0 or not phrase[index - 1][2]:
+            attacks.append(start)
+            envelope *= np.sin(np.pi / 2 * np.minimum(local / 0.03, 1.0)) ** 2
+            puffs[a:b] = (1.0 - np.exp(-local / 0.004)) * np.exp(-local / 0.035)
+        else:
+            ties.append(start)
+        if not legato:
+            envelope *= np.clip((length - local) / 0.06, 0.0, 1.0)
+            envelope *= 1.0 - 0.25 * local / length  # le souffle faiblit sur la note qui finit
+        amp[a:b] = envelope
+        if length > 0.3:
+            vibrato_depth[a:b] = WHISTLE_VIBRATO * np.clip((local - 0.12) / 0.2, 0.0, 1.0)
+        start += length + (0.0 if legato else WHISTLE_GAP_S)
+    # Entre deux notes liées, la langue marque un léger creux (de part et d'autre : pas de clic).
+    for tie in ties:
+        amp *= 1.0 - 0.22 * np.exp(-(((t - tie) / 0.02) ** 2))
+    # Les glissés : les marches d'escalier sont lissées sur quelques centièmes de seconde.
+    # (mode "edge" : on prolonge la première et la dernière note, sinon le lissage partirait de 0.)
+    window = np.hanning(int(WHISTLE_GLIDE_S * SAMPLE_RATE))
+    padded = np.pad(steps, len(window), mode="edge")
+    pitch = np.convolve(padded, window / window.sum(), mode="same")[len(window) : -len(window)]
+    # Une note attaquée « à froid » part un peu en dessous et rejoint vite sa hauteur.
+    for attack in attacks:
+        after = t >= attack
+        pitch[after] += WHISTLE_SCOOP * np.exp(-(t[after] - attack) / 0.025)
+    # Une main humaine ne tient pas la note parfaitement : une dérive lente, minuscule.
+    drift = signal.sosfilt(signal.butter(1, 3.0, "lowpass", fs=SAMPLE_RATE, output="sos"), rng.standard_normal(len(t)))
+    pitch += 0.06 * drift / (np.max(np.abs(drift)) + 1e-9)
+    pitch += vibrato_depth * np.sin(2 * np.pi * 5.6 * t)
+    phase = 2 * np.pi * np.cumsum(note_frequency(pitch)) / SAMPLE_RATE
+    tone = np.sin(phase) + 0.05 * np.sin(2 * phase + 0.3) + 0.012 * np.sin(3 * phase)
+    breath = signal.sosfilt(signal.butter(2, (600.0, 2600.0), "bandpass", fs=SAMPLE_RATE, output="sos"), rng.standard_normal(len(t)))
+    breath /= np.max(np.abs(breath)) + 1e-9
+    hiss = signal.sosfilt(signal.butter(2, 4500.0, "highpass", fs=SAMPLE_RATE, output="sos"), rng.standard_normal(len(t)))
+    hiss /= np.max(np.abs(hiss)) + 1e-9
+    return amp * tone + breath * (0.05 * amp + 0.22 * puffs) + 0.015 * amp * hiss
+
+
+def render_sfx(sound: np.ndarray, peak: float, reverb_s: float = 2.2, wet: float = 0.3) -> np.ndarray:
+    """Met un bruitage en stéréo dans une pièce imaginaire (reverb), puis le règle à la crête
+    voulue. Le sifflement, lui, se joue dehors : un écho plus court et plus discret."""
     rng = np.random.default_rng(99)
-    stereo = reverb(np.stack([sound, sound]), 2.2, 0.3, rng)
+    stereo = reverb(np.stack([sound, sound]), reverb_s, wet, rng)
     stereo /= np.max(np.abs(stereo)) + 1e-9
     fade = np.minimum(1.0, (stereo.shape[1] - np.arange(stereo.shape[1])) / (0.3 * SAMPLE_RATE))
     return stereo * fade * peak
+
+
+# --- Ambiances --------------------------------------------------------------------------
+# Les sons du monde, sous la musique : le vent dans les feuilles le jour, les grillons et
+# les grenouilles la nuit, la rivière, et des chants d'oiseaux que le jeu joue un par un, au
+# hasard, autour du héros. Les boucles sont périodiques : elles se raccordent sans clic.
+
+
+def shaped_noise(rng: np.random.Generator, loop_s: float, gain) -> np.ndarray:
+    """Du bruit dont on choisit le spectre : gain(fréquences) donne le poids de chaque
+    fréquence. Fabriqué par FFT inverse (comme le vent), il est périodique sur la boucle."""
+    n = int(round(loop_s * SAMPLE_RATE))
+    freqs = np.fft.rfftfreq(n, 1.0 / SAMPLE_RATE)
+    spectrum = (rng.standard_normal(len(freqs)) + 1j * rng.standard_normal(len(freqs))) * gain(freqs)
+    spectrum[0] = 0.0
+    noise = np.fft.irfft(spectrum, n)
+    return noise / (np.max(np.abs(noise)) + 1e-9)
+
+
+def band(low: float, high: float):
+    """Un filtre doux pour shaped_noise : laisse passer les fréquences entre low et high."""
+    return lambda f: (f / low) ** 2 / (1.0 + (f / low) ** 2) / np.sqrt(1.0 + (f / high) ** 4)
+
+
+def slow_swell(rng: np.random.Generator, loop_s: float, rates: tuple[float, ...]) -> np.ndarray:
+    """Une enveloppe entre 0 et 1 qui monte et descend sans régularité apparente : quelques
+    sinusoïdes lentes aux phases tirées au hasard, additionnées. Périodique sur la boucle."""
+    t = time_axis(loop_s)
+    env = sum(np.sin(2 * np.pi * periodic(rate, loop_s) * t + rng.uniform(0, 2 * np.pi)) for rate in rates)
+    return (env - env.min()) / (env.max() - env.min() + 1e-9)
+
+
+def pan(mono: np.ndarray, position: float) -> np.ndarray:
+    """Place un son mono dans l'espace stéréo : -1 à gauche, 0 au milieu, 1 à droite
+    (à puissance constante : il ne faiblit pas au milieu)."""
+    angle = (position + 1.0) * np.pi / 4.0
+    return np.stack([mono * np.cos(angle), mono * np.sin(angle)])
+
+
+def place(track: np.ndarray, sound: np.ndarray, start: int) -> None:
+    """Ajoute un son stéréo à une piste en boucle : ce qui dépasse la fin repart au début."""
+    indices = (start + np.arange(sound.shape[1])) % track.shape[1]
+    for channel in range(2):
+        np.add.at(track[channel], indices, sound[channel])
+
+
+def amb_day(loop_s: float = 24.0) -> np.ndarray:
+    """Le jour : le vent dans les feuilles, par rafales. Le souffle (médiums) et le
+    frémissement des feuilles (aigus) suivent les mêmes rafales ; gauche et droite ont des
+    bruits différents, pour que le son entoure le joueur au lieu de sortir d'un point."""
+    rng = np.random.default_rng(701)
+    gusts = slow_swell(rng, loop_s, (0.04, 0.09, 0.17))
+    flutter = slow_swell(rng, loop_s, (0.7, 1.3, 2.3))
+    sides = []
+    for _ in range(2):
+        breath = shaped_noise(rng, loop_s, band(250.0, 2000.0))
+        leaves = shaped_noise(rng, loop_s, band(3000.0, 8000.0))
+        sides.append(breath * (0.3 + 0.7 * gusts) + 0.45 * leaves * gusts**2 * (0.3 + 0.7 * flutter))
+    return master(np.stack(sides), -26.0)
+
+
+def cricket(rng: np.random.Generator, loop_s: float, freq: float, period_s: float, pulses: int) -> np.ndarray:
+    """Un grillon : des « cri-cri-cri » (quelques impulsions d'une note aiguë), répétés à son
+    rythme, avec des silences (un grillon ne chante pas sans arrêt)."""
+    n = int(round(loop_s * SAMPLE_RATE))
+    track = np.zeros((2, n))
+    period = loop_s / max(1, round(loop_s / period_s))  # un nombre entier de chants par boucle
+    pulse_s, gap_s = 0.011, 0.009
+    pulse_t = time_axis(pulse_s)
+    pulse = np.sin(np.pi * pulse_t / pulse_s) ** 2 * np.sin(2 * np.pi * freq * pulse_t)
+    first = rng.uniform(0.0, period)
+    for chirp in range(int(round(loop_s / period))):
+        for index in range(pulses):
+            start = first + chirp * period + index * (pulse_s + gap_s)
+            place(track, np.stack([pulse, pulse]) * rng.uniform(0.8, 1.0), int(start * SAMPLE_RATE))
+    singing = np.clip(slow_swell(rng, loop_s, (0.05, 0.11)) * 1.8 - 0.4, 0.0, 1.0)
+    return track[0] * singing
+
+
+def frog_croak(rng: np.random.Generator, pitch: float) -> np.ndarray:
+    """Le coassement d'une grenouille : quelques impulsions rapides d'un son grave et riche."""
+    pulses = int(rng.integers(2, 5))
+    rate = rng.uniform(13.0, 19.0)
+    t = time_axis(pulses / rate + 0.08)
+    env = np.zeros_like(t)
+    for index in range(pulses):
+        local = t - index / rate
+        env += np.where(local >= 0.0, (1.0 - np.exp(-np.maximum(local, 0.0) / 0.004)) * np.exp(-np.maximum(local, 0.0) / 0.022), 0.0)
+    tone = sum(np.sin(2 * np.pi * pitch * harmonic * t) / harmonic**1.3 for harmonic in range(1, 8))
+    return env * tone
+
+
+def amb_night(loop_s: float = 20.0) -> np.ndarray:
+    """La nuit : cinq grillons, chacun avec sa note, son rythme et sa place (à gauche, à
+    droite...), quelques grenouilles au loin, et un souffle de vent très bas."""
+    rng = np.random.default_rng(702)
+    n = int(round(loop_s * SAMPLE_RATE))
+    night = np.zeros((2, n))
+    crickets = ((4400.0, 0.55, 3, 1.0, -0.6), (4750.0, 0.72, 4, 0.7, 0.5), (5100.0, 0.63, 3, 0.55, -0.15),
+                (4600.0, 0.9, 2, 0.5, 0.8), (4950.0, 0.48, 3, 0.4, 0.15))
+    for freq, period, pulses, level, position in crickets:
+        night += pan(cricket(rng, loop_s, freq, period, pulses) * level, position)
+    for _ in range(9):
+        croak = frog_croak(rng, rng.choice((310.0, 365.0, 420.0)))
+        place(night, pan(croak * rng.uniform(0.25, 0.45), rng.uniform(-0.8, 0.8)), int(rng.uniform(0, loop_s) * SAMPLE_RATE))
+    air = np.stack([shaped_noise(rng, loop_s, band(120.0, 900.0)) for _ in range(2)])
+    night += 0.12 * air * slow_swell(rng, loop_s, (0.05, 0.12))
+    return master(night, -27.0)
+
+
+def amb_river(loop_s: float = 16.0) -> np.ndarray:
+    """La rivière : un flot de bruit qui gargouille (son volume tremble vite, sans régularité)
+    et de petites bulles qui éclatent, chacune une note brève qui monte (le « bloup »)."""
+    rng = np.random.default_rng(703)
+    babble = shaped_noise(rng, loop_s, lambda f: 1.0 / np.sqrt(1.0 + (f / 7.0) ** 4))
+    flow = np.stack([shaped_noise(rng, loop_s, band(200.0, 3500.0)) for _ in range(2)])
+    river = flow * (0.65 + 0.35 * babble)
+    for _ in range(int(9 * loop_s)):
+        length = rng.uniform(0.02, 0.06)
+        t = time_axis(length)
+        freq = rng.uniform(450.0, 1500.0) * (1.0 + 0.4 * t / length)
+        bubble = np.sin(2 * np.pi * np.cumsum(freq) / SAMPLE_RATE) * (1.0 - np.exp(-t / 0.002)) * np.exp(-t / (length / 3.0))
+        place(river, pan(bubble * rng.uniform(0.1, 0.35), rng.uniform(-0.8, 0.8)), int(rng.uniform(0, loop_s) * SAMPLE_RATE))
+    return master(river, -23.0)
+
+
+## Les chants d'oiseaux. Chaque morceau de chant : (début, durée, fréquence de départ, fréquence
+## d'arrivée, vitesse et profondeur du trémolo de hauteur). Des glissés rapides, jamais des
+## notes tenues : ils ne se mêlent pas à la mélodie.
+BIRDS = (
+    tuple((0.07 * i, 0.045, 4300.0 * 0.97**i, 4300.0 * 0.97**i * 0.8, 0.0, 0.0) for i in range(7)),  # trille qui descend
+    ((0.0, 0.12, 3100.0, 3700.0, 0.0, 0.0), (0.17, 0.3, 3600.0, 2500.0, 28.0, 0.03)),  # appel « tsi-iou »
+    ((0.0, 0.05, 2400.0, 4200.0, 0.0, 0.0), (0.11, 0.05, 2600.0, 4500.0, 0.0, 0.0),
+     (0.22, 0.06, 2500.0, 4300.0, 0.0, 0.0)),  # pépiement
+    ((0.0, 0.7, 3000.0, 3600.0, 22.0, 0.12),),  # gazouillis
+)
+
+
+def bird_call(segments: tuple) -> np.ndarray:
+    """Un chant d'oiseau : des glissés aigus, presque purs (un peu d'harmonique 2)."""
+    total = max(start + length for start, length, *_ in segments) + 0.05
+    audio = np.zeros(int(total * SAMPLE_RATE))
+    for start, length, f_start, f_end, vibrato_rate, vibrato_depth in segments:
+        t = time_axis(length)
+        freq = f_start * (f_end / f_start) ** (t / length) * (1.0 + vibrato_depth * np.sin(2 * np.pi * vibrato_rate * t))
+        phase = 2 * np.pi * np.cumsum(freq) / SAMPLE_RATE
+        tone = (np.sin(phase) + 0.12 * np.sin(2 * phase)) * np.sin(np.pi * t / length) ** 0.7
+        begin = int(start * SAMPLE_RATE)
+        audio[begin:begin + len(tone)] += tone
+    return audio
+
+
+# --- Le corps et la voix ----------------------------------------------------------------
+# Les pas dans la rivière, et les petites voix des habitants : une syllabe chantée très
+# courte, que le jeu répète en changeant de hauteur pendant qu'une bulle s'affiche, sur Fa
+# et Si bémol seulement (comme le sifflement) : elles ne sonnent jamais faux sur la musique.
+
+
+def splash(seed: int) -> np.ndarray:
+    """Un pas dans l'eau : une claque de bruit filtré (l'eau frappée), puis quelques bulles."""
+    rng = np.random.default_rng(seed)
+    t = time_axis(0.35)
+    slap = signal.sosfilt(signal.butter(2, (700.0, 4500.0), "bandpass", fs=SAMPLE_RATE, output="sos"), rng.standard_normal(len(t)))
+    slap *= (1.0 - np.exp(-t / 0.003)) * np.exp(-t / 0.05)
+    slap /= np.max(np.abs(slap)) + 1e-9
+    for _ in range(int(rng.integers(2, 5))):
+        length = rng.uniform(0.03, 0.07)
+        local = time_axis(length)
+        freq = rng.uniform(600.0, 1600.0) * (1.0 + 0.5 * local / length)
+        bubble = np.sin(2 * np.pi * np.cumsum(freq) / SAMPLE_RATE) * (1.0 - np.exp(-local / 0.002)) * np.exp(-local / (length / 3.0))
+        begin = int(rng.uniform(0.02, 0.15) * SAMPLE_RATE)
+        slap[begin:begin + len(bubble)] += bubble * rng.uniform(0.25, 0.5)
+    return slap
+
+
+## Les voyelles des petites voix : les « formants », résonances de la bouche (en Hz), qui
+## font entendre un « a », un « o » ou un « é ».
+VOWELS = {"a": (750.0, 1200.0, 2500.0), "o": (450.0, 850.0, 2400.0), "e": (450.0, 1900.0, 2600.0)}
+## La note des voix : Fa3. Le jeu ne la transpose que vers d'autres Fa et Si bémol.
+VOICE_TONIC = 53
+
+
+def voice_blip(formants: tuple[float, float, float]) -> np.ndarray:
+    """Une syllabe de voix : une note chantée (des harmoniques qui faiblissent vers les aigus,
+    comme les cordes vocales) passée dans les trois résonances de la voyelle, avec un rien de
+    souffle et une hauteur qui retombe à peine, comme quand on parle."""
+    t = time_axis(0.08)
+    f0 = note_frequency(VOICE_TONIC) * (1.0 + 0.03 * (1.0 - t / t[-1]))
+    phase = 2 * np.pi * np.cumsum(f0) / SAMPLE_RATE
+    source = sum(np.sin(h * phase) / h**1.1 for h in range(1, 50) if h * f0[0] < 9000.0)
+    voiced = np.zeros_like(t)
+    for formant, weight in zip(formants, (1.0, 0.6, 0.25)):
+        b, a = signal.iirpeak(formant, Q=formant / 110.0, fs=SAMPLE_RATE)
+        voiced += signal.lfilter(b, a, source) * weight
+    rng = np.random.default_rng(int(sum(formants)))
+    voiced += 0.03 * np.max(np.abs(voiced)) * rng.standard_normal(len(t))
+    attack = np.sin(np.pi / 2 * np.minimum(t / 0.008, 1.0)) ** 2
+    release = np.cos(np.pi / 2 * np.clip((t - 0.045) / 0.035, 0.0, 1.0)) ** 2
+    return voiced * attack * release
 
 
 # --- Écriture et rapport ----------------------------------------------------------------
@@ -620,8 +900,8 @@ def save_spectrograms(report_dir: Path, song: Song) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--report", type=Path, help="dossier où écrire un rapport (niveaux, spectrogrammes)")
-    parser.add_argument("--only", choices=("day", "night", "tale", "sfx"),
-                        help="ne générer qu'un morceau (ou que les bruitages) : plus rapide pour retoucher")
+    parser.add_argument("--only", choices=("day", "night", "tale", "sfx", "whistle", "ambience", "life"),
+                        help="ne générer qu'un morceau, que les bruitages, les sifflements, les ambiances ou les sons du héros et des habitants : plus rapide pour retoucher")
     args = parser.parse_args()
 
     written: list[tuple[Path, bool]] = []
@@ -645,6 +925,31 @@ def main() -> None:
         for name, sound, peak in (("fady_gong", sfx_fady_gong(), 0.7), ("clue_chime", sfx_clue_chime(), 0.6), ("world_swell", sfx_world_swell(), 0.65)):
             path = SFX_DIR / f"{name}.ogg"
             write_ogg(path, render_sfx(sound, peak))
+            written.append((path, False))
+    if args.only in (None, "whistle"):
+        # Le sifflement se joue dehors, en forêt : un écho court et discret (reverb 1 s, 18 %).
+        for number, phrase in enumerate(WHISTLES, start=1):
+            path = SFX_DIR / f"whistle_{number}.ogg"
+            write_ogg(path, render_sfx(sfx_whistle(phrase, seed=500 + number), 0.5, reverb_s=1.0, wet=0.18))
+            written.append((path, False))
+    if args.only in (None, "ambience"):
+        for name, render in (("day", amb_day), ("night", amb_night), ("river", amb_river)):
+            path = AMBIENCE_DIR / f"{name}.ogg"
+            write_ogg(path, render())
+            written.append((path, True))
+        for number, segments in enumerate(BIRDS, start=1):
+            path = SFX_DIR / f"bird_{number}.ogg"
+            # Dehors, un chant d'oiseau ne résonne presque pas : écho très court et léger.
+            write_ogg(path, render_sfx(bird_call(segments), 0.5, reverb_s=0.6, wet=0.08))
+            written.append((path, False))
+    if args.only in (None, "life"):
+        for number in (1, 2, 3):
+            path = SFX_DIR / f"splash_{number}.ogg"
+            write_ogg(path, render_sfx(splash(seed=600 + number), 0.5, reverb_s=0.5, wet=0.08))
+            written.append((path, False))
+        for vowel, formants in VOWELS.items():
+            path = SFX_DIR / f"voice_{vowel}.ogg"
+            write_ogg(path, render_sfx(voice_blip(formants), 0.5, reverb_s=0.3, wet=0.05))
             written.append((path, False))
 
     for path, loop in written:

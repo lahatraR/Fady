@@ -162,6 +162,94 @@ const HELP_KEYS := "{key}ZQSD{/key} ou flèches : se déplacer     {key}E{/key} 
 const HELP_CLOSE := "Compris !"
 const HELP_START := "Commencer la partie"
 
+## Ce que disent les habitants (voir Talker), par personnage puis par situation :
+## « greet » quand le héros s'approche, « wary » à la place si le tody est haut (ils se
+## méfient), « farewell » quand il s'éloigne, « chatter » pour eux-mêmes quand il est dans
+## les parages, « shocked » quand il brise un fady sous leurs yeux.
+## Une réplique : [texte] ou [malgache, traduction]. Le malgache est à faire relire par des
+## locuteurs (GDD, section 13).
+const VOICES := {
+	&"elder": {
+		"greet": [
+			["Manao ahoana, zanako.", "Bonjour, mon enfant."],
+			["Tonga soa, zanako.", "Bienvenue, mon enfant."],
+			["Tu as les yeux de ton grand-père."],
+		],
+		"wary": [
+			["Ry zanako…", "Ô mon enfant…"],
+			["Le tody te suit comme une ombre."],
+		],
+		"farewell": [["Veloma.", "Au revoir."]],
+		"chatter": [
+			["Ton grand-père connaissait chaque fady de cette forêt."],
+			["Aza manadino ny razana.", "N'oublie pas les ancêtres."],
+			["Autrefois, les jeunes écoutaient les anciens."],
+		],
+		"shocked": [
+			["Fady izany !", "C'est fady !"],
+			["Malheur… Les razana ont vu."],
+		],
+	},
+	&"villager": {
+		"greet": [
+			["Manao ahoana !", "Bonjour !"],
+			["Tonga soa !", "Bienvenue !"],
+			["Tu es revenu pour les funérailles ?"],
+		],
+		"wary": [
+			["Ne t'approche pas trop…"],
+			["On dit que tu attires le malheur."],
+		],
+		"farewell": [["Veloma !", "Au revoir !"]],
+		"chatter": [
+			["Le riz pousse mal cette année."],
+			["Mon fils ne veut plus aller en forêt."],
+			["Ton grand-père était respecté de tous."],
+		],
+		"shocked": [
+			["Fady izany !", "C'est fady !"],
+			["Mitandrema !", "Fais attention !"],
+		],
+	},
+	&"ombiasy": {
+		"greet": [
+			["Tonga soa. Mipetraha.", "Bienvenue. Assieds-toi."],
+			["Les graines t'attendaient."],
+		],
+		"wary": [["Le sikidy se trouble quand tu approches."]],
+		"farewell": [["Mandehana soa.", "Va en paix."]],
+		"chatter": [
+			["Les graines ne mentent pas. Ce sont les hommes qui lisent mal."],
+			["Le monde parle à qui sait regarder."],
+		],
+		"shocked": [["Fady izany !", "C'est fady !"]],
+	},
+}
+
+## Les pensées du héros (voir InnerVoice), chacune dite une seule fois par partie. Elles
+## disent ce qu'il ressent, jamais quels sont les fady : la déduction reste au joueur.
+const THOUGHTS := {
+	&"arrival": "Le village… Tout est pareil, et pourtant je ne reconnais rien.",
+	&"forest": "La forêt de l'Est. Enfant, je n'avais pas le droit d'y aller seul.",
+	&"sacred_wood": "Ici, même le vent se tait.",
+	&"first_whistle": "Grand-père sifflait cet air-là.",
+	&"first_clue": "Ça me dit quelque chose… Je devrais le noter dans mon carnet.",
+	&"broken_ignorant": "Qu'est-ce que j'ai fait… ? J'ai senti le sol trembler.",
+	&"broken_deliberate": "Je savais. Je l'ai fait quand même.",
+	&"night": "La nuit tombe si vite, ici. Je l'avais oublié.",
+	&"dawn": "Un jour de moins. Les razana attendent.",
+	&"last_day": "Dernier jour. Demain à l'aube, l'Arbre des razana me jugera.",
+	&"last_breath": "J'ai le souffle court… Grand-père, aide-moi.",
+}
+## Les souvenirs qui reviennent quand le héros reste immobile un moment, dans le désordre.
+const MEMORIES: Array[String] = [
+	"Grand-père me portait sur ses épaules, sur cette place.",
+	"L'odeur de la terre rouge… Je suis rentré.",
+	"Pourquoi suis-je parti si longtemps ?",
+	"Grand-père aurait su quoi faire.",
+	"J'entends encore sa voix quand il racontait les razana.",
+]
+
 
 ## Un motif en clair : « siffler + la nuit ». Les colonnes vides sont omises.
 static func describe_pattern(pattern: FadyPattern) -> String:

@@ -5,6 +5,9 @@
 [ext_resource type="Texture2D" path="res://art/characters/player_up.png" id="3_up"]
 [ext_resource type="Texture2D" path="res://art/characters/player_left.png" id="4_left"]
 [ext_resource type="Texture2D" path="res://art/characters/player_right.png" id="5_right"]
+[ext_resource type="Script" path="res://world/effects/whistle_notes.gd" id="7_notes"]
+[ext_resource type="PackedScene" path="res://world/life/speech_bubble.tscn" id="8_bubble"]
+[ext_resource type="Script" path="res://world/effects/splash.gd" id="9_splash"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_feet"]
 size = Vector2(16, 10)
@@ -22,3 +25,15 @@ sprite_right = ExtResource("5_right")
 [node name="Feet" type="CollisionShape2D" parent="."]
 position = Vector2(0, -5)
 shape = SubResource("RectangleShape2D_feet")
+
+[node name="Splash" type="CPUParticles2D" parent="."]
+script = ExtResource("9_splash")
+
+[node name="WhistleNotes" type="Node2D" parent="."]
+z_index = 15
+position = Vector2(0, -40)
+script = ExtResource("7_notes")
+
+[node name="Thought" parent="." instance=ExtResource("8_bubble")]
+position = Vector2(0, -64)
+style = 1

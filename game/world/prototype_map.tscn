@@ -32,6 +32,12 @@
 [ext_resource type="Texture2D" path="res://art/objects/sandals.png" id="t_sandals"]
 [ext_resource type="Texture2D" path="res://art/objects/honey_pot.png" id="t_honey_pot"]
 [ext_resource type="Texture2D" path="res://art/objects/offering_fruits.png" id="t_offering_fruits"]
+[ext_resource type="Script" path="res://world/life/wanderer.gd" id="13_wanderer"]
+[ext_resource type="Script" path="res://world/life/talker.gd" id="14_talker"]
+[ext_resource type="Script" path="res://world/life/inner_voice.gd" id="15_inner_voice"]
+[ext_resource type="Material" path="res://world/effects/water_flow.tres" id="16_water_flow"]
+[ext_resource type="Script" path="res://audio/ambience.gd" id="17_ambience"]
+[ext_resource type="Script" path="res://world/effects/footprints.gd" id="18_footprints"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_river"]
 size = Vector2(60, 1000)
@@ -261,13 +267,14 @@ theme_override_colors/font_color = Color(0.953, 0.902, 0.784, 0.6)
 theme_override_font_sizes/font_size = 22
 text = "Forêt de l'Est"
 
-[node name="River" type="Area2D" parent="."]
+[node name="River" type="Area2D" parent="." groups=["water"]]
 position = Vector2(600, 500)
 script = ExtResource("3_zone")
 verb = 5
 target = &"river"
 
 [node name="Water" type="TextureRect" parent="River"]
+material = ExtResource("16_water_flow")
 offset_left = -30.0
 offset_top = -500.0
 scale = Vector2(2, 2)
@@ -301,6 +308,10 @@ theme_override_colors/font_color = Color(0.953, 0.902, 0.784, 0.6)
 theme_override_font_sizes/font_size = 18
 text = "Bois sacré"
 horizontal_alignment = 1
+
+[node name="Footprints" type="Node2D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("18_footprints")
+player = NodePath("../World/Player")
 
 [node name="World" type="Node2D" parent="."]
 y_sort_enabled = true
@@ -346,6 +357,7 @@ prompt_label = NodePath("Prompt")
 name_label = NodePath("Name")
 
 [node name="Tree" parent="World/Guardian" instance=ExtResource("9_decor")]
+sways_in_wind = true
 texture = ExtResource("t_tree_giant")
 pixel_scale = 4
 footprint = Vector2(10, 4)
@@ -456,6 +468,49 @@ texture = ExtResource("t_villager")
 color = Color(0.7, 0.6, 0.45, 1)
 options = Array[ExtResource("8_act_option")]([SubResource("ActOption_square_observe")])
 
+[node name="Voice" type="Node2D" parent="World/Ombiasy"]
+position = Vector2(0, -92)
+script = ExtResource("14_talker")
+voice = &"ombiasy"
+voice_notes = Vector2i(0, 2)
+
+[node name="Wander" type="Node" parent="World/Objects/Elder"]
+script = ExtResource("13_wanderer")
+radius = 40.0
+speed = 20.0
+pause = Vector2(2.5, 6)
+step_duration = 0.28
+
+[node name="Voice" type="Node2D" parent="World/Objects/Elder"]
+position = Vector2(0, -92)
+script = ExtResource("14_talker")
+voice = &"elder"
+voice_notes = Vector2i(0, 1)
+
+[node name="Wander" type="Node" parent="World/Objects/Lemur"]
+script = ExtResource("13_wanderer")
+radius = 0.0
+pause = Vector2(1.2, 3.5)
+step_height = 2
+
+[node name="Wander" type="Node" parent="World/Objects/Fosa"]
+script = ExtResource("13_wanderer")
+radius = 90.0
+speed = 42.0
+pause = Vector2(1, 3)
+step_duration = 0.16
+
+[node name="Wander" type="Node" parent="World/Objects/VillageSquare"]
+script = ExtResource("13_wanderer")
+radius = 70.0
+speed = 30.0
+
+[node name="Voice" type="Node2D" parent="World/Objects/VillageSquare"]
+position = Vector2(0, -92)
+script = ExtResource("14_talker")
+voice = &"villager"
+voice_notes = Vector2i(2, 3)
+
 [node name="Decor" type="Node2D" parent="World"]
 y_sort_enabled = true
 
@@ -478,103 +533,121 @@ pixel_scale = 3
 footprint = Vector2(24, 8)
 
 [node name="VillageTreeA" parent="World/Decor" instance=ExtResource("9_decor")]
+sways_in_wind = true
 position = Vector2(40, 420)
 texture = ExtResource("t_tree")
 pixel_scale = 3
 footprint = Vector2(6, 4)
 
 [node name="VillageTreeB" parent="World/Decor" instance=ExtResource("9_decor")]
+sways_in_wind = true
 position = Vector2(520, 420)
 texture = ExtResource("t_tree")
 pixel_scale = 3
 footprint = Vector2(6, 4)
 
 [node name="VillageTreeC" parent="World/Decor" instance=ExtResource("9_decor")]
+sways_in_wind = true
 position = Vector2(260, 930)
 texture = ExtResource("t_tree")
 pixel_scale = 3
 footprint = Vector2(6, 4)
 
 [node name="GiantTreeA" parent="World/Decor" instance=ExtResource("9_decor")]
+sways_in_wind = true
 position = Vector2(720, 190)
 texture = ExtResource("t_tree_giant")
 pixel_scale = 4
 footprint = Vector2(10, 4)
 
 [node name="GiantTreeB" parent="World/Decor" instance=ExtResource("9_decor")]
+sways_in_wind = true
 position = Vector2(1050, 140)
 texture = ExtResource("t_tree_giant")
 pixel_scale = 4
 footprint = Vector2(10, 4)
 
 [node name="GiantTreeC" parent="World/Decor" instance=ExtResource("9_decor")]
+sways_in_wind = true
 position = Vector2(1530, 230)
 texture = ExtResource("t_tree_giant")
 pixel_scale = 4
 footprint = Vector2(10, 4)
 
 [node name="ForestTreeA" parent="World/Decor" instance=ExtResource("9_decor")]
+sways_in_wind = true
 position = Vector2(980, 380)
 texture = ExtResource("t_tree")
 pixel_scale = 3
 footprint = Vector2(6, 4)
 
 [node name="ForestTreeB" parent="World/Decor" instance=ExtResource("9_decor")]
+sways_in_wind = true
 position = Vector2(1540, 830)
 texture = ExtResource("t_tree")
 pixel_scale = 3
 footprint = Vector2(6, 4)
 
 [node name="ForestTreeC" parent="World/Decor" instance=ExtResource("9_decor")]
+sways_in_wind = true
 position = Vector2(1300, 900)
 texture = ExtResource("t_tree")
 pixel_scale = 3
 footprint = Vector2(6, 4)
 
 [node name="ForestTreeD" parent="World/Decor" instance=ExtResource("9_decor")]
+sways_in_wind = true
 position = Vector2(820, 920)
 texture = ExtResource("t_tree")
 pixel_scale = 3
 footprint = Vector2(6, 4)
 
 [node name="SacredTreeA" parent="World/Decor" instance=ExtResource("9_decor")]
+sways_in_wind = true
 position = Vector2(1185, 520)
 texture = ExtResource("t_tree")
 pixel_scale = 3
 footprint = Vector2(6, 4)
 
 [node name="SacredTreeB" parent="World/Decor" instance=ExtResource("9_decor")]
+sways_in_wind = true
 position = Vector2(1410, 720)
 texture = ExtResource("t_tree")
 pixel_scale = 3
 footprint = Vector2(6, 4)
 
 [node name="FernA" parent="World/Decor" instance=ExtResource("9_decor")]
+sways_in_wind = true
 position = Vector2(680, 560)
 texture = ExtResource("t_fern")
 footprint = Vector2(0, 0)
 
 [node name="FernB" parent="World/Decor" instance=ExtResource("9_decor")]
+sways_in_wind = true
 position = Vector2(950, 700)
 texture = ExtResource("t_fern")
 footprint = Vector2(0, 0)
 
 [node name="FernC" parent="World/Decor" instance=ExtResource("9_decor")]
+sways_in_wind = true
 position = Vector2(1220, 640)
 texture = ExtResource("t_fern")
 footprint = Vector2(0, 0)
 
 [node name="FernD" parent="World/Decor" instance=ExtResource("9_decor")]
+sways_in_wind = true
 position = Vector2(1440, 460)
 texture = ExtResource("t_fern")
 footprint = Vector2(0, 0)
 
 [node name="FernE" parent="World/Decor" instance=ExtResource("9_decor")]
+sways_in_wind = true
 position = Vector2(760, 320)
 texture = ExtResource("t_fern")
 footprint = Vector2(0, 0)
 
 [node name="FernF" parent="World/Decor" instance=ExtResource("9_decor")]
+sways_in_wind = true
 position = Vector2(1560, 520)
 texture = ExtResource("t_fern")
 footprint = Vector2(0, 0)
@@ -631,6 +704,17 @@ position = Vector2(1620, 500)
 shape = SubResource("RectangleShape2D_wall_v")
 
 [node name="Fireflies" parent="." node_paths=PackedStringArray("clock") instance=ExtResource("12_fireflies")]
+clock = NodePath("../WorldClock")
+
+[node name="Ambience" type="Node" parent="." node_paths=PackedStringArray("clock", "listener", "river")]
+script = ExtResource("17_ambience")
+clock = NodePath("../WorldClock")
+listener = NodePath("../World/Player")
+river = NodePath("../River")
+
+[node name="InnerVoice" type="Node" parent="." node_paths=PackedStringArray("player", "clock")]
+script = ExtResource("15_inner_voice")
+player = NodePath("../World/Player")
 clock = NodePath("../WorldClock")
 
 [node name="ScreenEffects" parent="." node_paths=PackedStringArray("camera") instance=ExtResource("11_screen_effects")]
