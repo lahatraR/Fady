@@ -6,6 +6,8 @@ extends Node2D
 ## script se contente de prévenir le joueur.
 
 const REGION := &"east_forest"
+## Durée du dévoilement du monde à l'arrivée, en secondes.
+const ARRIVAL_FADE := 1.2
 
 var _last_tier: TodyRules.Tier
 ## L'objet du monde dont le menu d'actes est ouvert, ou null.
@@ -31,6 +33,8 @@ func _ready() -> void:
 	# Le tody est conservé d'une partie à l'autre : le monde garde, dès le départ, l'ambiance
 	# de son palier. Sans transition : il était déjà ainsi.
 	_effects.show_tier(_last_tier, true)
+	# On arrive du noir (écran titre ou nouvelle partie) : le monde se dévoile.
+	_effects.fade_from(Color.BLACK, ARRIVAL_FADE)
 	# Même chose pour la musique : elle démarre dans l'humeur du palier, de jour ou de nuit.
 	Music.play_world(_clock.is_night, _last_tier)
 	EventBus.fady_broken.connect(_on_fady_broken)
@@ -47,6 +51,7 @@ func _ready() -> void:
 	_hud.act_menu.closed.connect(_on_screen_closed)
 	_hud.notebook_panel.closed.connect(_on_screen_closed)
 	_hud.judgement_panel.closed.connect(_on_screen_closed)
+	_hud.help_panel.closed.connect(_on_help_closed)
 	_hud.run_end_panel.new_run_requested.connect(_on_new_run_requested)
 	EventBus.breath_lost.connect(_on_breath_lost)
 	EventBus.run_ended.connect(_on_run_ended)
@@ -57,7 +62,7 @@ func _ready() -> void:
 	_place_clues()
 	_check_clue_spots()
 	_refresh_status()
-	_hud.notify("Bienvenue au village. Des fady secrets pèsent sur la forêt.")
+	_hud.notify(GameText.WELCOME)
 
 
 ## Tab ouvre le carnet, sauf si un autre écran est déjà ouvert (le joueur est alors figé).
@@ -67,6 +72,23 @@ func _unhandled_input(event: InputEvent) -> void:
 		_player.frozen = true
 		_hud.notebook_panel.open()
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"open_help") and not _player.frozen:
+		_open_help()
+		get_viewport().set_input_as_handled()
+
+
+## L'aide (H) met le monde en pause : lire les règles ne doit pas coûter de temps de jeu.
+## (Le carnet, lui, ne l'arrête pas : réfléchir fait partie du jeu.) L'aide et la musique
+## continuent de vivre pendant la pause (process_mode ALWAYS).
+func _open_help() -> void:
+	_player.frozen = true
+	get_tree().paused = true
+	_hud.help_panel.open()
+
+
+func _on_help_closed() -> void:
+	get_tree().paused = false
+	_on_screen_closed()
 
 
 func _on_world_object_interacted(_by: Player, object: WorldObject) -> void:

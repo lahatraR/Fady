@@ -25,6 +25,7 @@ redonne la même musique. Ils appartiennent au projet.
 |---|---|
 | `game/audio/music/day_*.ogg` | Thème du jour : corde pincée et flûte, en 3 humeurs (paix, malaise, colère) |
 | `game/audio/music/night_*.ogg` | Thème de la nuit : piano et scintillements, en 3 humeurs |
+| `game/audio/music/tale.ogg` | Le conte (écran titre et histoire) : corde pincée lente, esprit valiha |
 | `game/audio/generated/fady_gong.ogg` | Fady brisé |
 | `game/audio/generated/clue_chime.ogg` | Indice relevé |
 | `game/audio/generated/world_swell.ogg` | Le monde change de palier de tody |

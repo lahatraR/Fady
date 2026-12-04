@@ -9,11 +9,18 @@ extends CanvasLayer
 
 ## L'horloge du monde, pour savoir quand la nuit tombe. Se branche dans l'Inspecteur.
 @export var clock: WorldClock
+## Toujours allumées, sans horloge : pour l'écran titre, qui est une nuit sans fin.
+@export var always_glowing := false
 
 @onready var _particles: CPUParticles2D = $Particles
 
 
 func _ready() -> void:
+	if always_glowing:
+		# preprocess : les lucioles sont déjà là à l'ouverture, au lieu de naître une à une.
+		_particles.preprocess = _particles.lifetime
+		_particles.emitting = true
+		return
 	if clock == null:
 		return
 	clock.phase_changed.connect(_on_phase_changed)

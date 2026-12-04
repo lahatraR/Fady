@@ -113,6 +113,55 @@ const END_BROKEN := "Fady brisés : %d par ignorance, %d en connaissance de caus
 const END_HASINA := "Hasina : %d gagné, %d dépensé, %d perdu avec la fin de la partie. Ton savoir, lui, reste."
 const END_TODY := "Tody de la forêt : %d → %d (%s)."
 
+const WELCOME := "Bienvenue au village. Des fady secrets pèsent sur la forêt. (H : aide)"
+
+## L'écran titre.
+const TITLE := "FADY"
+const TAGLINE := "Les règles sont invisibles. À toi de les deviner."
+const MENU_PLAY := "Jouer"
+const MENU_STORY := "L'histoire"
+const MENU_HELP := "Comment jouer"
+const MENU_QUIT := "Quitter"
+
+## L'histoire, une carte après l'autre (les images sont dans story_screen.gd, dans le même
+## ordre). Elle reprend la prémisse du GDD (section 12) : le héros revient au village et
+## doit réapprendre les fady, comme le joueur.
+const STORY: Array[String] = [
+	"Après des années loin de Madagascar, tu reviens au village de ton enfance, pour les funérailles de ton grand-père.",
+	"Ici, la vie suit les fady : des interdits transmis par les razana, les ancêtres. Chaque village, chaque famille a les siens.",
+	"Un fady peut porter sur un geste, un lieu, un animal, un moment. Celui qui le brise attire le tody : le mal qu'il a fait revient vers lui.",
+	"Depuis quelque temps, le malheur frappe le village : récoltes perdues, esprits agités. Les anciens le disent : des fady ont été brisés dans la forêt.",
+	"Mais toi, tu as oublié les fady d'ici. Personne ne te les dira : c'est à toi de les retrouver.",
+	"Observe le monde. Écoute les anciens. Consulte l'ombiasy : son sikidy, l'art de lire les graines, répond à tes questions.",
+	"Dans trois jours, l'Arbre des razana te demandera de nommer les fady de la forêt. Et les razana se souviendront de tes choix.",
+]
+const STORY_CONTINUE := "Espace : continuer"
+const STORY_SKIP := "Échap : passer l'histoire"
+
+## L'aide « Comment jouer ». help_panel.gd la met en page ; dans les textes, des balises
+## maison : {key}E{/key} met une touche en valeur, {goal} le but, {seeds} une icône.
+const HELP_TITLE := "Comment jouer"
+const HELP_GOAL := "{goal}Ton but{/goal} : trouver les fady cachés de la forêt, puis les nommer devant l'Arbre des razana avant la fin du 3e jour."
+const HELP_STEPS_TITLE := "Pour trouver les fady"
+const HELP_STEPS: Array[String] = [
+	"Approche-toi des anciens, des lieux et des objets, puis appuie sur {key}E{/key} : observe, écoute, agis. Le monde laisse des indices.",
+	"Consulte l'ombiasy. Choisis un geste, une cible, un moment : son sikidy dit, pour chacun, s'il fait partie d'un fady. Chaque question coûte des graines {seeds}.",
+	"Ouvre ton carnet avec {key}Tab{/key} : relis tes indices et note tes soupçons.",
+	"Rends-toi à l'Arbre des razana, dans la forêt, et désigne les fady que tu as trouvés.",
+]
+const HELP_DANGERS_TITLE := "Attention"
+## Un danger par ligne, précédé de l'icône de la barre d'état qui le montre en jeu : le joueur
+## reconnaîtra les mêmes images en haut de l'écran.
+const HELP_DANGERS := {
+	"breath": "Briser un fady sans le savoir te coûte un souffle. Sans souffle, la partie est perdue.",
+	"tody": "Chaque fady brisé fait monter le tody : le monde s'assombrit, le sikidy se brouille, et les ancêtres s'en souviennent d'une partie à l'autre.",
+	"hasina": "Briser un fady rapporte du hasina : échange-le chez l'ombiasy (graines, souffle) ou offre-le au tombeau pour apaiser les ancêtres.",
+}
+const HELP_KEYS_TITLE := "Touches"
+const HELP_KEYS := "{key}ZQSD{/key} ou flèches : se déplacer     {key}E{/key} : agir     {key}F{/key} : siffler     {key}C{/key} : chaussures     {key}Tab{/key} : carnet     {key}H{/key} : aide"
+const HELP_CLOSE := "Compris !"
+const HELP_START := "Commencer la partie"
+
 
 ## Un motif en clair : « siffler + la nuit ». Les colonnes vides sont omises.
 static func describe_pattern(pattern: FadyPattern) -> String:

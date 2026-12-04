@@ -1,14 +1,15 @@
 extends Node
-## La musique du monde (autoload « Music »).
+## La musique du jeu (autoload « Music »).
 ##
-## Deux morceaux, le jour et la nuit, composés par tools/music/generate_music.py. Chacun
-## existe en 3 HUMEURS (paix, malaise, colère) de même durée et de même grille d'accords.
+## Le conte joue sur l'écran titre et pendant l'histoire. Puis le monde a deux morceaux, le
+## jour et la nuit. Tous sont composés par tools/music/generate_music.py. Le jour et la nuit
+## existent chacun en 3 HUMEURS (paix, malaise, colère) de même durée et de même grille d'accords.
 ## Godot joue les 3 ensemble, calées à l'échantillon près (AudioStreamSynchronized), et on
 ## ne change jamais de fichier : on change le VOLUME de chaque humeur, en fondu. C'est la
 ## musique adaptative du GDD (section 13) : la même mélodie se déforme quand le tody monte.
 ##
-## Ordres reçus (appels directs) : play_world() au début de la partie, set_night() quand
-## l'horloge tourne, show_tier() quand le palier de tody change.
+## Ordres reçus (appels directs) : play_tale() sur l'écran titre, play_world() au début de la
+## partie, set_night() quand l'horloge tourne, show_tier() quand le palier de tody change.
 ## Fait écouté (EventBus) : un fady brisé fait « retenir son souffle » à la musique.
 ##
 ## Note : si on quitte le jeu pendant que la musique joue, la Sortie affiche « 6 resources
@@ -16,6 +17,8 @@ extends Node
 ## moment de quitter fait de même) et c'est sans conséquence : rien à corriger ici.
 
 const FOLDER := "res://audio/music/"
+## Le conte : une seule humeur, il ne change pas avec le tody.
+const TALE := &"tale"
 const SONGS: Array[StringName] = [&"day", &"night"]
 ## L'ordre des humeurs est celui des composantes des Vector3 de MOOD_BY_TIER (x, y, z).
 const MOODS: Array[StringName] = [&"peace", &"unease", &"anger"]
@@ -40,6 +43,9 @@ const PITCH_BY_TIER: Array[float] = [1.0, 1.0, 0.97, 1.0, 0.94]
 const FADE_IN := 2.0
 const PHASE_FADE := 5.0
 const MOOD_FADE := 4.0
+## Le conte entre lentement (le jeu s'ouvre) et s'efface pendant que le monde arrive.
+const TALE_FADE_IN := 3.0
+const TALE_FADE_OUT := 3.0
 ## Le souffle retenu après un fady brisé : la musique s'étouffe d'un coup, puis revient.
 const BREATH_IN := 0.12
 const BREATH_OUT := 3.5
@@ -62,6 +68,8 @@ var _streams: Dictionary[StringName, AudioStreamSynchronized] = {}
 var _bus_index := -1
 var _bus_base_db := 0.0
 var _filter: AudioEffectLowPassFilter
+var _tale_player: AudioStreamPlayer
+var _tale_tween: Tween
 var _phase_tween: Tween
 var _mood_tween: Tween
 var _breath_tween: Tween
@@ -87,11 +95,36 @@ func _ready() -> void:
 		_players[song] = player
 		_streams[song] = stream
 	_apply_mood_mix(mood_mix)
+	var tale := load("%s%s.ogg" % [FOLDER, TALE]) as AudioStreamOggVorbis
+	tale.loop = true
+	_tale_player = AudioStreamPlayer.new()
+	_tale_player.stream = tale
+	_tale_player.bus = BUS
+	_tale_player.volume_db = linear_to_db(MIN_GAIN)
+	add_child(_tale_player)
 	EventBus.fady_broken.connect(_on_fady_broken)
+
+
+## L'écran titre et l'histoire : le conte, en fondu. La musique du monde se tait.
+## S'il joue déjà (retour de l'histoire au menu), il continue sans repartir du début.
+func play_tale() -> void:
+	for song: StringName in SONGS:
+		_players[song].stop()
+	_kill(_phase_tween)
+	if not _tale_player.playing:
+		_tale_player.play()
+	_fade_tale(1.0, TALE_FADE_IN)
+
+
+func is_tale_playing() -> bool:
+	return _tale_player.playing
 
 
 ## Lance la musique du monde au début d'une partie, dans l'humeur du palier actuel.
 func play_world(night: bool, world_tier: TodyRules.Tier) -> void:
+	# Le conte de l'écran titre s'efface pendant que le monde arrive.
+	if _tale_player.playing:
+		_fade_tale(0.0, TALE_FADE_OUT)
 	is_night = night
 	show_tier(world_tier, true)
 	for song: StringName in SONGS:
@@ -151,6 +184,20 @@ func _apply_pitch(value: float) -> void:
 	pitch = value
 	for player: AudioStreamPlayer in _players.values():
 		player.pitch_scale = value
+
+
+## Amène le volume du conte vers target (0 à 1), à partir de son volume actuel : un fondu
+## interrompu repart d'où il en était, sans saut. À zéro, le conte s'arrête.
+func _fade_tale(target: float, duration: float) -> void:
+	_kill(_tale_tween)
+	_tale_tween = create_tween()
+	var from := db_to_linear(_tale_player.volume_db)
+	var fade := _tale_tween.tween_method(_set_gain.bind(_tale_player), from, maxf(target, MIN_GAIN), duration)
+	if target > 0.0:
+		# Même courbe que l'entrée du monde : l'oreille entend en décibels.
+		fade.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	else:
+		_tale_tween.tween_callback(_tale_player.stop)
 
 
 ## Fondu entre deux morceaux DIFFÉRENTS : à « puissance constante » (sinus et cosinus), sinon

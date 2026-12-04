@@ -3,14 +3,16 @@
 Usage (depuis la racine du dépôt) :
     python tools/music/generate_music.py                    # écrit les .ogg dans game/audio/
     python tools/music/generate_music.py --report DOSSIER   # + un rapport (niveaux, spectrogrammes)
+    python tools/music/generate_music.py --only tale        # un seul morceau : day, night, tale ou sfx
 
 Tout est composé et synthétisé ici, à partir de règles de théorie musicale et de graines
 fixes : relancer le script redonne exactement la même musique. Aucune mélodie existante
 n'est reprise. Les morceaux s'inspirent seulement d'AMBIANCES (instruments, tempo, couleur
-des accords) : piano scintillant et rêveur la nuit, petite mélodie pincée et détendue le jour.
+des accords) : piano scintillant et rêveur la nuit, petite mélodie pincée et détendue le jour,
+et pour le conte (l'histoire et l'écran titre), une corde pincée lente dans l'esprit de la valiha.
 
 Musique adaptative (GDD, section 13 : « la même mélodie se déforme quand le tody monte ») :
-chaque morceau existe en 3 humeurs (paix, malaise, colère), de même durée et de même
+chaque morceau du monde existe en 3 humeurs (paix, malaise, colère), de même durée et de même
 structure. Le jeu les joue toutes ensemble et ne change que leur volume, en fondu.
 
 Un son numérique n'est qu'un tableau de nombres entre -1 et 1 (44 100 par seconde) :
@@ -234,6 +236,7 @@ class Song:
     progression: tuple[int, ...]  # degré de l'accord de chaque mesure (1 = I, 6 = vi...)
     seed: int
     beats_per_bar: int = 4
+    reverb_s: float = 1.6  # durée de l'écho de la pièce imaginaire (voir reverb)
 
     @property
     def beat_s(self) -> float:
@@ -248,13 +251,22 @@ class Song:
 DAY = Song("day", tonic=65, bpm=96.0, seed=11, progression=(1, 6, 4, 5, 1, 3, 4, 5, 6, 4, 1, 5, 4, 5, 1, 1))
 ## La nuit : Mi bémol majeur, plus lent ; la grille commence par IV V iii vi, un enchaînement
 ## très employé dans la pop japonaise pour son côté nostalgique.
-NIGHT = Song("night", tonic=63, bpm=72.0, seed=23, progression=(4, 5, 3, 6, 4, 5, 1, 1, 4, 5, 3, 6, 2, 5, 1, 1))
+NIGHT = Song("night", tonic=63, bpm=72.0, seed=23, progression=(4, 5, 3, 6, 4, 5, 1, 1, 4, 5, 3, 6, 2, 5, 1, 1), reverb_s=2.6)
+## Le conte (l'histoire et l'écran titre) : Ré majeur, lent comme une voix qui raconte. La grille
+## part de vi (un accord mineur, doux-amer : le retour au village pour un deuil) et finit sur I
+## (l'espoir). Un seul morceau, une seule humeur : le conte ne change pas avec le tody.
+TALE = Song("tale", tonic=62, bpm=66.0, seed=37, progression=(6, 4, 1, 5, 6, 4, 5, 1, 4, 5, 3, 6, 2, 5, 1, 1), reverb_s=3.0)
+## L'humeur unique du conte : claire, un peu de vent de forêt, beaucoup d'espace autour.
+TALE_MOOD = Mood("tale", False, 0.0, 0.0, 11000.0, 0.8, 0.0, 0.0, 0.35, 0.34)
 
 ## Rythmes possibles pour une mesure de mélodie (durées en temps, total = 4).
 DAY_RHYTHMS = ((1, 1, 1, 1), (0.5, 0.5, 1, 1, 1), (1, 0.5, 0.5, 2), (1.5, 0.5, 1, 1), (0.5, 0.5, 0.5, 0.5, 2), (2, 1, 1))
 DAY_CADENCES = ((2, 2), (1, 1, 2), (3, 1))
 NIGHT_RHYTHMS = ((2, 1, 1), (1, 1, 2), (1.5, 0.5, 1, 1), (1, 1, 1, 1), (3, 1), (1.5, 0.5, 2))
 NIGHT_CADENCES = ((4,), (2, 2), (3, 1))
+## Le conte respire : des notes longues, peu de notes rapides.
+TALE_RHYTHMS = ((2, 1, 1), (1, 1, 2), (1.5, 0.5, 2), (3, 1), (2, 2), (1, 1, 1, 1))
+TALE_CADENCES = ((4,), (3, 1))
 ## Le jour, les notes de passage restent dans la gamme pentatonique (sans 4e ni 7e degré) :
 ## c'est ce qui donne ce côté simple, joyeux et sans tension.
 DAY_PASSING = {0, 1, 2, 4, 5}
@@ -417,7 +429,9 @@ def master(audio: np.ndarray, target_rms_db: float, ceiling: float = 0.95) -> np
 
 def render_song(song: Song, mood: Mood, melody: list[Note]) -> np.ndarray:
     scale = MINOR if mood.minor else MAJOR
-    rng = np.random.default_rng(song.seed * 100 + MOODS.index(mood))
+    # Une humeur hors de MOODS (celle du conte) prend l'indice suivant : le jour et la nuit
+    # gardent ainsi exactement les mêmes tirages, donc exactement la même musique.
+    rng = np.random.default_rng(song.seed * 100 + (MOODS.index(mood) if mood in MOODS else len(MOODS)))
     tail_s = 4.0
     mix = Mix(song.loop_s + tail_s)
     beat_s = song.beat_s
@@ -453,6 +467,27 @@ def render_song(song: Song, mood: Mood, melody: list[Note]) -> np.ndarray:
             if bar % 4 == 3 or rng.random() < 0.3 * mood.sparkle:
                 if rng.random() < mood.sparkle:
                     mix.add((start + 3.5) * beat_s, bell(note_frequency(chord_midis(bar, 1)[rng.integers(3)])), 0.16, 0.5)
+    elif song is TALE:
+        # La mélodie à la corde pincée, dans l'esprit de la valiha (la cithare en bambou de
+        # Madagascar), doublée tout doucement par la flûte qui tient les notes longues.
+        for note in melody:
+            freq = detuned(degree_to_midi(note.degree, song.tonic, scale))
+            length = note.length * beat_s
+            mix.add(note.beat * beat_s, pluck(freq, length), 0.5 * note.velocity, 0.1)
+            mix.add(note.beat * beat_s, flute(freq, length), 0.16 * note.velocity, -0.1)
+        for bar in range(len(song.progression)):
+            start = bar * song.beats_per_bar
+            root, third, fifth = chord_degrees(song.progression[bar])
+            # L'accompagnement roule en arpèges réguliers, comme des doigts sur les cordes.
+            arpeggio = (root - 7, fifth - 7, third, fifth, root + 7, fifth, third, fifth - 7)
+            for i, degree in enumerate(arpeggio):
+                velocity = 0.2 if i == 0 else 0.13 * rng.uniform(0.85, 1.0)
+                mix.add((start + 0.5 * i) * beat_s, pluck(detuned(degree_to_midi(degree, song.tonic - 12, scale)), 0.9 * beat_s), velocity, -0.35 + 0.1 * i)
+            mix.add(start * beat_s, bass(note_frequency(degree_to_midi(root, song.tonic - 24, scale)), 3.5 * beat_s), 0.35)
+            mix.add(start * beat_s, pad([note_frequency(m) for m in chord_midis(bar, -1)], song.beats_per_bar * beat_s, attack=1.8, release=2.0), 0.2, 0.0)
+            if rng.random() < 0.5 * mood.sparkle:
+                twinkle = degree_to_midi(chord_degrees(song.progression[bar])[rng.integers(3)] + 14, song.tonic - 12, scale)
+                mix.add((start + rng.integers(8) * 0.5) * beat_s, bell(note_frequency(twinkle)), rng.uniform(0.07, 0.12), rng.uniform(-0.6, 0.6))
     else:
         for note in melody:
             mix.add(note.beat * beat_s, piano(detuned(degree_to_midi(note.degree, song.tonic, scale)), note.length * beat_s, mood.vibrato_cents), 0.5 * note.velocity, 0.15)
@@ -481,7 +516,7 @@ def render_song(song: Song, mood: Mood, melody: list[Note]) -> np.ndarray:
         dry[1, : len(gust)] += 0.12 * mood.wind * np.roll(gust, SAMPLE_RATE // 3)
     sos = signal.butter(4, min(mood.cutoff_hz, SAMPLE_RATE / 2.2), "lowpass", fs=SAMPLE_RATE, output="sos")
     dry = signal.sosfilt(sos, dry, axis=1)
-    wet = reverb(dry, 2.6 if song is NIGHT else 1.6, mood.reverb_wet, rng)
+    wet = reverb(dry, song.reverb_s, mood.reverb_wet, rng)
     loop_samples = int(round(song.loop_s * SAMPLE_RATE))
     return master(fold(wet, loop_samples), -20.0)
 
@@ -585,26 +620,40 @@ def save_spectrograms(report_dir: Path, song: Song) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--report", type=Path, help="dossier où écrire un rapport (niveaux, spectrogrammes)")
+    parser.add_argument("--only", choices=("day", "night", "tale", "sfx"),
+                        help="ne générer qu'un morceau (ou que les bruitages) : plus rapide pour retoucher")
     args = parser.parse_args()
 
     written: list[tuple[Path, bool]] = []
-    for song, rhythms, cadences, passing in ((DAY, DAY_RHYTHMS, DAY_CADENCES, DAY_PASSING), (NIGHT, NIGHT_RHYTHMS, NIGHT_CADENCES, None)):
+    # (morceau, rythmes, cadences, notes de passage, humeurs). Un morceau à plusieurs humeurs
+    # donne un fichier par humeur (day_peace.ogg...) ; le conte, à humeur unique, tale.ogg.
+    pieces = (
+        (DAY, DAY_RHYTHMS, DAY_CADENCES, DAY_PASSING, MOODS),
+        (NIGHT, NIGHT_RHYTHMS, NIGHT_CADENCES, None, MOODS),
+        (TALE, TALE_RHYTHMS, TALE_CADENCES, None, (TALE_MOOD,)),
+    )
+    for song, rhythms, cadences, passing, moods in pieces:
+        if args.only not in (None, song.name):
+            continue
         melody = compose_melody(song, rhythms, cadences, passing)
-        for mood in MOODS:
-            path = MUSIC_DIR / f"{song.name}_{mood.name}.ogg"
+        for mood in moods:
+            file_name = f"{song.name}_{mood.name}.ogg" if len(moods) > 1 else f"{song.name}.ogg"
+            path = MUSIC_DIR / file_name
             write_ogg(path, render_song(song, mood, melody))
             written.append((path, True))
-    for name, sound, peak in (("fady_gong", sfx_fady_gong(), 0.7), ("clue_chime", sfx_clue_chime(), 0.6), ("world_swell", sfx_world_swell(), 0.65)):
-        path = SFX_DIR / f"{name}.ogg"
-        write_ogg(path, render_sfx(sound, peak))
-        written.append((path, False))
+    if args.only in (None, "sfx"):
+        for name, sound, peak in (("fady_gong", sfx_fady_gong(), 0.7), ("clue_chime", sfx_clue_chime(), 0.6), ("world_swell", sfx_world_swell(), 0.65)):
+            path = SFX_DIR / f"{name}.ogg"
+            write_ogg(path, render_sfx(sound, peak))
+            written.append((path, False))
 
     for path, loop in written:
         print(describe(path, loop))
     if args.report:
         args.report.mkdir(parents=True, exist_ok=True)
         for song in (DAY, NIGHT):
-            save_spectrograms(args.report, song)
+            if args.only in (None, song.name):
+                save_spectrograms(args.report, song)
         print(f"Spectrogrammes : {args.report}")
 
 

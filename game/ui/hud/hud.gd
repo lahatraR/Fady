@@ -29,6 +29,7 @@ const ITEM_ICONS := {
 @onready var notebook_panel: NotebookPanel = %NotebookPanel
 @onready var judgement_panel: JudgementPanel = %JudgementPanel
 @onready var run_end_panel: RunEndPanel = %RunEndPanel
+@onready var help_panel: HelpPanel = %HelpPanel
 @onready var _notice: Label = %Notice
 @onready var _breath_value: Label = %BreathValue
 @onready var _hasina_value: Label = %HasinaValue

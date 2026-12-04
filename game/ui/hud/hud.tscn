@@ -13,6 +13,7 @@
 [ext_resource type="Texture2D" path="res://art/icons/icon_breath.png" id="11_icon_breath"]
 [ext_resource type="PackedScene" path="res://ui/judgement/judgement_panel.tscn" id="12_judgement"]
 [ext_resource type="PackedScene" path="res://ui/run_end/run_end_panel.tscn" id="13_run_end"]
+[ext_resource type="PackedScene" path="res://ui/help/help_panel.tscn" id="14_help"]
 
 [node name="Hud" type="CanvasLayer"]
 layer = 3
@@ -155,7 +156,7 @@ offset_bottom = -12.0
 grow_vertical = 0
 theme_override_colors/font_outline_color = Color(0.165, 0.102, 0.078, 1)
 theme_override_constants/outline_size = 6
-text = "ZQSD (ou WASD) / flèches : se déplacer   ·   E : interagir   ·   F : siffler   ·   C : chaussures   ·   Tab : carnet"
+text = "ZQSD (ou WASD) / flèches : se déplacer   ·   E : interagir   ·   F : siffler   ·   C : chaussures   ·   Tab : carnet   ·   H : aide"
 
 [node name="SikidyPanel" parent="." instance=ExtResource("2_sikidy")]
 unique_name_in_owner = true
@@ -170,4 +171,7 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 
 [node name="RunEndPanel" parent="." instance=ExtResource("13_run_end")]
+unique_name_in_owner = true
+
+[node name="HelpPanel" parent="." instance=ExtResource("14_help")]
 unique_name_in_owner = true

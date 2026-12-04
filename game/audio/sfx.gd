@@ -53,6 +53,9 @@ var _next_player := 0
 
 
 func _ready() -> void:
+	# Les bruitages jouent aussi quand le jeu est en pause (l'aide met le monde en pause) :
+	# sinon, le clic d'un bouton resterait suspendu et partirait à la reprise.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	for sound: StringName in SOUNDS:
 		_streams[sound] = _build_stream(SOUNDS[sound])
 		_volumes[sound] = SOUNDS[sound]["volume_db"]
