@@ -1,0 +1,87 @@
+extends PlaceTableau
+## La halte au bord de la RN2 : un pneu a crevé. Le temps que le chauffeur répare, on peut
+## manger au hotely et acheter des bananes (on les offrira aux enfants, au village). Quand
+## le chauffeur appelle, on remonte.
+
+## Le temps de changer la roue, en secondes (plus court si l'on a tout fait).
+const REPAIR_TIME := 30.0
+const REPAIR_TIME_IF_DONE := 3.0
+
+var _ready_to_go := false
+var _ate := false
+var _bought := false
+var _repair_left := REPAIR_TIME
+var _repairing := false
+
+@onready var _hotely: Interactable = $Hotely
+@onready var _fruit: Interactable = $Fruit
+@onready var _board: Interactable = $Board
+@onready var _driver: Node2D = $Driver
+
+
+func _ready() -> void:
+	place_title = GameText.PLACE_ROAD
+	place_subtitle = GameText.PLACE_ROAD_SUB
+	super()
+	_hotely.prompt = GameText.HALT_HOTELY_PROMPT
+	_fruit.prompt = GameText.HALT_FRUIT_PROMPT
+	_board.prompt = GameText.HALT_BOARD_PROMPT
+	_hotely.interacted.connect(_on_hotely)
+	_fruit.interacted.connect(_on_fruit)
+	_board.interacted.connect(_on_board)
+
+
+func begin() -> void:
+	await tell(GameText.tale(&"halt"))
+	_repairing = true
+
+
+func _process(delta: float) -> void:
+	if not _repairing or _ready_to_go:
+		return
+	_repair_left -= delta
+	if _ate and _bought:
+		_repair_left = minf(_repair_left, REPAIR_TIME_IF_DONE)
+	if _repair_left <= 0.0:
+		_call_passengers()
+
+
+## Vrai quand le chauffeur a fini (pour les tests).
+func is_ready_to_go() -> bool:
+	return _ready_to_go
+
+
+func _call_passengers() -> void:
+	_ready_to_go = true
+	Figure.of(_driver).gesture(&"wave", 2.0)
+	for line: Array in GameText.HALT_DRIVER_CALL:
+		await say_and_wait(_driver, line[0], line[1])
+
+
+func _on_hotely(_player: Player) -> void:
+	_ate = true
+	Sfx.play(&"seeds")
+	player.think(GameText.HALT_HOTELY_THOUGHT)
+	_hotely.queue_free()
+
+
+func _on_fruit(_player: Player) -> void:
+	_bought = true
+	Sfx.play(&"seeds")
+	notify(GameText.HALT_FRUIT_DONE)
+	# Les bananes voyagent avec lui : les cousins en profiteront, au village.
+	if prologue != null:
+		prologue.remember(&"bananas")
+	_fruit.queue_free()
+
+
+func _on_board(_player: Player) -> void:
+	if not _ready_to_go:
+		player.think(GameText.HALT_NOT_READY_THOUGHT)
+		return
+	_board.queue_free()
+	player.frozen = true
+	var hide_hero := create_tween()
+	hide_hero.tween_property(player, "modulate:a", 0.0, 0.5)
+	await hide_hero.finished
+	finish()

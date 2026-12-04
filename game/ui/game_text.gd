@@ -136,6 +136,8 @@ const MENU_HELP := "Comment jouer"
 const MENU_QUIT := "Quitter"
 ## Sous les boutons : où en est le joueur (« Chapitre 1 · La forêt de l'Est »).
 const MENU_WHERE := "%s · %s"
+## Une partie commencée dont le prologue n'est pas fini : « Continuer » le reprend.
+const MENU_WHERE_PROLOGUE := "Prologue · Le retour"
 const MENU_WHERE_DONE := "%s · %s · terminé"
 const MENU_NO_SAVE := "Une histoire en chapitres."
 const MENU_FOOTER := "prototype"
@@ -196,7 +198,7 @@ const CONTEUR_NEXT := "Espace ▸"
 const CONTEUR_SKIP := "Échap : passer"
 ## Le début du chapitre, la première fois. {fady} : le nombre de fady, {breath} : de souffles.
 const TALE_CHAPTER_START: Array[String] = [
-	"Il était revenu au village de son enfance pour enterrer son grand-père. Mais au village, on ne parlait que d'une chose.",
+	"Il était revenu au village de son enfance pour enterrer son grand-père. Au lendemain des funérailles, on ne parlait que d'une chose.",
 	"Des fady avaient été brisés dans la forêt de l'Est. Depuis, le malheur rôdait. Et personne ne lui dirait lesquels : ici, un fady ne s'explique pas. Il se devine.",
 	"Les règles étaient au nombre de trois.",
 	"Un : retrouver les {fady} fady cachés de la forêt de l'Est.",
@@ -335,6 +337,68 @@ const VOICES := {
 		],
 		"shocked": [["Fady izany !", "C'est fady !"]],
 	},
+	# La famille retrouvée au village (voir Villager). Elle accueille le héros, parle de la
+	# veillée, et met sur la piste sans rien dire des fady : « l'ancien sait ».
+	&"grandma": {
+		"greet": [
+			["Tonga soa, zafiko.", "Bienvenue, mon petit-enfant."],
+			["Tu as les mains de ton grand-père."],
+			["Approche, que je te voie."],
+		],
+		"wary": [
+			["Ry zafiko… Qu'as-tu fait ?", "Ô mon petit-enfant… Qu'as-tu fait ?"],
+			["Les razana ne sont pas contents, zafiko."],
+		],
+		"farewell": [["Veloma, zafiko.", "Au revoir, mon petit-enfant."]],
+		"chatter": [
+			["Ton grand-père aimait s'asseoir ici, le soir."],
+			["Écoute les anciens : eux savent ce qui est fady ici."],
+			["Tu es resté si longtemps loin de nous…"],
+		],
+		"shocked": [
+			["Fady izany !", "C'est fady !"],
+			["Ry zafiko !", "Ô mon petit-enfant !"],
+		],
+	},
+	&"family": {
+		"greet": [
+			["Manao ahoana ! Tonga soa !", "Bonjour ! Bienvenue !"],
+			["Tu as fait bon voyage ?"],
+			["Te voilà enfin. Tu nous as manqué."],
+		],
+		"wary": [
+			["On murmure des choses sur toi…"],
+			["Fais attention à ce que tu fais ici."],
+		],
+		"farewell": [["Veloma !", "Au revoir !"], ["À tout à l'heure."]],
+		"chatter": [
+			["La veillée sera longue, ce soir."],
+			["Il faudra du riz pour tout le monde."],
+			["Tu reconnais la maison ? Rien n'a changé."],
+			["L'ancien, en bas près des zébus, connaît tous les fady de la forêt. Va l'écouter."],
+		],
+		"shocked": [
+			["Fady izany !", "C'est fady !"],
+			["Mitandrema !", "Fais attention !"],
+		],
+	},
+	&"child": {
+		"greet": [
+			["C'est toi qui viens de loin ?"],
+			["Manao ahoana !", "Bonjour !"],
+			["Tu as pris l'avion ? C'est vrai ?"],
+		],
+		"wary": [["Maman dit qu'il ne faut pas jouer avec toi…"]],
+		"farewell": [["Veloma !", "Au revoir !"]],
+		"chatter": [
+			["Tu ne me trouveras pas !"],
+			["Bebe Soa raconte des histoires de razana, le soir."],
+		],
+		"shocked": [
+			["Oh ! C'est fady, ça !"],
+			["Je vais le dire à Bebe Soa !"],
+		],
+	},
 }
 
 ## Les pensées du héros (voir InnerVoice), chacune dite une seule fois par partie. Elles
@@ -360,6 +424,232 @@ const MEMORIES: Array[String] = [
 	"Grand-père aurait su quoi faire.",
 	"J'entends encore sa voix quand il racontait les razana.",
 ]
+
+
+## ─── Le prologue ─────────────────────────────────────────────────────────────────────────
+## Le retour du héros, tableau après tableau (voir Prologue). Le Conteur raconte au passé,
+## à la troisième personne ; les gens parlent dans des bulles ; le héros pense en italique.
+## Les mots malgaches ont leur traduction en petit sous la bulle (la « glose »).
+## Les répliques malgaches sont à faire relire par quelqu'un qui parle la langue.
+
+const PROLOGUE_TITLE := "Prologue"
+const PROLOGUE_NAME := "Le retour"
+const PROLOGUE_SKIP := "Passer le prologue"
+## Le carton d'une région qu'on découvre sur la carte.
+const MAP_DISCOVERED := "Région découverte : %s"
+
+## Ce que raconte le Conteur, tableau par tableau (voir GameText.tale).
+const PROLOGUE_TALES := {
+	&"call": [
+		"Le téléphone vibra au milieu de la nuit. Là-bas, à l'étranger, il pleuvait, comme presque tous les soirs.",
+		"Au bout du fil, la voix de sa mère. Très loin, très calme. Trop calme.",
+		"« Dadabe est mort. Les funérailles auront lieu au village. Rentre, zanako. »",
+		"Il y avait des années qu'il n'était pas rentré. Il fit sa valise avant l'aube, sans bien savoir ce qu'il y mettait.",
+	],
+	&"plane": [
+		"Onze heures de vol. Le chariot passait et repassait dans l'allée ; quelque part derrière, un bébé pleurait.",
+		"À côté de lui, un vieil homme rentrait au pays après quarante ans d'absence. Il n'avait pas fermé l'œil de la nuit.",
+		"« Tu verras, lui dit le vieil homme. On croit avoir oublié. Et puis la terre rouge te rappelle qui tu es. »",
+		"Par le hublot, l'île apparut enfin : des collines rouges, des rizières en escalier, la lumière du matin.",
+	],
+	&"airport": [
+		"Ivato, l'aéroport d'Antananarivo. L'air sentait la terre chaude et le kérosène.",
+		"Il fallait récupérer sa valise sur le tapis, puis sortir : de l'autre côté des barrières, quelqu'un l'attendait.",
+	],
+	&"airport_end": [
+		"Nenitoa Lalao, la sœur de sa mère, l'emmena chez elle, en ville. Le village était encore loin, à l'Est.",
+	],
+	&"tana": [
+		"Antananarivo, la ville aux mille collines. Les taxis-be crachaient leur fumée, les marchands criaient, tout le monde semblait pressé.",
+		"Nenitoa Lalao voulait passer au marché, en bas des escaliers, avant de rentrer.",
+	],
+	&"tana_evening": [
+		"Le soir, chez Nenitoa Lalao, on mangea du riz et des brèdes, et l'on parla de Dadabe jusque tard.",
+		"Il dormit mal. Le lendemain, à l'aube, il faudrait prendre le taxi-brousse pour l'Est.",
+	],
+	&"bus_station": [
+		"À l'aube, la gare routière était déjà pleine. Des dizaines de taxis-brousse attendaient, le toit chargé de sacs, de valises et de cages à poules.",
+		"Il fallait acheter un billet au guichet d'une coopérative, puis trouver le bon taxi-brousse : celui de l'Est.",
+	],
+	&"bus_station_end": [
+		"Puis il fallut attendre qu'il soit plein. Ici, un taxi-brousse ne part pas à l'heure : il part quand il est plein.",
+		"Enfin, le moteur toussa, et l'on prit la route de l'Est.",
+	],
+	&"map_departure": [
+		"La RN2, la route de l'Est : d'Antananarivo jusqu'à la mer, à Toamasina.",
+	],
+	&"map_highlands": [
+		"Les Hautes Terres défilaient derrière la vitre.",
+	],
+	&"ride_highlands": [
+		"Des rizières en terrasses, des maisons de brique à étage, des collines rongées de lavaka rouges.",
+		"Coincé entre un sac de riz et une cage à poules, il regardait défiler le pays de son enfance.",
+		"Un passager chantait à mi-voix. Personne ne se plaignait : sur la RN2, on a le temps.",
+	],
+	&"halt": [
+		"Un pneu creva un peu après Moramanga. Le chauffeur sortit la roue de secours sans un mot : ça arrivait souvent.",
+		"Le temps de réparer, les passagers se dégourdirent les jambes. Au bord de la route, il y avait un hotely et des étals de fruits.",
+	],
+	&"map_east": [
+		"On reprit la route. La forêt de l'Est n'était plus très loin.",
+	],
+	&"map_village": [
+		"Après les Hautes Terres, la forêt de l'Est : plus verte, plus humide, plus dense.",
+	],
+	&"ride_east": [
+		"Les ravinala ouvraient leurs grands éventails au bord de la route. Des cases sur pilotis, des pirogues sur les canaux.",
+		"Puis le chauffeur s'arrêta sans prévenir. « C'est ici. » Le village était au bout du sentier, à un kilomètre à pied.",
+	],
+	&"arrival": [
+		"Le dernier kilomètre, il le fit à pied, sa valise à la main. Au bout du sentier, la cour de la maison familiale était pleine de monde.",
+		"Toute la famille était là pour les funérailles. Il fallait saluer chacun : ici, on ne passe pas devant un parent sans le saluer.",
+	],
+	&"arrival_end": [
+		"Le soir tomba sur la cour. On étendit les nattes, on alluma les lampes : la veillée commençait.",
+	],
+	&"vigil": [
+		"Toute la nuit, on veilla Dadabe. Les femmes chantaient des cantiques, les hommes servaient le café, les enfants s'endormaient sur les nattes.",
+		"Les voisins arrivaient l'un après l'autre, et glissaient une enveloppe à la famille : dans le deuil, on s'entraide.",
+		"Au milieu de la cour, l'Ancien allait prendre la parole.",
+	],
+	&"vigil_end": [
+		"À l'aube, le cortège partit vers le tombeau, sur la colline.",
+	],
+	&"funeral": [
+		"Il suivit le cortège au milieu des siens. Les chants montaient vers la colline, et le vent les emportait.",
+		"Dadabe rejoignit le tombeau de la famille. Désormais, il était l'un des razana : les ancêtres qui veillent sur les vivants.",
+	],
+	&"next_day": [
+		"Le lendemain, le village se réveilla dans un silence étrange.",
+		"Dans les rizières, le riz était couché, comme piétiné. La digue avait cédé pendant la nuit. Un zébu refusait de se lever.",
+		"« Des fady ont été brisés », murmuraient les anciens. On fit venir l'ombiasy.",
+		"Et lui, revenu de si loin pour quelques jours, comprit qu'il ne repartirait pas tout de suite.",
+	],
+}
+
+## Les lieux, en bas de l'écran à l'arrivée.
+const PLACE_AIRPORT := "Aéroport d'Ivato"
+const PLACE_AIRPORT_SUB := "Antananarivo"
+const PLACE_TANA := "Antananarivo"
+const PLACE_TANA_SUB := "Le marché, en bas des escaliers"
+const PLACE_BUS_STATION := "La gare routière"
+const PLACE_BUS_STATION_SUB := "À l'aube"
+const PLACE_ROAD := "La RN2"
+const PLACE_ROAD_SUB := "Quelque part après Moramanga"
+const PLACE_VILLAGE := "Le village"
+const PLACE_VILLAGE_SUB := "Région Atsinanana"
+const PLACE_VIGIL := "La veillée"
+const PLACE_VIGIL_SUB := "La nuit des funérailles"
+
+## Ivato.
+const AIRPORT_BAG_PROMPT := "E : Prendre ta valise"
+const AIRPORT_BAG_TAKEN := "Tu as ta valise."
+const AIRPORT_BAG_THOUGHT := "La voilà. Cabossée, mais entière."
+const AIRPORT_EXCHANGE_PROMPT := "E : Changer de l'argent"
+const AIRPORT_EXCHANGE_DONE := "Tu as changé de l'argent : des ariary."
+const AIRPORT_EXCHANGE_THOUGHT := "Des ariary… J'avais oublié la couleur des billets."
+const AIRPORT_NO_BAG_THOUGHT := "Ma valise ! Je ne pars pas sans elle."
+const AIRPORT_EXIT := "Sortie ▸"
+const AIRPORT_LALAO: Array[Array] = [
+	["Tonga soa, zanako !", "Bienvenue, mon enfant !"],
+	["Tu as maigri. Là-bas, on ne te nourrit pas ?", ""],
+]
+const AIRPORT_TOKY: Array[Array] = [
+	["Salut, cousin. Dadabe parlait de toi tout le temps.", ""],
+]
+const AIRPORT_HERO_THOUGHT := "Nenitoa Lalao n'a pas changé. Toky, lui, est devenu un homme."
+
+## Antananarivo.
+const TANA_EXIT := "Le marché ▾"
+const TANA_LALAO_STREET := "Reste près de moi. Et regarde les voitures !"
+const TANA_LALAO_MARKET: Array[Array] = [
+	["Des mofo gasy pour ce soir, et des bananes.", "(mofo gasy : des galettes de riz)"],
+	["On ne rentre jamais les mains vides.", ""],
+]
+
+## La gare routière.
+const STATION_TICKET_PROMPT := "E : Acheter un billet pour l'Est"
+const STATION_TICKET_DONE := "Tu as ton billet : taxi-brousse pour l'Est."
+const STATION_TICKET_THOUGHT := "Une place au fond, entre deux inconnus. Comme avant."
+const STATION_BOARD_PROMPT := "E : Monter dans le taxi-brousse"
+const STATION_NO_TICKET_THOUGHT := "Il me faut d'abord un billet, au guichet."
+const STATION_BARKERS: Array[Array] = [
+	["Toamasina ! Toamasina !", ""],
+	["Moramanga ! Mbola misy toerana !", "Moramanga ! Il reste des places !"],
+	["Antsirabe ! Antsirabe !", ""],
+]
+const STATION_LOADER := "Les bagages, sur le toit !"
+
+## La halte au bord de la route.
+const HALT_HOTELY_PROMPT := "E : Manger au hotely"
+const HALT_HOTELY_THOUGHT := "Du riz, un laoka, un verre de ranon'ampango… Le goût de l'enfance."
+const HALT_FRUIT_PROMPT := "E : Acheter des bananes"
+const HALT_FRUIT_DONE := "Tu as acheté des bananes pour la famille."
+const HALT_DRIVER_CALL: Array[Array] = [["Andao !", "On y va !"], ["On repart, tout le monde !", ""]]
+const HALT_BOARD_PROMPT := "E : Remonter dans le taxi-brousse"
+const HALT_NOT_READY_THOUGHT := "Le chauffeur n'a pas fini. J'ai encore le temps."
+
+## L'arrivée au village : les retrouvailles. Pour chacun : ce qu'il dit (texte, glose), et
+## ce que pense le héros ensuite.
+const GREET_PROMPT := "E : Saluer"
+const REUNIONS := {
+	&"grandma": {
+		"lines": [["Zafiko…", "Mon petit-fils…"], ["Laisse-moi te regarder. Tu as les yeux de ton Dadabe.", ""]],
+		"thought": "Ses mains sentent la fumée du feu de bois. Comme avant.",
+	},
+	&"mother": {
+		"lines": [["Tu es là. C'est tout ce qui compte.", ""]],
+		"thought": "Maman. Elle a vieilli d'un coup.",
+	},
+	&"brother": {
+		"lines": [["Tu es venu, alors.", ""]],
+		"thought": "Mamy ne m'a jamais pardonné d'être parti.",
+	},
+	&"aunt": {
+		"lines": [["Ry zanako !", "Oh, mon enfant !"], ["Si seulement tu étais arrivé avant…", ""]],
+		"thought": "Elle pleure pour nous deux.",
+	},
+	&"sister": {
+		"lines": [["Kanto, dis bonjour à ton oncle !", ""], ["Elle est timide : elle ne te connaît qu'en photo.", ""]],
+		"thought": "Nirina a une fille. Et je ne l'avais jamais vue.",
+	},
+	&"uncle": {
+		"lines": [["Bienvenue. Ici, la maison a ses règles, et la forêt aussi.", ""], ["Ouvre les yeux, et ne fais rien sans demander.", ""]],
+		"thought": "Les règles… Je les ai toutes oubliées.",
+	},
+	&"cousins": {
+		"lines": [["Tu nous as rapporté quoi, de là-bas ?", ""], ["Tsiry ! On ne demande pas ça !", ""]],
+		"thought": "Ils ont grandi sans moi.",
+		"gift": "Il leur tendit les bananes de la route. Les enfants éclatèrent de rire.",
+	},
+	&"neighbour": {
+		"lines": [["Ton Dadabe… À ton âge, il a traversé la rivière en crue pour aller chercher le médecin.", ""], ["Tout le village s'en souvient.", ""]],
+		"thought": "Je ne connaissais pas cette histoire.",
+	},
+}
+## Combien de parents il reste à saluer.
+const ARRIVAL_LEFT := "Encore %d personnes à saluer."
+const ARRIVAL_LEFT_ONE := "Encore une personne à saluer."
+
+## La veillée.
+const VIGIL_KABARY_PROMPT := "E : Écouter l'Ancien"
+const VIGIL_KABARY: Array[Array] = [
+	["Dadabe nous a quittés. Mais il ne nous quitte pas : il rejoint les razana, et les razana veillent sur nous.", ""],
+	["Respectez ce qu'ils nous ont laissé. Ce qui est fady reste fady, même quand on ne sait plus pourquoi.", ""],
+]
+const VIGIL_COFFEE_PROMPT := "E : Boire un café"
+const VIGIL_COFFEE_THOUGHT := "Du café noir, très sucré. Personne ne dormira cette nuit."
+const VIGIL_SONG := "Les cantiques montent dans la nuit."
+const VIGIL_REST := "Se reposer jusqu'à l'aube ▸"
+const VIGIL_NOT_YET_THOUGHT := "Pas avant d'avoir écouté l'Ancien."
+
+
+## Les lignes d'un récit du Conteur (PROLOGUE_TALES), ou aucune si la clé n'existe pas.
+static func tale(key: StringName) -> Array[String]:
+	var lines: Array[String] = []
+	for line: Variant in PROLOGUE_TALES.get(key, []):
+		lines.append(str(line))
+	return lines
 
 
 ## Un motif en clair : « siffler + la nuit ». Les colonnes vides sont omises.

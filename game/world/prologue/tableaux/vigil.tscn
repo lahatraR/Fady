@@ -1,0 +1,108 @@
+[gd_scene format=3]
+
+[ext_resource type="AudioStream" path="res://audio/ambience/night.ogg" id="1_night"]
+[ext_resource type="Script" path="res://world/prologue/tableaux/vigil.gd" id="2_vigil"]
+[ext_resource type="Script" path="res://world/life/crowd_group.gd" id="3_crowd_group"]
+[ext_resource type="Script" path="res://world/life/crowd.gd" id="4_crowd"]
+[ext_resource type="PackedScene" path="res://world/life/villager.tscn" id="5_villager"]
+[ext_resource type="PackedScene" path="res://world/prologue/spot.tscn" id="6_spot"]
+[ext_resource type="Script" path="res://world/prologue/exit_zone.gd" id="7_exit_zone"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("3_crowd_group")
+area = Rect2(520, 456, 240, 80)
+count = 14
+styles = Array[StringName]([&"mourner", &"elder"])
+actions = Array[StringName]([&"sit_mat"])
+facings = Array[StringName]([&"up"])
+spacing = Vector2(30, 16)
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("3_crowd_group")
+area = Rect2(560, 300, 200, 30)
+count = 5
+styles = Array[StringName]([&"mourner"])
+actions = Array[StringName]([&"idle", &"talk"])
+facings = Array[StringName]([&"down"])
+spacing = Vector2(24, 12)
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("3_crowd_group")
+area = Rect2(760, 590, 150, 30)
+count = 2
+styles = Array[StringName]([&"mourner"])
+actions = Array[StringName]([&"stir_pot"])
+facings = Array[StringName]([&"up"])
+spacing = Vector2(24, 12)
+
+[sub_resource type="Resource" id="Resource_4"]
+script = ExtResource("3_crowd_group")
+area = Rect2(900, 420, 120, 60)
+count = 3
+styles = Array[StringName]([&"mourner", &"child"])
+actions = Array[StringName]([&"sleep_sit"])
+facings = Array[StringName]([&"left"])
+spacing = Vector2(24, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5"]
+size = Vector2(100, 40)
+
+[node name="Vigil" type="Node2D"]
+script = ExtResource("2_vigil")
+ambience = ExtResource("1_night")
+place = "village"
+night = true
+player_start = Vector2(520, 340)
+player_facing = Vector2(1, 0)
+walk_area = Rect2(16, 90, 1120, 542)
+obstacles = Array[Rect2]([Rect2(606, 236, 250, 44), Rect2(378, 254, 44, 26), Rect2(76, 200, 130, 40), Rect2(986, 180, 166, 40), Rect2(990, 352, 102, 40), Rect2(240, 432, 40, 28), Rect2(794, 556, 92, 28), Rect2(722, 386, 76, 14)])
+
+[node name="Crowd" type="Node2D" parent="."]
+script = ExtResource("4_crowd")
+random_seed = 19
+groups = Array[ExtResource("3_crowd_group")]([SubResource("Resource_1"), SubResource("Resource_2"), SubResource("Resource_3"), SubResource("Resource_4")])
+
+[node name="Elder" parent="." instance=ExtResource("5_villager")]
+position = Vector2(640, 400)
+character = "great_uncle"
+display_name = "L'Ancien"
+relation = "ton grand-oncle"
+rest_action = &"talk"
+facing = &"down"
+
+[node name="Listen" parent="Elder" instance=ExtResource("6_spot")]
+position = Vector2(0, 0)
+
+[node name="Grandma" parent="." instance=ExtResource("5_villager")]
+position = Vector2(560, 440)
+character = "grandma_soa"
+display_name = "Bebe Soa"
+relation = "ta grand-mère"
+rest_action = &"sit_mat"
+facing = &"up"
+
+[node name="Mother" parent="." instance=ExtResource("5_villager")]
+position = Vector2(720, 440)
+character = "mother"
+display_name = "Maman"
+relation = ""
+rest_action = &"sit_mat"
+facing = &"up"
+
+[node name="Aunt" parent="." instance=ExtResource("5_villager")]
+position = Vector2(470, 470)
+character = "aunt_voahangy"
+display_name = "Nenitoa Voahangy"
+relation = "ta tante"
+rest_action = &"sit_mat"
+facing = &"up"
+
+[node name="Coffee" parent="." instance=ExtResource("6_spot")]
+position = Vector2(840, 530)
+
+[node name="Rest" type="Area2D" parent="."]
+position = Vector2(730, 300)
+script = ExtResource("7_exit_zone")
+
+[node name="Shape" type="CollisionShape2D" parent="Rest"]
+shape = SubResource("RectangleShape2D_5")

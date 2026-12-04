@@ -1,0 +1,109 @@
+[gd_scene format=3]
+
+[ext_resource type="AudioStream" path="res://audio/ambience/day.ogg" id="1_day"]
+[ext_resource type="Script" path="res://world/prologue/tableaux/halt.gd" id="2_halt"]
+[ext_resource type="Script" path="res://world/life/traffic_lane.gd" id="3_traffic_lane"]
+[ext_resource type="Script" path="res://world/life/crowd_group.gd" id="4_crowd_group"]
+[ext_resource type="Script" path="res://world/life/crowd.gd" id="5_crowd"]
+[ext_resource type="Script" path="res://world/life/vehicle.gd" id="6_vehicle"]
+[ext_resource type="Script" path="res://world/life/figure.gd" id="7_figure"]
+[ext_resource type="PackedScene" path="res://world/life/animal.tscn" id="8_animal"]
+[ext_resource type="PackedScene" path="res://world/prologue/spot.tscn" id="9_spot"]
+
+[sub_resource type="Curve2D" id="Curve2D_1"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 1240, 390, 0, 0, 0, 0, 1000, 352, 0, 0, 0, 0, 800, 306, 0, 0, 0, 0, 600, 282, 0, 0, 0, 0, 400, 286, 0, 0, 0, 0, 200, 316, 0, 0, 0, 0, -80, 362)
+}
+point_count = 7
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("4_crowd_group")
+area = Rect2(300, 400, 520, 60)
+count = 8
+styles = Array[StringName]([&"traveler", &"rural"])
+actions = Array[StringName]([&"idle", &"talk", &"sit_mat", &"phone"])
+spacing = Vector2(24, 12)
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("4_crowd_group")
+area = Rect2(260, 246, 100, 30)
+count = 3
+styles = Array[StringName]([&"child"])
+actions = Array[StringName]([&"wave"])
+facings = Array[StringName]([&"down"])
+spacing = Vector2(24, 12)
+
+[sub_resource type="Resource" id="Resource_4"]
+script = ExtResource("4_crowd_group")
+area = Rect2(1010, 476, 90, 20)
+count = 2
+styles = Array[StringName]([&"rural"])
+actions = Array[StringName]([&"sell"])
+facings = Array[StringName]([&"up"])
+spacing = Vector2(24, 12)
+
+[node name="Halt" type="Node2D"]
+script = ExtResource("2_halt")
+ambience = ExtResource("1_day")
+place = "road"
+night = false
+player_start = Vector2(640, 420)
+player_facing = Vector2(0, 1)
+walk_area = Rect2(16, 240, 1120, 392)
+obstacles = Array[Rect2]([Rect2(490, 330, 140, 34), Rect2(84, 240, 154, 74), Rect2(132, 312, 56, 14), Rect2(744, 204, 112, 82), Rect2(864, 222, 112, 82), Rect2(988, 248, 112, 82), Rect2(912, 436, 58, 28), Rect2(1004, 440, 96, 28)])
+
+[node name="Traffic" type="Path2D" parent="."]
+curve = SubResource("Curve2D_1")
+script = ExtResource("3_traffic_lane")
+models = Array[String](["taxi_brousse", "truck", "covered_pickup", "zebu_cart", "bicycle"])
+interval = Vector2(6, 12)
+speed = Vector2(70, 120)
+random_seed = 9
+
+[node name="Crowd" type="Node2D" parent="."]
+script = ExtResource("5_crowd")
+random_seed = 13
+groups = Array[ExtResource("4_crowd_group")]([SubResource("Resource_2"), SubResource("Resource_3"), SubResource("Resource_4")])
+
+[node name="Taxi" type="AnimatedSprite2D" parent="."]
+position = Vector2(560, 360)
+script = ExtResource("6_vehicle")
+model = "taxi_brousse"
+facing = &"right"
+driving = false
+
+[node name="Driver" type="Node2D" parent="."]
+position = Vector2(470, 370)
+
+[node name="Figure" type="AnimatedSprite2D" parent="Driver"]
+script = ExtResource("7_figure")
+character = "crowd/worker_01"
+action = &"idle"
+facing = &"left"
+
+[node name="Hen" parent="." instance=ExtResource("8_animal")]
+position = Vector2(700, 560)
+animal = "chicken_blanc"
+radius = 40.0
+rest_action = &"walk"
+
+[node name="Hen2" parent="." instance=ExtResource("8_animal")]
+position = Vector2(760, 590)
+animal = "chicken_laterite"
+radius = 40.0
+rest_action = &"walk"
+
+[node name="Dog" parent="." instance=ExtResource("8_animal")]
+position = Vector2(300, 540)
+animal = "dog_taxi"
+radius = 60.0
+rest_action = &"walk"
+
+[node name="Board" parent="." instance=ExtResource("9_spot")]
+position = Vector2(560, 392)
+
+[node name="Hotely" parent="." instance=ExtResource("9_spot")]
+position = Vector2(170, 350)
+
+[node name="Fruit" parent="." instance=ExtResource("9_spot")]
+position = Vector2(940, 490)

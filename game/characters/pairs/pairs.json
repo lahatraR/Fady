@@ -1,0 +1,122 @@
+[
+ {
+  "file": "aunt_voahangy__hero_m_abroad_hug",
+  "animation": "hug",
+  "label": "S’étreindre",
+  "fps": 6,
+  "loop": false,
+  "frames": 4,
+  "actor_a": "aunt_voahangy",
+  "actor_b": "hero_m_abroad",
+  "a_faces": "right",
+  "b_faces": "left",
+  "b_offset_px": [
+   14,
+   0
+  ],
+  "cell": [
+   64,
+   32
+  ]
+ },
+ {
+  "file": "aunt_voahangy__hero_f_abroad_hug",
+  "animation": "hug",
+  "label": "S’étreindre",
+  "fps": 6,
+  "loop": false,
+  "frames": 4,
+  "actor_a": "aunt_voahangy",
+  "actor_b": "hero_f_abroad",
+  "a_faces": "right",
+  "b_faces": "left",
+  "b_offset_px": [
+   14,
+   0
+  ],
+  "cell": [
+   64,
+   32
+  ]
+ },
+ {
+  "file": "brother_mamy__hero_m_abroad_handshake",
+  "animation": "handshake",
+  "label": "Se serrer la main",
+  "fps": 8,
+  "loop": false,
+  "frames": 6,
+  "actor_a": "brother_mamy",
+  "actor_b": "hero_m_abroad",
+  "a_faces": "right",
+  "b_faces": "left",
+  "b_offset_px": [
+   16,
+   0
+  ],
+  "cell": [
+   64,
+   32
+  ]
+ },
+ {
+  "file": "brother_mamy__hero_f_abroad_handshake",
+  "animation": "handshake",
+  "label": "Se serrer la main",
+  "fps": 8,
+  "loop": false,
+  "frames": 6,
+  "actor_a": "brother_mamy",
+  "actor_b": "hero_f_abroad",
+  "a_faces": "right",
+  "b_faces": "left",
+  "b_offset_px": [
+   16,
+   0
+  ],
+  "cell": [
+   64,
+   32
+  ]
+ },
+ {
+  "file": "grandma_soa__hero_m_abroad_face_hold",
+  "animation": "face_hold",
+  "label": "Poser les mains sur le visage",
+  "fps": 4,
+  "loop": false,
+  "frames": 4,
+  "actor_a": "grandma_soa",
+  "actor_b": "hero_m_abroad",
+  "a_faces": "right",
+  "b_faces": "left",
+  "b_offset_px": [
+   14,
+   0
+  ],
+  "cell": [
+   64,
+   32
+  ]
+ },
+ {
+  "file": "grandma_soa__hero_f_abroad_face_hold",
+  "animation": "face_hold",
+  "label": "Poser les mains sur le visage",
+  "fps": 4,
+  "loop": false,
+  "frames": 4,
+  "actor_a": "grandma_soa",
+  "actor_b": "hero_f_abroad",
+  "a_faces": "right",
+  "b_faces": "left",
+  "b_offset_px": [
+   14,
+   0
+  ],
+  "cell": [
+   64,
+   32
+  ]
+ }
+]

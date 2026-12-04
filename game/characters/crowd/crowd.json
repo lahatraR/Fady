@@ -1,0 +1,78 @@
+{
+ "traveler": [
+  "traveler_01",
+  "traveler_02",
+  "traveler_03",
+  "traveler_04",
+  "traveler_05",
+  "traveler_06",
+  "traveler_07",
+  "traveler_08"
+ ],
+ "city": [
+  "city_01",
+  "city_02",
+  "city_03",
+  "city_04",
+  "city_05",
+  "city_06",
+  "city_07",
+  "city_08",
+  "city_09",
+  "city_10",
+  "city_11",
+  "city_12"
+ ],
+ "worker": [
+  "worker_01",
+  "worker_02",
+  "worker_03",
+  "worker_04",
+  "worker_05",
+  "worker_06"
+ ],
+ "rural": [
+  "rural_01",
+  "rural_02",
+  "rural_03",
+  "rural_04",
+  "rural_05",
+  "rural_06",
+  "rural_07",
+  "rural_08",
+  "rural_09",
+  "rural_10"
+ ],
+ "mourner": [
+  "mourner_01",
+  "mourner_02",
+  "mourner_03",
+  "mourner_04",
+  "mourner_05",
+  "mourner_06",
+  "mourner_07",
+  "mourner_08",
+  "mourner_09",
+  "mourner_10"
+ ],
+ "elder": [
+  "elder_01",
+  "elder_02",
+  "elder_03",
+  "elder_04",
+  "elder_05"
+ ],
+ "teen": [
+  "teen_01",
+  "teen_02",
+  "teen_03",
+  "teen_04"
+ ],
+ "child": [
+  "child_01",
+  "child_02",
+  "child_03",
+  "child_04",
+  "child_05"
+ ]
+}

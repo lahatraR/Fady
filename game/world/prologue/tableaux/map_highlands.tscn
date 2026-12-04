@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/prologue/map_tableau.gd" id="1_map_tableau"]
+
+[node name="Map_Highlands" type="Node2D"]
+script = ExtResource("1_map_tableau")
+road_name = "RN2"
+from_point = Vector2(604, 329.8)
+to_point = Vector2(633, 331)
+travel_time = 8.0
+tale_before = &"map_departure"
+tale_after = &"map_highlands"
+show_whole_island = true
+destination = "Moramanga"

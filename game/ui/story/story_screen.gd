@@ -14,12 +14,12 @@ signal finished
 
 ## Les images de chaque carte, dans l'ordre de GameText.STORY.
 const IMAGES := [
-	["res://art/objects/house.png", "res://art/characters/player_down.png"],
-	["res://art/characters/elder.png", "res://art/objects/tomb.png"],
+	["res://art/places/props/prop_family_house.png", "res://characters/hero_m_abroad/hero_m_abroad_down.png"],
+	["res://characters/great_uncle/great_uncle_down.png", "res://art/places/props/prop_tomb_on_hill.png"],
 	["res://art/objects/altar.png", "res://art/characters/lemur.png", "res://art/icons/icon_night.png"],
 	["res://art/objects/field.png", "res://art/characters/fosa.png"],
-	["res://art/characters/player_down.png"],
-	["res://art/characters/elder.png", "res://art/characters/ombiasy.png", "res://art/icons/icon_seeds.png"],
+	["res://characters/hero_m_abroad/hero_m_abroad_down.png"],
+	["res://characters/great_uncle/great_uncle_down.png", "res://characters/ombiasy/ombiasy_down.png", "res://art/icons/icon_seeds.png"],
 	["res://art/objects/tree_giant.png"],
 ]
 ## Hauteur des images à l'écran. Le pixel art est agrandi d'un nombre ENTIER de fois (6 fois

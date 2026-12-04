@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="AudioStream" path="res://audio/ambience/day.ogg" id="1_day"]
+[ext_resource type="Texture2D" path="res://art/storyboard/scene_08_next_day.png" id="2_scene_08_next_day"]
+[ext_resource type="Script" path="res://world/prologue/illustration_tableau.gd" id="3_illustration_tableau"]
+
+[node name="Next_Day" type="Node2D"]
+script = ExtResource("3_illustration_tableau")
+ambience = ExtResource("1_day")
+image = ExtResource("2_scene_08_next_day")
+tale = &"next_day"
+zoom_to = 1.08
+drift = Vector2(8, 0)
+drift_time = 24.0
+opens_prologue = false

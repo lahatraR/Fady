@@ -15,6 +15,14 @@ const GROUP := &"world_objects"
 @export var display_name := ""
 ## Le dessin de l'objet (32 × 32, pieds en bas). Glisse un PNG de game/art/ ici, dans l'Inspecteur.
 @export var texture: Texture2D
+## Ou, pour une personne : son corps animé, un personnage du dossier characters/ (par exemple
+## « great_uncle »). Il remplace alors le dessin.
+@export var character := ""
+## Le visage d'une personne (portrait 96 × 96 du lot 1), montré quand on lui parle.
+@export var portrait: Texture2D
+## Vrai si l'objet est déjà dessiné dans le décor (la rizière, c'est le sol de rizière du
+## lot 5) : on ne dessine rien de plus, seuls son nom et le « E » apparaissent à portée.
+@export var part_of_scenery := false
 ## La couleur du carré affiché quand l'objet n'a pas encore de dessin.
 @export var color := Color.WHITE
 ## Les choix proposés au joueur.
@@ -22,7 +30,16 @@ const GROUP := &"world_objects"
 
 @onready var _body: ColorRect = $Body
 @onready var _sprite: Sprite2D = $Sprite
+@onready var _figure: Figure = $Figure
 @onready var _name_label: Label = $Name
+
+
+## _enter_tree passe AVANT le _ready des enfants (_ready, lui, va des enfants vers le parent) :
+## le corps animé connaît ainsi son personnage dès son propre _ready, et ceux qui le font
+## bouger (Wanderer, Talker) le trouvent déjà habillé.
+func _enter_tree() -> void:
+	if not character.is_empty():
+		($Figure as Figure).character = character
 
 
 func _ready() -> void:
@@ -30,6 +47,17 @@ func _ready() -> void:
 	super()
 	add_to_group(GROUP)
 	_name_label.text = display_name
+	if part_of_scenery:
+		_body.hide()
+		_sprite.hide()
+		_figure.hide()
+		return
+	if not character.is_empty():
+		_body.hide()
+		_sprite.hide()
+		_place_name_above(PixelArt.height_above_feet())
+		return
+	_figure.hide()
 	if texture == null:
 		# Pas encore de dessin : le carré de couleur reste, l'objet est quand même jouable.
 		_body.color = color
@@ -37,8 +65,12 @@ func _ready() -> void:
 		return
 	PixelArt.setup_sprite(_sprite, texture)
 	_body.hide()
-	# Le nom passe au-dessus de la tête du dessin, qui est plus haut que le carré.
-	_name_label.position.y = -PixelArt.height_above_feet() - _name_label.size.y - 2
+	_place_name_above(PixelArt.height_above_feet(PixelArt.SCALE, texture))
+
+
+## Le nom passe au-dessus de la tête du dessin, qui est plus haut que le carré.
+func _place_name_above(height: float) -> void:
+	_name_label.position.y = -height - _name_label.size.y - 2
 
 
 ## Les choix possibles en ce moment (certains demandent de porter un objet).

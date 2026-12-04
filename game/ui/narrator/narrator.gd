@@ -127,6 +127,19 @@ func _show_line() -> void:
 	_typing.tween_callback(_next_hint.show)
 
 
+## Se tait sur-le-champ, sans émettre « finished » : ce qu'il racontait ne compte plus (le
+## prologue vient d'être passé). Le jeu reprend comme avant qu'il parle.
+func hush() -> void:
+	if not visible:
+		return
+	for tween: Tween in [_typing, _slide]:
+		if tween != null:
+			tween.kill()
+	_lines.clear()
+	hide()
+	get_tree().paused = _was_paused
+
+
 func _finish() -> void:
 	if _typing != null:
 		_typing.kill()

@@ -4,12 +4,15 @@ extends Control
 ## famille qui passe sur la route, la musique du conte, et le menu (maquette du lot 7).
 ##
 ## FADY est une histoire en chapitres, pas un roguelike :
-## - « Continuer » reprend le chapitre en cours (Campaign), avec tout ce que le joueur sait ;
+## - « Continuer » reprend là où le joueur en est (Campaign) : le prologue s'il ne l'a pas
+##   fini, sinon le chapitre en cours, avec tout ce qu'il sait ;
 ## - « Nouvelle partie » recommence l'histoire. S'il y a une progression, on demande d'abord
-##   confirmation : elle va être effacée. Puis l'histoire est racontée, l'aide expliquée, et
+##   confirmation : elle va être effacée. Puis le prologue raconte le retour du héros, et
 ##   le premier chapitre commence.
+## - « L'histoire » raconte le résumé en cartes illustrées (StoryScreen).
 
 const GAME_SCENE := "res://world/prototype_map.tscn"
+const PROLOGUE_SCENE := "res://world/prologue/prologue.tscn"
 ## Le fondu au noir avant la partie, et l'arrivée de l'écran titre, en secondes.
 const START_FADE := 0.8
 const ARRIVAL_FADE := 1.2
@@ -36,8 +39,6 @@ const LIGHTS_FLICKER := 0.12
 @onready var _help: HelpPanel = %HelpPanel
 @onready var _curtain: ColorRect = %Curtain
 
-## Vrai pendant le début d'une nouvelle partie : histoire, puis aide, puis le chapitre.
-var _new_game := false
 var _time := 0.0
 
 
@@ -108,8 +109,11 @@ func _show_menu() -> void:
 		_new_game_button.grab_focus()
 
 
-## « Chapitre 1 · La forêt de l'Est », et « terminé » s'il a déjà été réussi.
+## « Chapitre 1 · La forêt de l'Est », et « terminé » s'il a déjà été réussi ; ou le
+## prologue, s'il n'est pas fini.
 func _where_text() -> String:
+	if not Campaign.prologue_done:
+		return GameText.MENU_WHERE_PROLOGUE
 	var chapter: Dictionary = Campaign.current()
 	var template := GameText.MENU_WHERE_DONE if Campaign.is_completed(Campaign.chapter) else GameText.MENU_WHERE
 	return template % [chapter["title"], chapter["name"]]
@@ -127,45 +131,40 @@ func _on_new_game_pressed() -> void:
 	_begin_new_game()
 
 
-## Une nouvelle histoire : le profil est effacé (carnet, tody, progression), puis l'histoire
-## est racontée et l'aide expliquée avant le premier chapitre. Les réglages du son, rangés
-## à part (AudioSettings), ne bougent pas.
+## Une nouvelle histoire : le profil est effacé (carnet, tody, progression), puis le
+## prologue commence (il expliquera les règles à la fin, avant le premier chapitre). Les
+## réglages du son, rangés à part (AudioSettings), ne bougent pas.
 func _begin_new_game() -> void:
 	SaveManager.reset()
 	Campaign.new_campaign()
-	_new_game = true
-	_menu.hide()
-	_story.play()
+	_start_game()
 
 
 func _on_story_pressed() -> void:
-	_new_game = false
 	_menu.hide()
 	_story.play()
 
 
 func _on_help_pressed() -> void:
-	_new_game = false
 	_menu.hide()
 	_help.open()
 
 
 func _on_story_finished() -> void:
-	if _new_game:
-		_help.open(GameText.HELP_START)
-	else:
-		_show_menu()
+	_show_menu()
 
 
 func _on_help_closed() -> void:
-	if _new_game:
-		_start_game()
-	else:
-		_show_menu()
+	_show_menu()
 
 
-## Fondu au noir, puis le chapitre en cours. Lancé d'ici, comme par un joueur : le Conteur
-## racontera. Le conte s'efface tout seul quand le monde lance sa musique.
+## La scène où reprendre : le prologue s'il n'est pas fini, sinon le chapitre en cours.
+static func next_scene() -> String:
+	return GAME_SCENE if Campaign.prologue_done else PROLOGUE_SCENE
+
+
+## Fondu au noir, puis le prologue ou le chapitre en cours. Lancé d'ici, comme par un
+## joueur : le Conteur racontera. Le conte s'efface tout seul quand le monde lance sa musique.
 func _start_game() -> void:
 	Campaign.narrated = true
 	_menu.hide()
@@ -173,4 +172,4 @@ func _start_game() -> void:
 	_curtain.modulate.a = 0.0
 	var tween := create_tween()
 	tween.tween_property(_curtain, "modulate:a", 1.0, START_FADE)
-	tween.tween_callback(get_tree().change_scene_to_file.bind(GAME_SCENE))
+	tween.tween_callback(get_tree().change_scene_to_file.bind(next_scene()))

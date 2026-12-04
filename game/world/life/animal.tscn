@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/life/animal.gd" id="1_animal"]
+[ext_resource type="Script" path="res://world/life/figure.gd" id="2_figure"]
+[ext_resource type="Script" path="res://world/life/wanderer.gd" id="3_wanderer"]
+
+[node name="Animal" type="Node2D"]
+script = ExtResource("1_animal")
+
+[node name="Figure" type="AnimatedSprite2D" parent="."]
+script = ExtResource("2_figure")
+
+[node name="Wander" type="Node" parent="."]
+script = ExtResource("3_wanderer")

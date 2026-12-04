@@ -19,8 +19,8 @@ const SAVE_SECTION := "campaign"
 const OLDER_SECTIONS: Array[String] = ["intro", "notebook"]
 
 ## Les chapitres, dans l'ordre de l'histoire. « seed » fixe les fady du chapitre : la
-## changer change le chapitre pour tous les joueurs. Le prologue (l'avion, Ivato, le
-## taxi-brousse) et les régions de Madagascar viendront s'ajouter ici.
+## changer change le chapitre pour tous les joueurs. Avant le premier chapitre, il y a le
+## prologue (l'appel, l'avion, Ivato, le taxi-brousse : voir Prologue).
 const CHAPTERS: Array[Dictionary] = [
 	{
 		"region": &"east_forest",
@@ -34,6 +34,12 @@ const CHAPTERS: Array[Dictionary] = [
 var chapter := 0
 ## Vrai dès que le joueur a lancé une partie : l'écran titre propose alors « Continuer ».
 var started := false
+## Vrai quand le prologue a été joué jusqu'au bout (ou passé) : « Continuer » mène alors au
+## chapitre en cours, sinon au prologue.
+var prologue_done := false
+## Les régions de Madagascar que le héros a découvertes (leurs clés : « analamanga »...).
+## La carte (MadagascarMap) les montre sans le parchemin qui cache les autres.
+var discovered_regions: Array[String] = []
 ## Combien de fois le chapitre en cours a été tenté (1 à la première fois).
 var attempts := 0
 ## Les chapitres terminés (leurs indices).
@@ -66,7 +72,27 @@ func new_campaign() -> void:
 	completed.clear()
 	attempts = 0
 	started = true
+	prologue_done = false
+	discovered_regions.clear()
 	_save()
+
+
+## Le prologue est fini (ou passé) : la suite, c'est le premier chapitre.
+func finish_prologue() -> void:
+	prologue_done = true
+	_save()
+
+
+## Une région de Madagascar vient d'être découverte (une seule fois par partie).
+func discover_region(slug: String) -> void:
+	if discovered_regions.has(slug):
+		return
+	discovered_regions.append(slug)
+	_save()
+
+
+func is_discovered(slug: String) -> bool:
+	return discovered_regions.has(slug)
 
 
 ## Le chapitre en cours commence (ou recommence) : une tentative de plus.
@@ -101,6 +127,11 @@ func _load() -> void:
 	completed.clear()
 	for index: Variant in data.get("completed", []):
 		completed.append(int(index))
+	# Une partie commencée avant le prologue n'a pas à le rejouer.
+	prologue_done = data.get("prologue_done", started) == true
+	discovered_regions.clear()
+	for slug: Variant in data.get("regions", []):
+		discovered_regions.append(str(slug))
 
 
 ## Vrai si le profil vient d'une version d'avant la campagne (il a déjà une histoire vue,
@@ -119,4 +150,6 @@ func _save() -> void:
 		"started": started,
 		"attempts": attempts,
 		"completed": completed,
+		"prologue_done": prologue_done,
+		"regions": discovered_regions,
 	})

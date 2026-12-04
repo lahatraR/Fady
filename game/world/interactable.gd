@@ -15,8 +15,13 @@ signal interacted(player: Player)
 ## ça, le joueur, qui se tient juste devant l'objet, cacherait le « E : ... ».
 const LABEL_Z_INDEX := 10
 
-## Texte affiché quand le joueur est à portée.
-@export var prompt := "E : interagir"
+## Texte affiché quand le joueur est à portée. Peut changer en cours de partie : le
+## message suit.
+@export var prompt := "E : interagir":
+	set(value):
+		prompt = value
+		if prompt_label != null:
+			prompt_label.text = value
 ## Le Label qui affiche ce texte (facultatif). Se branche dans l'Inspecteur.
 @export var prompt_label: Label
 ## Le Label du nom de l'objet (facultatif), visible lui aussi seulement à portée.

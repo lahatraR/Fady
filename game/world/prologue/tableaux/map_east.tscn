@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/prologue/map_tableau.gd" id="1_map_tableau"]
+
+[node name="Map_East" type="Node2D"]
+script = ExtResource("1_map_tableau")
+road_name = "RN2"
+from_point = Vector2(633, 331)
+to_point = Vector2(659, 328.3)
+travel_time = 8.0
+tale_before = &"map_east"
+tale_after = &"map_village"
+show_whole_island = false
+destination = "Le village"

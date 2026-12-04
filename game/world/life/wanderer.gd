@@ -1,13 +1,22 @@
 class_name Wanderer
 extends Node
-## Fait vivre un habitant ou un animal : il flâne autour de sa place, s'arrête, regarde
-## autour de lui, repart. Quand le héros s'approche, il s'arrête et se tourne vers lui :
-## on peut alors lui parler ou agir sur lui.
+## Fait vivre un habitant ou un animal : il flâne autour de sa place, s'arrête, fait ce qu'il
+## a à faire (brouter, picorer, rester assis sur la natte...), repart. Quand le héros
+## s'approche, il s'arrête, se tourne vers lui et le salue : on peut alors lui parler ou agir
+## sur lui.
 ##
-## Se place dans le personnage : un nœud qui a un enfant « Sprite » et, de préférence, une
-## zone de portée (un Interactable). Il ne s'éloigne jamais de plus de « radius » de
-## l'endroit où on l'a posé dans l'éditeur. Avec un rayon de 0, il reste sur place (un
-## lémurien sur sa branche) mais regarde autour de lui et sautille de temps en temps.
+## Se place dans le personnage, qui dessine son corps avec un enfant « Figure » (animé, lots 1
+## à 4) ou, à défaut, « Sprite » (un dessin fixe : il se retourne et sautille). De préférence,
+## le personnage est une zone (Area2D) : c'est elle qui dit quand le héros est tout près.
+## Il ne s'éloigne jamais de plus de « radius » de l'endroit où on l'a posé dans l'éditeur.
+## Avec un rayon de 0, il reste sur place (un lémurien sur sa branche, une grand-mère sur sa
+## natte) mais regarde autour de lui.
+
+enum State {
+	PAUSED, ## Il s'est arrêté : il fait son activité (rest_action).
+	WALKING, ## Il va vers un autre point, autour de sa place.
+	WATCHING, ## Le héros est là : il le regarde.
+}
 
 ## Rayon de promenade autour de sa place, en pixels (0 = il ne se déplace pas).
 @export var radius := 50.0
@@ -15,6 +24,18 @@ extends Node
 @export var speed := 28.0
 ## Durée (min, max) d'une pause entre deux trajets, en secondes.
 @export var pause := Vector2(1.5, 4.0)
+
+@export_group("Figure animée")
+## L'animation des trajets (« walk », « run » pour un enfant, « swim » pour un canard).
+@export var walk_action := &"walk"
+## L'animation des pauses : ce qu'il fait là (« idle », « graze », « peck », « sit_mat »...).
+@export var rest_action := &"idle"
+## Le geste quand le héros arrive (« wave », « peekaboo »...). Vide : il le regarde, c'est tout.
+@export var greet_gesture := &""
+## Durée de ce geste, en secondes.
+@export var greet_duration := 1.4
+
+@export_group("Dessin fixe")
 ## Le sens du dessin : vrai s'il regarde vers la droite (ou de face). Sert à le retourner
 ## dans le bon sens quand il change de direction.
 @export var drawn_facing_right := true
@@ -25,6 +46,7 @@ extends Node
 
 ## La place de départ, autour de laquelle il flâne.
 var home: Vector2
+var state := State.PAUSED
 
 var _target: Vector2
 var _pause_left := 0.0
@@ -34,7 +56,11 @@ var _rng := RandomNumberGenerator.new()
 var _hop_tween: Tween
 
 @onready var _body: Node2D = get_parent()
-@onready var _sprite: Sprite2D = get_parent().get_node(^"Sprite")
+## Le corps animé (une Figure), ou null s'il n'est qu'un dessin fixe. (Les frères passent
+## leur _ready avant celui-ci : la Figure connaît déjà son modèle.)
+@onready var _figure: Figure = Figure.of(get_parent())
+## Le dessin fixe, ou null s'il est animé.
+@onready var _sprite: Sprite2D = null if _figure != null else get_parent().get_node(^"Sprite") as Sprite2D
 
 
 func _ready() -> void:
@@ -43,7 +69,7 @@ func _ready() -> void:
 	# Une graine par personnage : ils ne bougent pas tous en même temps, et une partie se
 	# rejoue à l'identique.
 	_rng.seed = hash(String(get_path()))
-	_pause_left = _rng.randf_range(0.0, pause.y)
+	_start_pause(_rng.randf_range(0.0, pause.y))
 	var area := _body as Area2D
 	if area != null:
 		area.body_entered.connect(_on_body_entered)
@@ -52,20 +78,23 @@ func _ready() -> void:
 
 ## Vrai pendant qu'il marche.
 func is_walking() -> bool:
-	return _pause_left <= 0.0 and _player_near == null and _body.position != _target
+	return state == State.WALKING
 
 
 func _physics_process(delta: float) -> void:
-	if _player_near != null:
-		# Le héros est là : il s'arrête et le regarde.
-		_face(_player_near.global_position.x - _body.global_position.x)
-		_stand()
-		return
-	if _pause_left > 0.0:
-		_pause_left -= delta
-		if _pause_left <= 0.0:
-			_end_pause()
-		return
+	match state:
+		State.WATCHING:
+			# Il suit le héros des yeux.
+			_face(_player_near.global_position - _body.global_position)
+		State.PAUSED:
+			_pause_left -= delta
+			if _pause_left <= 0.0:
+				_end_pause()
+		State.WALKING:
+			_walk(delta)
+
+
+func _walk(delta: float) -> void:
 	var to_target := _target - _body.position
 	var step := speed * delta
 	if to_target.length() <= step:
@@ -73,23 +102,26 @@ func _physics_process(delta: float) -> void:
 		_start_pause()
 		return
 	_body.position += to_target.normalized() * step
-	_face(to_target.x)
+	if _figure != null:
+		_figure.act(walk_action, Figure.facing_of(to_target))
+		return
+	_face(to_target)
 	_walk_time += delta
 	var lifted := int(_walk_time / step_duration) % 2 == 1
 	_sprite.position.y = -step_height * PixelArt.SCALE if lifted else 0.0
 
 
-func _start_pause() -> void:
-	_pause_left = _rng.randf_range(pause.x, pause.y)
+func _start_pause(duration: float = _rng.randf_range(pause.x, pause.y)) -> void:
+	state = State.PAUSED
+	_pause_left = duration
 	_stand()
 
 
 ## Fin de la pause : il repart vers un autre point, ou, s'il ne se déplace pas, regarde de
-## l'autre côté et sautille.
+## l'autre côté (et un dessin fixe sautille).
 func _end_pause() -> void:
 	if radius <= 0.0:
-		_sprite.flip_h = not _sprite.flip_h
-		_hop()
+		_look_around()
 		_start_pause()
 		return
 	# Un point au hasard dans le disque (la racine carrée répartit les points uniformément,
@@ -97,9 +129,25 @@ func _end_pause() -> void:
 	var angle := _rng.randf() * TAU
 	var distance := sqrt(_rng.randf()) * radius
 	_target = home + Vector2.from_angle(angle) * distance
+	state = State.WALKING
+
+
+## Sur place : il tourne la tête de l'autre côté.
+func _look_around() -> void:
+	if _figure == null:
+		_sprite.flip_h = not _sprite.flip_h
+		_hop()
+		return
+	# Assis ou occupé, on se tourne un peu à gauche ou à droite ; jamais de dos au monde.
+	var sides: Array[StringName] = [&"down", &"left", &"right"]
+	sides.erase(_figure.facing)
+	_figure.turn(sides[_rng.randi_range(0, sides.size() - 1)])
 
 
 func _stand() -> void:
+	if _figure != null:
+		_figure.act(rest_action)
+		return
 	_walk_time = 0.0
 	if _hop_tween == null or not _hop_tween.is_running():
 		_sprite.position.y = 0.0
@@ -114,18 +162,30 @@ func _hop() -> void:
 	_hop_tween.tween_property(_sprite, "position:y", 0.0, 0.1)
 
 
-## Tourne le dessin vers la gauche ou la droite (dx : le sens du mouvement ou du regard).
-func _face(dx: float) -> void:
-	if absf(dx) < 1.0:
+## Se tourne vers une direction (le sens du mouvement ou du regard).
+func _face(direction: Vector2) -> void:
+	if direction.length() < 1.0:
 		return
-	_sprite.flip_h = (dx < 0.0) == drawn_facing_right
+	if _figure != null:
+		_figure.turn(Figure.facing_of(direction))
+	elif absf(direction.x) >= 1.0:
+		# Un dessin fixe ne regarde qu'à gauche ou à droite : seul le sens horizontal compte.
+		_sprite.flip_h = (direction.x < 0.0) == drawn_facing_right
 
 
 func _on_body_entered(body: Node2D) -> void:
-	if body is Player:
-		_player_near = body
+	if not body is Player:
+		return
+	_player_near = body
+	state = State.WATCHING
+	_stand()
+	_face(body.global_position - _body.global_position)
+	if _figure != null and not greet_gesture.is_empty():
+		_figure.gesture(greet_gesture, greet_duration)
 
 
 func _on_body_exited(body: Node2D) -> void:
-	if body == _player_near:
-		_player_near = null
+	if body != _player_near:
+		return
+	_player_near = null
+	_start_pause()

@@ -1,6 +1,30 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/act_menu/act_menu.gd" id="1_menu"]
+[ext_resource type="Texture2D" path="res://ui/fady/panels/panel_wood.png" id="2_wood"]
+[ext_resource type="Texture2D" path="res://ui/fady/family/nameplate.png" id="3_nameplate"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_wood"]
+texture = ExtResource("2_wood")
+texture_margin_left = 12.0
+texture_margin_top = 12.0
+texture_margin_right = 12.0
+texture_margin_bottom = 12.0
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_nameplate"]
+texture = ExtResource("3_nameplate")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+content_margin_left = 10.0
+content_margin_top = 1.0
+content_margin_right = 10.0
+content_margin_bottom = 2.0
 
 [node name="ActMenu" type="PanelContainer"]
 anchors_preset = 8
@@ -23,22 +47,57 @@ theme_override_constants/margin_top = 16
 theme_override_constants/margin_right = 20
 theme_override_constants/margin_bottom = 16
 
-[node name="Layout" type="VBoxContainer" parent="Margin"]
+[node name="Row" type="HBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Portrait" type="VBoxContainer" parent="Margin/Row"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = -6
+
+[node name="Frame" type="PanelContainer" parent="Margin/Row/Portrait"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_wood")
+
+[node name="Face" type="TextureRect" parent="Margin/Row/Portrait/Frame"]
+unique_name_in_owner = true
+texture_filter = 1
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+stretch_mode = 5
+
+[node name="Nameplate" type="PanelContainer" parent="Margin/Row/Portrait"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/panel = SubResource("StyleBoxTexture_nameplate")
+
+[node name="Name" type="Label" parent="Margin/Row/Portrait/Nameplate"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.953, 0.902, 0.784, 1)
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+
+[node name="Layout" type="VBoxContainer" parent="Margin/Row"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Title" type="Label" parent="Margin/Layout"]
+[node name="Title" type="Label" parent="Margin/Row/Layout"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
 
-[node name="Options" type="VBoxContainer" parent="Margin/Layout"]
+[node name="Options" type="VBoxContainer" parent="Margin/Row/Layout"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="CancelButton" type="Button" parent="Margin/Layout"]
+[node name="CancelButton" type="Button" parent="Margin/Row/Layout"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(320, 36)
 layout_mode = 2

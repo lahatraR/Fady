@@ -1,0 +1,148 @@
+[gd_scene format=3]
+
+[ext_resource type="AudioStream" path="res://audio/ambience/day.ogg" id="1_day"]
+[ext_resource type="Script" path="res://world/prologue/tableaux/tana.gd" id="2_tana"]
+[ext_resource type="Script" path="res://world/life/traffic_lane.gd" id="3_traffic_lane"]
+[ext_resource type="Script" path="res://world/life/crowd_group.gd" id="4_crowd_group"]
+[ext_resource type="Script" path="res://world/life/crowd_flow.gd" id="5_crowd_flow"]
+[ext_resource type="Script" path="res://world/life/crowd.gd" id="6_crowd"]
+[ext_resource type="Script" path="res://world/life/figure.gd" id="7_figure"]
+[ext_resource type="Script" path="res://world/life/follower.gd" id="8_follower"]
+[ext_resource type="Script" path="res://world/prologue/exit_zone.gd" id="9_exit_zone"]
+
+[sub_resource type="Curve2D" id="Curve2D_1"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, -80, 572, 0, 0, 0, 0, 600, 404, 0, 0, 0, 0, 1240, 330)
+}
+point_count = 3
+
+[sub_resource type="Curve2D" id="Curve2D_2"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 1240, 284, 0, 0, 0, 0, 600, 356, 0, 0, 0, 0, -80, 516)
+}
+point_count = 3
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("4_crowd_group")
+area = Rect2(40, 230, 360, 40)
+count = 5
+styles = Array[StringName]([&"city", &"child"])
+actions = Array[StringName]([&"idle", &"talk"])
+radius = 30.0
+spacing = Vector2(24, 12)
+
+[sub_resource type="Resource" id="Resource_4"]
+script = ExtResource("4_crowd_group")
+area = Rect2(690, 480, 100, 150)
+count = 6
+styles = Array[StringName]([&"city", &"worker"])
+actions = Array[StringName]([&"walk", &"carry_head"])
+facings = Array[StringName]([&"down", &"up"])
+spacing = Vector2(24, 12)
+
+[sub_resource type="Resource" id="Resource_5"]
+script = ExtResource("4_crowd_group")
+area = Rect2(830, 470, 300, 170)
+count = 14
+styles = Array[StringName]([&"city", &"rural", &"worker"])
+actions = Array[StringName]([&"sell", &"idle", &"talk", &"carry_sack"])
+radius = 20.0
+spacing = Vector2(24, 12)
+
+[sub_resource type="Resource" id="Resource_6"]
+script = ExtResource("4_crowd_group")
+area = Rect2(700, 250, 420, 30)
+count = 6
+styles = Array[StringName]([&"city", &"teen"])
+actions = Array[StringName]([&"idle", &"phone", &"talk"])
+spacing = Vector2(24, 12)
+
+[sub_resource type="Resource" id="Resource_7"]
+script = ExtResource("5_crowd_flow")
+from = Vector2(-40, 248)
+to = Vector2(1200, 236)
+spread = 14.0
+interval = Vector2(2.5, 5)
+speed = Vector2(40, 60)
+styles = Array[StringName]([&"city", &"worker", &"teen"])
+action = &"walk"
+prefill = true
+
+[sub_resource type="Resource" id="Resource_8"]
+script = ExtResource("5_crowd_flow")
+from = Vector2(1200, 270)
+to = Vector2(-40, 276)
+spread = 14.0
+interval = Vector2(3, 6)
+speed = Vector2(40, 60)
+styles = Array[StringName]([&"city", &"rural", &"child"])
+action = &"walk"
+prefill = true
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_9"]
+size = Vector2(220, 64)
+
+[node name="Tana" type="Node2D"]
+script = ExtResource("2_tana")
+ambience = ExtResource("1_day")
+place = "tana_street"
+night = false
+player_start = Vector2(250, 300)
+player_facing = Vector2(1, 0)
+walk_area = Rect2(16, 220, 1120, 412)
+obstacles = Array[Rect2]([Rect2(48, 400, 92, 62), Rect2(188, 362, 92, 62), Rect2(328, 324, 92, 62), Rect2(468, 286, 92, 62), Rect2(846, 568, 70, 30), Rect2(966, 568, 70, 30), Rect2(906, 468, 70, 30)])
+
+[node name="TrafficEast" type="Path2D" parent="."]
+curve = SubResource("Curve2D_1")
+script = ExtResource("3_traffic_lane")
+models = Array[String](["taxi", "taxi_be", "moto", "scooter", "covered_pickup", "truck"])
+interval = Vector2(2.5, 6)
+speed = Vector2(90, 140)
+random_seed = 3
+
+[node name="TrafficWest" type="Path2D" parent="."]
+curve = SubResource("Curve2D_2")
+script = ExtResource("3_traffic_lane")
+models = Array[String](["taxi", "taxi_be", "bicycle", "pousse_pousse", "moto"])
+interval = Vector2(2.5, 6)
+speed = Vector2(90, 140)
+random_seed = 5
+
+[node name="Crowd" type="Node2D" parent="."]
+script = ExtResource("6_crowd")
+random_seed = 7
+groups = Array[ExtResource("4_crowd_group")]([SubResource("Resource_3"), SubResource("Resource_4"), SubResource("Resource_5"), SubResource("Resource_6")])
+flows = Array[ExtResource("5_crowd_flow")]([SubResource("Resource_7"), SubResource("Resource_8")])
+
+[node name="Lalao" type="Node2D" parent="."]
+position = Vector2(190, 286)
+
+[node name="Figure" type="AnimatedSprite2D" parent="Lalao"]
+script = ExtResource("7_figure")
+character = "aunt_lalao"
+action = &"idle"
+facing = &"right"
+
+[node name="Follow" type="Node" parent="Lalao"]
+script = ExtResource("8_follower")
+offset = Vector2(-60, -14)
+
+[node name="Toky" type="Node2D" parent="."]
+position = Vector2(170, 320)
+
+[node name="Figure" type="AnimatedSprite2D" parent="Toky"]
+script = ExtResource("7_figure")
+character = "cousin_toky"
+action = &"idle"
+facing = &"right"
+
+[node name="Follow" type="Node" parent="Toky"]
+script = ExtResource("8_follower")
+offset = Vector2(-50, 26)
+
+[node name="Exit" type="Area2D" parent="."]
+position = Vector2(1000, 600)
+script = ExtResource("9_exit_zone")
+
+[node name="Shape" type="CollisionShape2D" parent="Exit"]
+shape = SubResource("RectangleShape2D_9")

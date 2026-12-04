@@ -42,6 +42,9 @@ var _chatter_left := 0.0
 ## La dernière réplique, pour ne pas dire deux fois de suite la même.
 var _last_line: Array = []
 
+## Son corps animé, s'il en a un : il parle avec les mains pendant que sa bulle est affichée.
+@onready var _figure: Figure = Figure.of(get_parent())
+
 
 func _ready() -> void:
 	assert(GameText.VOICES.has(voice), "Voix inconnue : « %s » (voir GameText.VOICES)" % voice)
@@ -117,8 +120,13 @@ func _say(situation: String) -> void:
 		line = lines[(lines.find(line) + 1) % lines.size()]
 	_last_line = line
 	var text: String = line[0]
-	_bubble.say(text, line[1] if line.size() > 1 else "")
+	var gloss: String = line[1] if line.size() > 1 else ""
+	_bubble.say(text, gloss)
 	_babble.speak(text)
+	# Il parle avec les mains, sauf s'il fait déjà un geste (il salue de la main en disant
+	# bonjour : on garde le salut).
+	if _figure != null and not _figure.is_gesturing():
+		_figure.gesture(&"talk", SpeechBubble.reading_time(text + gloss))
 	spoke.emit(situation, text)
 
 

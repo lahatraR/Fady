@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/storyboard/scene_01_plane.png" id="1_scene_01_plane"]
+[ext_resource type="Script" path="res://world/prologue/illustration_tableau.gd" id="2_illustration_tableau"]
+
+[node name="Plane" type="Node2D"]
+script = ExtResource("2_illustration_tableau")
+image = ExtResource("1_scene_01_plane")
+tale = &"plane"
+zoom_to = 1.08
+drift = Vector2(16, -8)
+drift_time = 24.0
+opens_prologue = false

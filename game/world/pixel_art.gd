@@ -13,15 +13,30 @@ const SCALE := 2
 const FOOT_ANCHOR := Vector2(16, 29)
 
 
+## La taille des cases des personnages et des objets dessinés sur la grille de 32 × 32.
+const CELL := Vector2i(32, 32)
+
+
 ## Prépare un Sprite2D : sa texture, un agrandissement entier, et les pieds sur la position
 ## du nœud.
 static func setup_sprite(sprite: Sprite2D, texture: Texture2D, scale_factor: int = SCALE) -> void:
 	sprite.texture = texture
 	sprite.centered = false
-	sprite.offset = -FOOT_ANCHOR
+	sprite.offset = -feet_of(texture)
 	sprite.scale = Vector2.ONE * scale_factor
 
 
+## Le point du dessin qui touche le sol. Deux familles de dessins cohabitent :
+## - les cases de 32 × 32 (personnages, objets) : les pieds sont en FOOT_ANCHOR ;
+## - les accessoires des lieux (lot 5 : maison, puits, grenier...), recadrés au plus juste :
+##   ils sont posés par le milieu de leur bord du bas.
+static func feet_of(texture: Texture2D) -> Vector2:
+	if texture == null or Vector2i(texture.get_size()) == CELL:
+		return FOOT_ANCHOR
+	return Vector2(floorf(texture.get_width() / 2.0), texture.get_height() - 1)
+
+
 ## La hauteur à l'écran d'un dessin posé sur ses pieds : sert à placer un nom au-dessus.
-static func height_above_feet(scale_factor: int = SCALE) -> float:
-	return FOOT_ANCHOR.y * scale_factor
+## Sans dessin, celle d'un personnage (une case de 32 × 32).
+static func height_above_feet(scale_factor: int = SCALE, texture: Texture2D = null) -> float:
+	return feet_of(texture).y * scale_factor

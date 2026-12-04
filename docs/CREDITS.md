@@ -49,9 +49,23 @@ l'usage d'IA sera déclaré sur Steam comme l'exige la plateforme.
 | Dossier du jeu | Lot de `Design/` | Contenu |
 |---|---|---|
 | `game/characters/` | Lot 3 (animations) | La famille et le héros : planches d'animation et leurs JSON |
-| `game/animals/` | Lot 4 (foules) | Zébus, poules, oiseaux, chien |
+| `game/characters/ombiasy/`, `grocer/`, `*_down.png`, `*_portrait_*.png` | Lot 1 (bible) | L'ombiasy et l'épicier (dessins fixes), le héros et le grand-oncle de face, le portrait de l'ancien |
+| `game/animals/` | Lot 4 (foules) | Zébus, poules, canards, chat, oiseaux, chien |
 | `game/art/places/highlands/` | Lot 5 (lieux) | Les hautes terres, de jour et de nuit (écran titre) |
+| `game/art/places/props/` | Lot 5 (lieux) | Le village : maison de famille, grenier, puits, cuisine, nattes, banc, épicerie, tombeau, ravinala (ramenés à leur taille native) |
+| `game/art/ground/tile_*.png` | Lot 5 (lieux) | Les sols du village : herbe, cour en terre battue, chemin, rizière |
 | `game/ui/fady/` | Lot 7 (interface) | Boutons, panneaux, icônes, Conteur, logo, argent, cartes |
+| `game/art/storyboard/` | Lot 2 (storyboard) | Les illustrations du prologue : l'appel, l'avion, les funérailles, le lendemain |
+| `game/characters/crowd/` | Lot 4 (foules) | Les passants du prologue, assemblés pièce par pièce (voyageurs, citadins, ouvriers, villageois, gens en deuil, anciens, jeunes, enfants) |
+| `game/characters/pairs/` | Lot 3 (animations) | Les gestes à deux des retrouvailles : visage entre les mains, poignée de main, accolade |
+| `game/vehicles/` | Lot 4 (foules) | Taxi-brousse, taxi, taxi-be, moto, scooter, vélo, pousse-pousse, camion, bâché, charrette à zébus |
+| `game/art/places/{airport,tana_street,bus_station,road,village,east_coast}/` | Lot 5 (lieux) | Les lieux du prologue, de jour et de nuit, et les paysages de la route |
+| `game/art/map/` | Lot 6 (carte) | La carte de Madagascar : régions, routes nationales, villes, petit taxi-brousse |
+
+La carte de Madagascar (lot 6) est dessinée d'après les données de
+[Natural Earth](https://www.naturalearthdata.com) (domaine public) : *Made with Natural Earth*.
+La limite entre Vatovavy et Fitovinany (régions séparées en 2021) est tracée à la main,
+de façon approximative.
 
 ## Polices
 

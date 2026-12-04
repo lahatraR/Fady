@@ -32,6 +32,11 @@ func start_run(region: StringName, rng: RandomNumberGenerator) -> void:
 	active_fady = catalog.draw(region, count, rng)
 
 
+## Plus de partie en cours (le prologue, par exemple) : aucun fady n'est actif.
+func end_run() -> void:
+	active_fady.clear()
+
+
 func _on_player_acted(action: PlayerAction) -> void:
 	for fady: FadyDefinition in active_fady:
 		if fady.trigger.matches(action):

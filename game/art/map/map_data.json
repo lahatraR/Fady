@@ -1,0 +1,653 @@
+{
+ "source": "Natural Earth 10m admin-1, rivières et lacs (domaine public)",
+ "size": [
+  1152,
+  648
+ ],
+ "regions": {
+  "analamanga": {
+   "name": "Analamanga",
+   "province": "Antananarivo",
+   "offset": [
+    564,
+    276
+   ],
+   "label": [
+    611.0,
+    306.0
+   ]
+  },
+  "bongolava": {
+   "name": "Bongolava",
+   "province": "Antananarivo",
+   "offset": [
+    518,
+    277
+   ],
+   "label": [
+    544.0,
+    298.0
+   ]
+  },
+  "itasy": {
+   "name": "Itasy",
+   "province": "Antananarivo",
+   "offset": [
+    546,
+    318
+   ],
+   "label": [
+    564.0,
+    352.0
+   ]
+  },
+  "vakinankaratra": {
+   "name": "Vakinankaratra",
+   "province": "Antananarivo",
+   "offset": [
+    530,
+    338
+   ],
+   "label": [
+    554.0,
+    382.0
+   ]
+  },
+  "diana": {
+   "name": "Diana",
+   "province": "Antsiranana",
+   "offset": [
+    616,
+    19
+   ],
+   "label": [
+    648.0,
+    114.0
+   ]
+  },
+  "sava": {
+   "name": "Sava",
+   "province": "Antsiranana",
+   "offset": [
+    669,
+    52
+   ],
+   "label": [
+    696.0,
+    122.0
+   ]
+  },
+  "amoroni_mania": {
+   "name": "Amoron'i Mania",
+   "province": "Fianarantsoa",
+   "offset": [
+    529,
+    371
+   ],
+   "label": [
+    567.0,
+    404.0
+   ]
+  },
+  "atsimo_atsinanana": {
+   "name": "Atsimo-Atsinanana",
+   "province": "Fianarantsoa",
+   "offset": [
+    556,
+    473
+   ],
+   "label": [
+    604.0,
+    536.0
+   ]
+  },
+  "haute_matsiatra": {
+   "name": "Haute Matsiatra",
+   "province": "Fianarantsoa",
+   "offset": [
+    520,
+    409
+   ],
+   "label": [
+    546.0,
+    446.0
+   ]
+  },
+  "ihorombe": {
+   "name": "Ihorombe",
+   "province": "Fianarantsoa",
+   "offset": [
+    497,
+    450
+   ],
+   "label": [
+    535.0,
+    464.0
+   ]
+  },
+  "vatovavy": {
+   "name": "Vatovavy",
+   "province": "Fianarantsoa",
+   "offset": [
+    595,
+    386
+   ],
+   "label": [
+    628.0,
+    412.0
+   ]
+  },
+  "fitovinany": {
+   "name": "Fitovinany",
+   "province": "Fianarantsoa",
+   "offset": [
+    582,
+    445
+   ],
+   "label": [
+    596.0,
+    477.0
+   ]
+  },
+  "betsiboka": {
+   "name": "Betsiboka",
+   "province": "Mahajanga",
+   "offset": [
+    517,
+    213
+   ],
+   "label": [
+    603.0,
+    255.0
+   ]
+  },
+  "boeny": {
+   "name": "Boeny",
+   "province": "Mahajanga",
+   "offset": [
+    492,
+    163
+   ],
+   "label": [
+    539.0,
+    219.0
+   ]
+  },
+  "melaky": {
+   "name": "Melaky",
+   "province": "Mahajanga",
+   "offset": [
+    451,
+    207
+   ],
+   "label": [
+    490.0,
+    267.0
+   ]
+  },
+  "sofia": {
+   "name": "Sofia",
+   "province": "Mahajanga",
+   "offset": [
+    582,
+    104
+   ],
+   "label": [
+    632.0,
+    177.0
+   ]
+  },
+  "alaotra_mangoro": {
+   "name": "Alaotra-Mangoro",
+   "province": "Toamasina",
+   "offset": [
+    616,
+    209
+   ],
+   "label": [
+    636.0,
+    229.0
+   ]
+  },
+  "analanjirofo": {
+   "name": "Analanjirofo",
+   "province": "Toamasina",
+   "offset": [
+    652,
+    152
+   ],
+   "label": [
+    698.0,
+    221.0
+   ]
+  },
+  "atsinanana": {
+   "name": "Atsinanana",
+   "province": "Toamasina",
+   "offset": [
+    608,
+    266
+   ],
+   "label": [
+    651.0,
+    351.0
+   ]
+  },
+  "androy": {
+   "name": "Androy",
+   "province": "Toliara",
+   "offset": [
+    486,
+    548
+   ],
+   "label": [
+    516.0,
+    608.0
+   ]
+  },
+  "anosy": {
+   "name": "Anosy",
+   "province": "Toliara",
+   "offset": [
+    509,
+    494
+   ],
+   "label": [
+    569.0,
+    580.0
+   ]
+  },
+  "atsimo_andrefana": {
+   "name": "Atsimo-Andrefana",
+   "province": "Toliara",
+   "offset": [
+    422,
+    418
+   ],
+   "label": [
+    467.0,
+    494.0
+   ]
+  },
+  "menabe": {
+   "name": "Menabe",
+   "province": "Toliara",
+   "offset": [
+    435,
+    296
+   ],
+   "label": [
+    501.0,
+    397.0
+   ]
+  }
+ },
+ "roads": {
+  "RN7": [
+   [
+    604.0,
+    329.8
+   ],
+   [
+    592.3,
+    347.1
+   ],
+   [
+    583.5,
+    372.3
+   ],
+   [
+    592.3,
+    401.4
+   ],
+   [
+    586.0,
+    442.1
+   ],
+   [
+    563.4,
+    464.2
+   ],
+   [
+    545.5,
+    484.1
+   ],
+   [
+    515.7,
+    490.7
+   ],
+   [
+    478.9,
+    506.6
+   ],
+   [
+    442.9,
+    526.1
+   ]
+  ],
+  "RN2": [
+   [
+    604.0,
+    329.8
+   ],
+   [
+    617.8,
+    329.4
+   ],
+   [
+    633.7,
+    331.6
+   ],
+   [
+    653.4,
+    329.4
+   ],
+   [
+    668.9,
+    325.9
+   ],
+   [
+    678.5,
+    309.5
+   ],
+   [
+    682.7,
+    296.2
+   ]
+  ],
+  "RN4": [
+   [
+    604.0,
+    329.8
+   ],
+   [
+    587.3,
+    303.8
+   ],
+   [
+    575.2,
+    243.2
+   ],
+   [
+    589.0,
+    220.2
+   ],
+   [
+    569.7,
+    201.2
+   ],
+   [
+    553.8,
+    188.8
+   ]
+  ],
+  "RN6": [
+   [
+    589.0,
+    220.2
+   ],
+   [
+    607.4,
+    183.5
+   ],
+   [
+    623.7,
+    151.7
+   ],
+   [
+    642.9,
+    98.7
+   ],
+   [
+    670.1,
+    66.4
+   ],
+   [
+    678.1,
+    36.8
+   ]
+  ],
+  "RN1": [
+   [
+    604.0,
+    329.8
+   ],
+   [
+    578.1,
+    332.1
+   ],
+   [
+    542.5,
+    323.7
+   ]
+  ],
+  "RN34": [
+   [
+    583.5,
+    372.3
+   ],
+   [
+    553.0,
+    369.2
+   ],
+   [
+    518.3,
+    356.8
+   ]
+  ],
+  "RN35": [
+   [
+    518.3,
+    356.8
+   ],
+   [
+    523.7,
+    392.6
+   ],
+   [
+    494.4,
+    395.7
+   ],
+   [
+    468.5,
+    390.4
+   ]
+  ],
+  "RN25": [
+   [
+    586.0,
+    442.1
+   ],
+   [
+    601.1,
+    433.7
+   ],
+   [
+    622.0,
+    439.9
+   ],
+   [
+    638.3,
+    432.4
+   ]
+  ],
+  "RN12": [
+   [
+    622.0,
+    439.9
+   ],
+   [
+    624.5,
+    473.0
+   ],
+   [
+    617.0,
+    502.7
+   ]
+  ],
+  "RN13": [
+   [
+    545.5,
+    484.1
+   ],
+   [
+    553.0,
+    532.7
+   ],
+   [
+    544.6,
+    576.9
+   ],
+   [
+    543.8,
+    606.5
+   ],
+   [
+    581.4,
+    600.3
+   ]
+  ],
+  "RN44": [
+   [
+    633.7,
+    331.6
+   ],
+   [
+    638.8,
+    307.3
+   ],
+   [
+    641.7,
+    282.1
+   ]
+  ],
+  "RN5": [
+   [
+    682.7,
+    296.2
+   ],
+   [
+    683.1,
+    262.2
+   ],
+   [
+    690.2,
+    241.9
+   ]
+  ]
+ },
+ "cities": {
+  "Antananarivo": [
+   604.0,
+   329.0
+  ],
+  "Toamasina": [
+   682.0,
+   296.0
+  ],
+  "Mahajanga": [
+   553.0,
+   188.0
+  ],
+  "Antsiranana": [
+   678.0,
+   36.0
+  ],
+  "Fianarantsoa": [
+   586.0,
+   442.0
+  ],
+  "Toliara": [
+   442.0,
+   526.0
+  ],
+  "Antsirabe": [
+   583.0,
+   372.0
+  ],
+  "Ambositra": [
+   592.0,
+   401.0
+  ],
+  "Ihosy": [
+   545.0,
+   484.0
+  ],
+  "Ranohira": [
+   515.0,
+   490.0
+  ],
+  "Moramanga": [
+   633.0,
+   331.0
+  ],
+  "Brickaville": [
+   668.0,
+   325.0
+  ],
+  "Morondava": [
+   468.0,
+   390.0
+  ],
+  "Miandrivazo": [
+   518.0,
+   356.0
+  ],
+  "Maevatanana": [
+   575.0,
+   243.0
+  ],
+  "Antsohihy": [
+   623.0,
+   151.0
+  ],
+  "Ambanja": [
+   642.0,
+   98.0
+  ],
+  "Sambava": [
+   714.0,
+   124.0
+  ],
+  "Manakara": [
+   624.0,
+   473.0
+  ],
+  "Mananjary": [
+   638.0,
+   432.0
+  ],
+  "Farafangana": [
+   617.0,
+   502.0
+  ],
+  "Taolagnaro": [
+   581.0,
+   600.0
+  ],
+  "Ambovombe": [
+   543.0,
+   606.0
+  ],
+  "Ambatondrazaka": [
+   641.0,
+   282.0
+  ],
+  "Fenoarivo Atsinanana": [
+   683.0,
+   262.0
+  ],
+  "Maintirano": [
+   458.0,
+   292.0
+  ],
+  "Tsiroanomandidy": [
+   542.0,
+   323.0
+  ],
+  "Miarinarivo": [
+   578.0,
+   332.0
+  ]
+ }
+}

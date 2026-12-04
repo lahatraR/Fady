@@ -10,20 +10,44 @@ extends Node2D
 signal finished
 
 enum Style {
-	SPEECH, ## Paroles : papier crème et bordure latérite, comme le carnet.
-	THOUGHT, ## Pensées du héros : un nuage sombre et doux, en italique, avec des petits ronds.
+	SPEECH, ## Paroles : bulle crème bordée de latérite, pointe vers la personne (lot 7).
+	THOUGHT, ## Pensées du héros : bulle indigo liserée de jacaranda, en italique, avec une
+			## queue en trois petits ronds (lot 7).
+}
+
+## Les dessins du lot 7, par style : la bulle (étirée en 9 morceaux), sa marge 9-slice, sa
+## queue, et où poser la queue pour que sa pointe tombe sur la tête (en pixels, depuis la
+## pointe). « overlap » : de combien la queue recouvre le bas de la bulle, pour que sa couleur
+## ouvre la bordure et que les deux ne fassent qu'un.
+const LOOKS := {
+	Style.SPEECH: {
+		"bubble": preload("res://ui/fady/bubbles/bubble_speech.png"),
+		"margin": 12,
+		"padding": Rect2(10, 6, 10, 8),
+		"tail": preload("res://ui/fady/bubbles/bubble_speech_tail_left.png"),
+		"tail_offset": Vector2(-5, -20),
+		"overlap": 4,
+	},
+	Style.THOUGHT: {
+		"bubble": preload("res://ui/fady/bubbles/bubble_thought.png"),
+		"margin": 14,
+		"padding": Rect2(12, 8, 12, 8),
+		"tail": preload("res://ui/fady/bubbles/bubble_thought_tail.png"),
+		"tail_offset": Vector2(-3, -28),
+		"overlap": 4,
+	},
 }
 
 ## Le groupe de toutes les bulles : chacune évite de cacher les autres.
 const GROUP := &"speech_bubbles"
+## La vraie italique (celle des sous-titres des écrans) : les pensées et les traductions.
+const ITALIC_FONT := preload("res://ui/fady/fonts/AlegreyaSans-Italic.ttf")
 ## Écart entre deux bulles empilées, en pixels.
 const STACK_GAP := 4.0
 ## Au-delà de cette largeur (pixels), le texte passe à la ligne.
 const MAX_TEXT_WIDTH := 230.0
 ## Les signes qui restent collés au mot d'avant (en français, « fait ? » ne se coupe pas).
 const GLUED_SIGNS: Array[String] = ["?", "!", ":", ";", "»"]
-## Hauteur de la pointe (paroles) ou des petits ronds (pensées) sous la bulle.
-const TAIL_HEIGHT := 8.0
 const POP_DURATION := 0.18
 const FADE_DURATION := 0.35
 ## Temps de lecture : une base, plus un peu par lettre, dans des bornes raisonnables.
@@ -39,8 +63,8 @@ var _tween: Tween
 var _raw_text := ""
 ## La position prévue de la pointe (au-dessus de la tête), avant tout empilement.
 var _anchor := Vector2.ZERO
-var _background: Color
-var _border: Color
+## La hauteur entre le bas de la bulle et la pointe de sa queue.
+var _tail_height := 0.0
 
 @onready var _panel: PanelContainer = $Panel
 @onready var _text: Label = %Text
@@ -64,10 +88,9 @@ func say(text: String, gloss: String = "") -> void:
 	_panel.reset_size()
 	var bubble_size := _panel.get_combined_minimum_size()
 	_panel.size = bubble_size
-	_panel.position = Vector2(-bubble_size.x / 2.0, -bubble_size.y - TAIL_HEIGHT).round()
+	_panel.position = Vector2(-bubble_size.x / 2.0, -bubble_size.y - _tail_height).round()
 	position = _anchor
 	_avoid_other_bubbles()
-	queue_redraw()
 	show()
 	if _tween != null:
 		_tween.kill()
@@ -159,47 +182,36 @@ static func _wrap(label: Label, text: String) -> String:
 
 
 func _apply_style() -> void:
-	var box := StyleBoxFlat.new()
-	box.content_margin_left = 8.0
-	box.content_margin_right = 8.0
-	box.content_margin_top = 3.0
-	box.content_margin_bottom = 4.0
+	var look: Dictionary = LOOKS[style]
+	# La bulle s'étire à la taille du texte sans déformer ses coins (9-slice).
+	var box := StyleBoxTexture.new()
+	box.texture = look["bubble"]
+	var margin := float(look["margin"])
+	box.texture_margin_left = margin
+	box.texture_margin_top = margin
+	box.texture_margin_right = margin
+	box.texture_margin_bottom = margin
+	var padding: Rect2 = look["padding"]
+	box.content_margin_left = padding.position.x
+	box.content_margin_top = padding.position.y
+	box.content_margin_right = padding.size.x
+	box.content_margin_bottom = padding.size.y
+	_panel.add_theme_stylebox_override(&"panel", box)
+	# La queue est dessinée par-dessus le bas de la bulle, pointe sur la tête.
+	var tail := Sprite2D.new()
+	tail.name = "Tail"
+	tail.texture = look["tail"]
+	tail.centered = false
+	tail.position = look["tail_offset"]
+	add_child(tail)
+	_tail_height = -tail.position.y - float(look["overlap"])
 	if style == Style.SPEECH:
-		_background = Palette.CREAM
-		_border = Palette.LATERITE
-		box.set_border_width_all(2)
-		box.set_corner_radius_all(3)
 		_text.add_theme_color_override(&"font_color", Palette.INK)
 		_gloss.add_theme_color_override(&"font_color", Palette.LATERITE)
 	else:
-		_background = Color(Palette.NIGHT_INDIGO, 0.88)
-		_border = _background
-		box.set_corner_radius_all(8)
 		_text.add_theme_color_override(&"font_color", Palette.CREAM)
 		# Les pensées sont en italique : une voix intérieure, pas une parole.
-		_text.add_theme_font_override(&"font", _italic(_text.get_theme_font(&"font")))
-	box.bg_color = _background
-	box.border_color = _border
-	_panel.add_theme_stylebox_override(&"panel", box)
-	_gloss.add_theme_font_override(&"font", _italic(_gloss.get_theme_font(&"font")))
+		_text.add_theme_font_override(&"font", ITALIC_FONT)
+	_gloss.add_theme_font_override(&"font", ITALIC_FONT)
 
 
-## Une version penchée d'une police (une fausse italique, faite par Godot).
-static func _italic(base: Font) -> FontVariation:
-	var italic := FontVariation.new()
-	italic.base_font = base
-	italic.variation_transform = Transform2D(Vector2(1.0, 0.0), Vector2(0.2, 1.0), Vector2.ZERO)
-	return italic
-
-
-## La pointe (paroles) ou les petits ronds (pensées), sous la bulle, vers la tête.
-func _draw() -> void:
-	if style == Style.SPEECH:
-		var tip := Vector2(0.0, 0.0)
-		var left := Vector2(-6.0, -TAIL_HEIGHT - 2.0)
-		var right := Vector2(6.0, -TAIL_HEIGHT - 2.0)
-		draw_colored_polygon(PackedVector2Array([left + Vector2(-2, 0), right + Vector2(2, 0), tip + Vector2(0, 2)]), _border)
-		draw_colored_polygon(PackedVector2Array([left, right, tip]), _background)
-	else:
-		draw_circle(Vector2(-3.0, -5.0), 3.0, _background)
-		draw_circle(Vector2(-7.0, 0.0), 1.8, _background)

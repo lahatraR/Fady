@@ -12,6 +12,8 @@ extends Control
 signal closed
 signal help_requested
 signal notebook_requested
+## Le joueur passe le reste du prologue (le bouton n'existe que pendant le prologue).
+signal skip_requested
 ## Le joueur a confirmé qu'il quitte le chapitre : vers l'écran titre, ou hors du jeu.
 signal title_screen_requested
 signal quit_requested
@@ -37,6 +39,7 @@ var _leaving_to_title := true
 @onready var _sound_button: Button = %SoundButton
 @onready var _help_button: Button = %HelpButton
 @onready var _notebook_button: Button = %NotebookButton
+@onready var _skip_button: Button = %SkipButton
 @onready var _title_button: Button = %TitleButton
 @onready var _quit_button: Button = %QuitButton
 @onready var _sound_rows: GridContainer = %SoundRows
@@ -59,6 +62,7 @@ func _ready() -> void:
 	_sound_button.pressed.connect(_focus_sounds)
 	_help_button.pressed.connect(_request.bind(help_requested))
 	_notebook_button.pressed.connect(_request.bind(notebook_requested))
+	_skip_button.pressed.connect(_request.bind(skip_requested))
 	_title_button.pressed.connect(_ask_leave.bind(true))
 	_quit_button.pressed.connect(_ask_leave.bind(false))
 	_confirm.confirmed.connect(_on_leave_confirmed)
@@ -78,6 +82,14 @@ func open() -> void:
 	UiAnim.pop_in(_menu_panel)
 	Sfx.play(&"ui_open")
 	_resume_button.grab_focus()
+
+
+## Pendant le prologue : pas encore de carnet, mais on peut passer l'histoire (text : le
+## libellé du bouton).
+func offer_skip(text: String) -> void:
+	_skip_button.text = text
+	_skip_button.show()
+	_notebook_button.hide()
 
 
 ## Referme le menu : le monde reprend.

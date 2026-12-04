@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/prologue/tableaux/call.tscn" id="1_call"]
+[ext_resource type="PackedScene" path="res://world/prologue/tableaux/plane.tscn" id="2_plane"]
+[ext_resource type="PackedScene" path="res://world/prologue/tableaux/airport.tscn" id="3_airport"]
+[ext_resource type="PackedScene" path="res://world/prologue/tableaux/tana.tscn" id="4_tana"]
+[ext_resource type="PackedScene" path="res://world/prologue/tableaux/bus_station.tscn" id="5_bus_station"]
+[ext_resource type="PackedScene" path="res://world/prologue/tableaux/map_highlands.tscn" id="6_map_highlands"]
+[ext_resource type="PackedScene" path="res://world/prologue/tableaux/ride_highlands.tscn" id="7_ride_highlands"]
+[ext_resource type="PackedScene" path="res://world/prologue/tableaux/halt.tscn" id="8_halt"]
+[ext_resource type="PackedScene" path="res://world/prologue/tableaux/map_east.tscn" id="9_map_east"]
+[ext_resource type="PackedScene" path="res://world/prologue/tableaux/ride_east.tscn" id="10_ride_east"]
+[ext_resource type="PackedScene" path="res://world/prologue/tableaux/arrival.tscn" id="11_arrival"]
+[ext_resource type="PackedScene" path="res://world/prologue/tableaux/vigil.tscn" id="12_vigil"]
+[ext_resource type="PackedScene" path="res://world/prologue/tableaux/funeral.tscn" id="13_funeral"]
+[ext_resource type="PackedScene" path="res://world/prologue/tableaux/next_day.tscn" id="14_next_day"]
+[ext_resource type="Script" path="res://world/prologue/prologue.gd" id="15_prologue"]
+[ext_resource type="PackedScene" path="res://ui/narrator/narrator.tscn" id="16_narrator"]
+[ext_resource type="PackedScene" path="res://ui/pause/pause_menu.tscn" id="17_pause_menu"]
+[ext_resource type="PackedScene" path="res://ui/help/help_panel.tscn" id="18_help_panel"]
+
+[node name="Prologue" type="Node"]
+script = ExtResource("15_prologue")
+tableaux = Array[PackedScene]([ExtResource("1_call"), ExtResource("2_plane"), ExtResource("3_airport"), ExtResource("4_tana"), ExtResource("5_bus_station"), ExtResource("6_map_highlands"), ExtResource("7_ride_highlands"), ExtResource("8_halt"), ExtResource("9_map_east"), ExtResource("10_ride_east"), ExtResource("11_arrival"), ExtResource("12_vigil"), ExtResource("13_funeral"), ExtResource("14_next_day")])
+
+[node name="Stage" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="Ambience" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+bus = &"Ambience"
+
+[node name="Ui" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="PlaceCard" type="VBoxContainer" parent="Ui"]
+unique_name_in_owner = true
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_top = -150.0
+offset_right = 700.0
+offset_bottom = -48.0
+grow_vertical = 0
+mouse_filter = 2
+alignment = 2
+
+[node name="PlaceTitle" type="Label" parent="Ui/PlaceCard"]
+unique_name_in_owner = true
+theme_type_variation = &"Heading"
+
+[node name="PlaceSubtitle" type="Label" parent="Ui/PlaceCard"]
+unique_name_in_owner = true
+theme_type_variation = &"Subtitle"
+
+[node name="Notice" type="Label" parent="Ui"]
+unique_name_in_owner = true
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 24.0
+offset_bottom = 56.0
+grow_horizontal = 2
+theme_override_constants/outline_size = 6
+theme_override_colors/font_outline_color = Color(0.165, 0.102, 0.078, 1)
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="Curtain" type="ColorRect" parent="Ui"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Narrator" parent="Ui" instance=ExtResource("16_narrator")]
+unique_name_in_owner = true
+
+[node name="PauseMenu" parent="Ui" instance=ExtResource("17_pause_menu")]
+unique_name_in_owner = true
+
+[node name="HelpPanel" parent="Ui" instance=ExtResource("18_help_panel")]
+unique_name_in_owner = true

@@ -1,0 +1,122 @@
+[gd_scene format=3]
+
+[ext_resource type="AudioStream" path="res://audio/ambience/night.ogg" id="1_night"]
+[ext_resource type="Script" path="res://world/prologue/tableaux/bus_station.gd" id="2_bus_station"]
+[ext_resource type="Script" path="res://world/life/crowd_group.gd" id="3_crowd_group"]
+[ext_resource type="Script" path="res://world/life/crowd_flow.gd" id="4_crowd_flow"]
+[ext_resource type="Script" path="res://world/life/crowd.gd" id="5_crowd"]
+[ext_resource type="Script" path="res://world/life/vehicle.gd" id="6_vehicle"]
+[ext_resource type="Script" path="res://world/life/figure.gd" id="7_figure"]
+[ext_resource type="PackedScene" path="res://world/prologue/spot.tscn" id="8_spot"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("3_crowd_group")
+area = Rect2(50, 122, 1020, 40)
+count = 14
+styles = Array[StringName]([&"traveler", &"rural"])
+actions = Array[StringName]([&"queue", &"idle", &"carry_sack"])
+facings = Array[StringName]([&"up", &"down"])
+spacing = Vector2(24, 12)
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("3_crowd_group")
+area = Rect2(60, 290, 1020, 50)
+count = 10
+styles = Array[StringName]([&"traveler", &"worker", &"rural"])
+actions = Array[StringName]([&"idle", &"talk", &"carry_head"])
+spacing = Vector2(24, 12)
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("3_crowd_group")
+area = Rect2(40, 440, 600, 50)
+count = 8
+styles = Array[StringName]([&"traveler", &"rural", &"child"])
+actions = Array[StringName]([&"idle", &"sit_mat", &"talk"])
+spacing = Vector2(24, 12)
+
+[sub_resource type="Resource" id="Resource_4"]
+script = ExtResource("3_crowd_group")
+area = Rect2(880, 400, 240, 90)
+count = 7
+styles = Array[StringName]([&"traveler", &"rural"])
+actions = Array[StringName]([&"idle", &"carry_suitcase", &"phone"])
+facings = Array[StringName]([&"left", &"down"])
+spacing = Vector2(24, 12)
+
+[sub_resource type="Resource" id="Resource_5"]
+script = ExtResource("4_crowd_flow")
+from = Vector2(1180, 470)
+to = Vector2(-40, 470)
+spread = 16.0
+interval = Vector2(4, 8)
+speed = Vector2(40, 60)
+styles = Array[StringName]([&"traveler", &"worker"])
+action = &"walk"
+prefill = true
+
+[sub_resource type="Resource" id="Resource_6"]
+script = ExtResource("4_crowd_flow")
+from = Vector2(-40, 320)
+to = Vector2(1180, 320)
+spread = 16.0
+interval = Vector2(5, 9)
+speed = Vector2(40, 60)
+styles = Array[StringName]([&"traveler", &"rural"])
+action = &"walk"
+prefill = true
+
+[node name="BusStation" type="Node2D"]
+script = ExtResource("2_bus_station")
+ambience = ExtResource("1_night")
+place = "bus_station"
+night = true
+player_start = Vector2(600, 620)
+player_facing = Vector2(0, -1)
+walk_area = Rect2(16, 116, 1120, 516)
+obstacles = Array[Rect2]([Rect2(84, 210, 118, 64), Rect2(259, 210, 118, 64), Rect2(436, 210, 118, 64), Rect2(612, 210, 118, 64), Rect2(789, 210, 118, 64), Rect2(964, 210, 118, 64), Rect2(184, 360, 118, 64), Rect2(339, 360, 118, 64), Rect2(496, 360, 118, 64), Rect2(652, 360, 118, 64), Rect2(84, 520, 118, 64), Rect2(259, 520, 118, 64), Rect2(436, 520, 118, 64), Rect2(730, 548, 140, 52)])
+
+[node name="Crowd" type="Node2D" parent="."]
+script = ExtResource("5_crowd")
+random_seed = 21
+groups = Array[ExtResource("3_crowd_group")]([SubResource("Resource_1"), SubResource("Resource_2"), SubResource("Resource_3"), SubResource("Resource_4")])
+flows = Array[ExtResource("4_crowd_flow")]([SubResource("Resource_5"), SubResource("Resource_6")])
+
+[node name="Taxi" type="AnimatedSprite2D" parent="."]
+position = Vector2(800, 600)
+script = ExtResource("6_vehicle")
+model = "taxi_brousse"
+facing = &"left"
+driving = false
+
+[node name="Loader" type="Node2D" parent="."]
+position = Vector2(890, 560)
+
+[node name="Figure" type="AnimatedSprite2D" parent="Loader"]
+script = ExtResource("7_figure")
+character = "crowd/worker_02"
+action = &"load_roof"
+facing = &"left"
+
+[node name="BarkerA" type="Node2D" parent="."]
+position = Vector2(560, 330)
+
+[node name="Figure" type="AnimatedSprite2D" parent="BarkerA"]
+script = ExtResource("7_figure")
+character = "crowd/worker_04"
+action = &"talk"
+facing = &"down"
+
+[node name="BarkerB" type="Node2D" parent="."]
+position = Vector2(300, 480)
+
+[node name="Figure" type="AnimatedSprite2D" parent="BarkerB"]
+script = ExtResource("7_figure")
+character = "crowd/worker_05"
+action = &"wave"
+facing = &"right"
+
+[node name="Ticket" parent="." instance=ExtResource("8_spot")]
+position = Vector2(645, 150)
+
+[node name="Board" parent="." instance=ExtResource("8_spot")]
+position = Vector2(780, 520)

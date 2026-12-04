@@ -1,12 +1,21 @@
 class_name Figure
 extends AnimatedSprite2D
-## Un personnage de la famille (lot 3) ou un animal (lot 4), animé à partir de sa planche
-## d'images et de son fichier JSON.
+## Un personnage (lots 1 et 3) ou un animal (lot 4), animé à partir de sa planche d'images.
 ##
 ## Chaque planche range ses images en grille : une ligne par animation et par direction
 ## (« walk » vers le bas, vers la gauche...), une colonne par image. Le JSON dit où est
 ## chaque ligne, combien elle a d'images, à quelle vitesse les jouer, et où sont les pieds
 ## (l'ancre). On en tire des SpriteFrames nommées « walk_down », « walk_left »...
+##
+## Les figures du village du lot 1 (l'ombiasy, l'épicier) n'ont pas encore de planche : elles
+## n'ont qu'un dessin par direction. Elles deviennent une animation « idle » d'une image, et
+## tout le reste du jeu les traite comme les autres.
+##
+## Les passants du lot 4 sont rangés à part, dans characters/crowd/ : leur clé dit aussi le
+## dossier (« crowd/city_03 »). Leurs planches ont le même format que celles du lot 3.
+##
+## Un geste à deux du lot 3 (s'étreindre, se serrer la main) se joue avec perform() : la
+## figure prend le temps du geste une autre planche, puis revient à la sienne.
 ##
 ## Les pieds sont posés sur l'origine du nœud, comme pour le héros : dans un monde trié en Y
 ## (y_sort), une figure passe devant ou derrière les autres au bon moment.
@@ -23,14 +32,32 @@ const CHARACTERS_DIR := "res://characters/%s/%s"
 const ANIMALS_JSON := "res://animals/animals.json"
 const ANIMAL_ATLAS := "res://animals/%s_atlas.png"
 const DIRECTIONS: Array[StringName] = [&"down", &"left", &"right", &"up"]
+## Les animations où l'on est assis ou couché : on n'y fait pas de geste (pas de « parler
+## avec les mains » assis, les planches ne l'ont pas).
+const SEATED_PREFIXES: Array[String] = ["sit", "sleep"]
+## Coupe le dessin sous la ligne des pieds : sert à faire entrer une figure dans l'eau.
+const WADE_SHADER := preload("res://world/life/wade.gdshader")
 
-## Un membre de la famille (dossier characters/), par exemple « grandma_soa ».
+## Un personnage (dossier characters/), par exemple « grandma_soa ».
 @export var character := ""
 ## Ou un animal (animals/animals.json), par exemple « zebu_peau1 ».
 @export var animal := ""
 ## L'animation et la direction jouées au départ.
 @export var action := &"idle"
 @export var facing := &"down"
+
+## L'animation à reprendre à la fin du geste en cours (vide : pas de geste en cours).
+var _gesture_resume := &""
+## Compte la durée du geste en cours. Il appartient à la figure : il s'arrête avec la pause
+## du jeu, et disparaît avec elle (changement de scène).
+var _gesture_tween: Tween
+## De combien de pixels du dessin la figure est enfoncée dans l'eau (0 : sur la terre ferme).
+var _sunk := 0
+var _anchor := Vector2.ZERO
+## Les images de son modèle, pour y revenir après un geste à deux.
+var _model_frames: SpriteFrames
+## Vrai pendant un geste à deux (perform) : les autres animations attendent la fin.
+var _performing := false
 
 
 func _ready() -> void:
@@ -44,37 +71,149 @@ func _ready() -> void:
 
 ## Change de modèle (personnage ou animal) et rejoue l'animation en cours.
 func show_model(key: String, is_character: bool) -> void:
+	if is_character:
+		character = key
+	else:
+		animal = key
 	sprite_frames = character_frames(key) if is_character else animal_frames(key)
-	var anchor: Vector2 = _anchor_cache.get(_path_for(key, is_character), Vector2.ZERO)
-	# Les pieds (l'ancre) sur l'origine du nœud.
-	offset = -anchor
+	_model_frames = sprite_frames
+	_performing = false
+	_anchor = _anchor_cache.get(_path_for(key, is_character), Vector2.ZERO)
+	_place_feet()
 	act(action, facing)
 
 
-## Joue une animation dans une direction : act(&"walk", &"left").
+## Joue une animation dans une direction : act(&"walk", &"left"). Rejouer l'animation en
+## cours ne la fait pas repartir du début : on peut l'appeler à chaque image.
 func act(new_action: StringName, new_facing: StringName = facing) -> void:
-	action = new_action
-	facing = new_facing
-	var animation_name := StringName("%s_%s" % [action, facing])
-	if sprite_frames == null or not sprite_frames.has_animation(animation_name):
-		push_warning("Figure %s : pas d'animation « %s »" % [name, animation_name])
+	_gesture_resume = &""
+	_play(new_action, new_facing)
+
+
+## Se tourne sans changer ce qu'on fait (on peut parler ou rester assis en se tournant).
+func turn(new_facing: StringName) -> void:
+	_play(action, new_facing)
+
+
+## Un geste de quelques secondes (parler, saluer...), puis on reprend ce qu'on faisait.
+## Sans effet si le modèle n'a pas ce geste, ou si on est assis.
+func gesture(gesture_action: StringName, duration: float) -> void:
+	if not can(gesture_action) or is_seated():
 		return
+	var resume := action if _gesture_resume.is_empty() else _gesture_resume
+	_play(gesture_action, facing)
+	_gesture_resume = resume
+	# Un nouveau geste remplace la fin prévue de l'ancien.
+	if _gesture_tween != null:
+		_gesture_tween.kill()
+	_gesture_tween = create_tween()
+	_gesture_tween.tween_interval(duration)
+	_gesture_tween.tween_callback(_end_gesture)
+
+
+## Un geste à deux (Pairs) : la figure joue une autre planche que la sienne, une seule fois,
+## et garde la dernière image jusqu'à end_performance(). Pendant ce temps, les demandes
+## d'animation (act, turn) sont retenues : elles reprendront à la fin.
+func perform(frames: SpriteFrames, animation_name: StringName) -> void:
+	if _gesture_tween != null:
+		_gesture_tween.kill()
+	_gesture_resume = &""
+	_performing = true
+	sprite_frames = frames
 	play(animation_name)
+
+
+## Fin du geste à deux : retour à sa propre planche, et à ce qu'on lui a demandé entre-temps.
+func end_performance() -> void:
+	if not _performing:
+		return
+	_performing = false
+	sprite_frames = _model_frames
+	var animation_name := StringName("%s_%s" % [action, facing])
+	if sprite_frames != null and sprite_frames.has_animation(animation_name):
+		play(animation_name)
+
+
+## Vrai pendant un geste à deux.
+func is_performing() -> bool:
+	return _performing
+
+
+## Fin du geste : on reprend ce qu'on faisait, sauf si une autre animation (act) l'a déjà
+## remplacé entre-temps.
+func _end_gesture() -> void:
+	if not _gesture_resume.is_empty():
+		act(_gesture_resume)
+
+
+## Vrai si la figure a un modèle (un personnage ou un animal) : sans lui, elle ne dessine rien.
+func has_model() -> bool:
+	return _model_frames != null
+
+
+## Le corps animé d'un nœud (son enfant « Figure »), ou null s'il n'en a pas ou si ce corps
+## est vide (un objet du monde dessiné par une image fixe garde une Figure vide).
+static func of(owner_node: Node) -> Figure:
+	var figure := owner_node.get_node_or_null(^"Figure") as Figure
+	return figure if figure != null and figure.has_model() else null
+
+
+## Vrai pendant un geste.
+func is_gesturing() -> bool:
+	return not _gesture_resume.is_empty()
+
+
+## Vrai si la figure est assise ou couchée.
+func is_seated() -> bool:
+	for prefix: String in SEATED_PREFIXES:
+		if String(action).begins_with(prefix):
+			return true
+	return false
 
 
 ## Vrai si ce modèle sait jouer cette animation (les enfants ont « peekaboo », pas les
 ## adultes ; les zébus « graze », pas les oiseaux).
 func can(new_action: StringName) -> bool:
-	return sprite_frames != null and sprite_frames.has_animation(StringName("%s_down" % new_action))
+	return _model_frames != null and _model_frames.has_animation(StringName("%s_down" % new_action))
 
 
-## Les animations d'un membre de la famille (lot 3).
+## Enfonce la figure de quelques pixels du dessin (dans l'eau jusqu'aux chevilles) : le corps
+## descend d'autant, et ce qui passe sous la surface n'est pas dessiné. 0 : hors de l'eau.
+func sink(depth: int) -> void:
+	_sunk = depth
+	material = null
+	if depth > 0:
+		var wade := ShaderMaterial.new()
+		wade.shader = WADE_SHADER
+		material = wade
+	_place_feet()
+
+
+## De combien de pixels du dessin la figure est enfoncée.
+func sunk_depth() -> int:
+	return _sunk
+
+
+## La direction (« down », « left »...) la plus proche d'un mouvement ou d'un regard. L'axe
+## le plus fort l'emporte : en diagonale, c'est le mouvement principal qui décide.
+static func facing_of(direction: Vector2) -> StringName:
+	if absf(direction.x) > absf(direction.y):
+		return &"right" if direction.x > 0.0 else &"left"
+	return &"down" if direction.y > 0.0 else &"up"
+
+
+## Les animations d'un personnage : la planche du lot 3 s'il en a une, sinon ses quatre
+## dessins fixes du lot 1.
 static func character_frames(key: String) -> SpriteFrames:
 	var path := _path_for(key, true)
 	if not _frames_cache.has(path):
-		var data := _read_json(CHARACTERS_DIR % [key, key + "_animations.json"])
-		var atlas: Texture2D = load(CHARACTERS_DIR % [key, key + "_atlas.png"])
-		_store(path, atlas, data)
+		# La clé peut contenir un dossier (« crowd/city_03 ») : les fichiers portent son nom seul.
+		var json_path := CHARACTERS_DIR % [key, key.get_file() + "_animations.json"]
+		if FileAccess.file_exists(json_path):
+			var atlas: Texture2D = load(CHARACTERS_DIR % [key, key.get_file() + "_atlas.png"])
+			_store(path, atlas, _read_json(json_path))
+		else:
+			_store_still(path, key)
 	return _frames_cache[path]
 
 
@@ -89,6 +228,28 @@ static func animal_frames(key: String) -> SpriteFrames:
 			push_error("Animal inconnu dans %s : « %s »" % [ANIMALS_JSON, key])
 		_store(path, load(ANIMAL_ATLAS % key) as Texture2D, data)
 	return _frames_cache[path]
+
+
+func _play(new_action: StringName, new_facing: StringName) -> void:
+	var animation_name := StringName("%s_%s" % [new_action, new_facing])
+	if _performing:
+		# Un geste à deux est en cours : on retient la demande pour la fin du geste.
+		if _model_frames != null and _model_frames.has_animation(animation_name):
+			action = new_action
+			facing = new_facing
+		return
+	if sprite_frames == null or not sprite_frames.has_animation(animation_name):
+		push_warning("Figure %s : pas d'animation « %s »" % [name, animation_name])
+		return
+	action = new_action
+	facing = new_facing
+	if animation != animation_name or not is_playing():
+		play(animation_name)
+
+
+## Les pieds (l'ancre) sur l'origine du nœud ; dans l'eau, le corps descend de _sunk pixels.
+func _place_feet() -> void:
+	offset = -_anchor + Vector2(0.0, _sunk)
 
 
 ## Le contenu d'un fichier JSON du lot, ou un dictionnaire vide (l'erreur s'affiche en rouge
@@ -114,17 +275,33 @@ static func _store(path: String, atlas: Texture2D, data: Dictionary) -> void:
 	_anchor_cache[path] = Vector2(float(anchor[0]), float(anchor[1]))
 	var animations: Dictionary = data.get("animations", {})
 	for action_name: String in animations:
-		var animation: Dictionary = animations[action_name]
-		var rows: Dictionary = animation.get("rows", {})
+		var animation_data: Dictionary = animations[action_name]
+		var rows: Dictionary = animation_data.get("rows", {})
 		for direction: String in rows:
 			var animation_name := StringName("%s_%s" % [action_name, direction])
 			frames.add_animation(animation_name)
-			frames.set_animation_speed(animation_name, float(animation.get("fps", 6)))
-			frames.set_animation_loop(animation_name, animation.get("loop", true) == true)
+			frames.set_animation_speed(animation_name, float(animation_data.get("fps", 6)))
+			frames.set_animation_loop(animation_name, animation_data.get("loop", true) == true)
 			var row := int(rows[direction])
-			for column: int in int(animation.get("frames", 1)):
+			for column: int in int(animation_data.get("frames", 1)):
 				var image := AtlasTexture.new()
 				image.atlas = atlas
 				image.region = Rect2(Vector2(column, row) * cell, cell)
 				frames.add_frame(animation_name, image)
+	_frames_cache[path] = frames
+
+
+## Un personnage du lot 1 sans planche : une animation « idle » d'une image par direction.
+static func _store_still(path: String, key: String) -> void:
+	var frames := SpriteFrames.new()
+	frames.remove_animation(&"default")
+	for direction: StringName in DIRECTIONS:
+		var image_path := CHARACTERS_DIR % [key, "%s_%s.png" % [key.get_file(), direction]]
+		if not ResourceLoader.exists(image_path):
+			push_error("Personnage inconnu : « %s » (ni planche, ni %s)" % [key, image_path])
+			continue
+		var animation_name := StringName("idle_%s" % direction)
+		frames.add_animation(animation_name)
+		frames.add_frame(animation_name, load(image_path) as Texture2D)
+	_anchor_cache[path] = PixelArt.FOOT_ANCHOR
 	_frames_cache[path] = frames

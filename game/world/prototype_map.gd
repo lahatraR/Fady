@@ -136,7 +136,7 @@ func _go_to_title_screen() -> void:
 func _on_world_object_interacted(_by: Player, object: WorldObject) -> void:
 	_current_object = object
 	_player.frozen = true
-	_hud.act_menu.open(object.display_name, object.available_options(_player))
+	_hud.act_menu.open(object.display_name, object.available_options(_player), object.portrait)
 
 
 func _on_act_chosen(option: ActOption) -> void:

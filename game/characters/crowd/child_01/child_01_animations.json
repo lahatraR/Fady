@@ -1,0 +1,206 @@
+{
+ "template": "child",
+ "cell": [
+  32,
+  32
+ ],
+ "anchor": [
+  16,
+  29
+ ],
+ "columns": 8,
+ "animations": {
+  "idle": {
+   "label": "Immobile (respiration)",
+   "fps": 4,
+   "loop": true,
+   "frames": 4,
+   "rows": {
+    "down": 0,
+    "left": 1,
+    "right": 2,
+    "up": 3
+   }
+  },
+  "walk": {
+   "label": "Marcher",
+   "fps": 10,
+   "loop": true,
+   "frames": 6,
+   "rows": {
+    "down": 4,
+    "left": 5,
+    "right": 6,
+    "up": 7
+   }
+  },
+  "run": {
+   "label": "Courir",
+   "fps": 14,
+   "loop": true,
+   "frames": 6,
+   "rows": {
+    "down": 8,
+    "left": 9,
+    "right": 10,
+    "up": 11
+   }
+  },
+  "talk": {
+   "label": "Parler avec les mains",
+   "fps": 8,
+   "loop": true,
+   "frames": 6,
+   "rows": {
+    "down": 12,
+    "left": 13,
+    "right": 14,
+    "up": 15
+   }
+  },
+  "sit_chair": {
+   "label": "Assis : chaise ou banc",
+   "fps": 3,
+   "loop": true,
+   "frames": 4,
+   "rows": {
+    "down": 16,
+    "left": 17,
+    "right": 18,
+    "up": 19
+   }
+  },
+  "sit_mat": {
+   "label": "Assis sur la natte",
+   "fps": 3,
+   "loop": true,
+   "frames": 4,
+   "rows": {
+    "down": 20,
+    "left": 21,
+    "right": 22,
+    "up": 23
+   }
+  },
+  "queue": {
+   "label": "Faire la queue, impatient",
+   "fps": 6,
+   "loop": true,
+   "frames": 6,
+   "rows": {
+    "down": 24,
+    "left": 25,
+    "right": 26,
+    "up": 27
+   }
+  },
+  "phone": {
+   "label": "Téléphoner",
+   "fps": 6,
+   "loop": true,
+   "frames": 6,
+   "rows": {
+    "down": 28,
+    "left": 29,
+    "right": 30,
+    "up": 31
+   }
+  },
+  "wave": {
+   "label": "Saluer de la main",
+   "fps": 10,
+   "loop": true,
+   "frames": 6,
+   "rows": {
+    "down": 32,
+    "left": 33,
+    "right": 34,
+    "up": 35
+   }
+  },
+  "laugh": {
+   "label": "Rire",
+   "fps": 10,
+   "loop": true,
+   "frames": 6,
+   "rows": {
+    "down": 36,
+    "left": 37,
+    "right": 38,
+    "up": 39
+   }
+  },
+  "cry": {
+   "label": "Pleurer",
+   "fps": 6,
+   "loop": true,
+   "frames": 6,
+   "rows": {
+    "down": 40,
+    "left": 41,
+    "right": 42,
+    "up": 43
+   }
+  },
+  "sleep_sit": {
+   "label": "Dormir assis",
+   "fps": 2,
+   "loop": true,
+   "frames": 4,
+   "rows": {
+    "down": 44,
+    "left": 45,
+    "right": 46,
+    "up": 47
+   }
+  },
+  "play_ball": {
+   "label": "Jouer au ballon",
+   "fps": 10,
+   "loop": true,
+   "frames": 6,
+   "rows": {
+    "down": 48,
+    "left": 49,
+    "right": 50,
+    "up": 51
+   }
+  },
+  "hide": {
+   "label": "Se cacher derrière un adulte (regarder dehors)",
+   "fps": 4,
+   "loop": true,
+   "frames": 6,
+   "rows": {
+    "down": 52,
+    "left": 53,
+    "right": 54,
+    "up": 55
+   }
+  },
+  "peekaboo": {
+   "label": "Faire coucou",
+   "fps": 4,
+   "loop": true,
+   "frames": 4,
+   "rows": {
+    "down": 56,
+    "left": 57,
+    "right": 58,
+    "up": 59
+   }
+  }
+ },
+ "layer_order": [
+  "acc_*_back",
+  "body_skin*",
+  "bottom_*",
+  "shoes_*",
+  "top_*",
+  "acc_*",
+  "hair_*",
+  "props_tools"
+ ],
+ "character": "child_01",
+ "name": "Passant"
+}

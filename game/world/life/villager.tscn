@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/life/villager.gd" id="1_villager"]
+[ext_resource type="Script" path="res://world/life/figure.gd" id="2_figure"]
+[ext_resource type="Script" path="res://world/life/wanderer.gd" id="3_wanderer"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_reach"]
+radius = 70.0
+
+[node name="Villager" type="Area2D"]
+script = ExtResource("1_villager")
+
+[node name="Figure" type="AnimatedSprite2D" parent="."]
+script = ExtResource("2_figure")
+
+[node name="Name" type="Label" parent="."]
+offset_left = -120.0
+offset_top = -88.0
+offset_right = 120.0
+offset_bottom = -64.0
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+
+[node name="Reach" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_reach")
+
+[node name="Wander" type="Node" parent="."]
+script = ExtResource("3_wanderer")

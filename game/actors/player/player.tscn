@@ -1,10 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://actors/player/player.gd" id="1_player"]
-[ext_resource type="Texture2D" path="res://art/characters/player_down.png" id="2_down"]
-[ext_resource type="Texture2D" path="res://art/characters/player_up.png" id="3_up"]
-[ext_resource type="Texture2D" path="res://art/characters/player_left.png" id="4_left"]
-[ext_resource type="Texture2D" path="res://art/characters/player_right.png" id="5_right"]
+[ext_resource type="Script" path="res://world/life/figure.gd" id="2_figure"]
 [ext_resource type="Script" path="res://world/effects/whistle_notes.gd" id="7_notes"]
 [ext_resource type="PackedScene" path="res://world/life/speech_bubble.tscn" id="8_bubble"]
 [ext_resource type="Script" path="res://world/effects/splash.gd" id="9_splash"]
@@ -15,12 +12,9 @@ size = Vector2(16, 10)
 [node name="Player" type="CharacterBody2D"]
 motion_mode = 1
 script = ExtResource("1_player")
-sprite_down = ExtResource("2_down")
-sprite_up = ExtResource("3_up")
-sprite_left = ExtResource("4_left")
-sprite_right = ExtResource("5_right")
 
-[node name="Sprite" type="Sprite2D" parent="."]
+[node name="Figure" type="AnimatedSprite2D" parent="."]
+script = ExtResource("2_figure")
 
 [node name="Feet" type="CollisionShape2D" parent="."]
 position = Vector2(0, -5)

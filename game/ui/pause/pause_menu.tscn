@@ -94,6 +94,14 @@ layout_mode = 2
 text = "Carnet"
 icon = ExtResource("6_book")
 
+[node name="SkipButton" type="Button" parent="MenuPanel/Choices/Layout"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "Passer le prologue"
+icon = ExtResource("3_play")
+
 [node name="TitleButton" type="Button" parent="MenuPanel/Choices/Layout"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 40)

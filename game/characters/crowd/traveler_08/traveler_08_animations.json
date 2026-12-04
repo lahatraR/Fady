@@ -1,0 +1,314 @@
+{
+ "template": "adult_slim",
+ "cell": [
+  32,
+  32
+ ],
+ "anchor": [
+  16,
+  29
+ ],
+ "columns": 8,
+ "animations": {
+  "idle": {
+   "label": "Immobile (respiration)",
+   "fps": 4,
+   "loop": true,
+   "frames": 4,
+   "rows": {
+    "down": 0,
+    "left": 1,
+    "right": 2,
+    "up": 3
+   }
+  },
+  "walk": {
+   "label": "Marcher",
+   "fps": 10,
+   "loop": true,
+   "frames": 6,
+   "rows": {
+    "down": 4,
+    "left": 5,
+    "right": 6,
+    "up": 7
+   }
+  },
+  "run": {
+   "label": "Courir",
+   "fps": 14,
+   "loop": true,
+   "frames": 6,
+   "rows": {
+    "down": 8,
+    "left": 9,
+    "right": 10,
+    "up": 11
+   }
+  },
+  "talk": {
+   "label": "Parler avec les mains",
+   "fps": 8,
+   "loop": true,
+   "frames": 6,
+   "rows": {
+    "down": 12,
+    "left": 13,
+    "right": 14,
+    "up": 15
+   }
+  },
+  "sit_chair": {
+   "label": "Assis : chaise ou banc",
+   "fps": 3,
+   "loop": true,
+   "frames": 4,
+   "rows": {
+    "down": 16,
+    "left": 17,
+    "right": 18,
+    "up": 19
+   }
+  },
+  "sit_mat": {
+   "label": "Assis sur la natte",
+   "fps": 3,
+   "loop": true,
+   "frames": 4,
+   "rows": {
+    "down": 20,
+    "left": 21,
+    "right": 22,
+    "up": 23
+   }
+  },
+  "queue": {
+   "label": "Faire la queue, impatient",
+   "fps": 6,
+   "loop": true,
+   "frames": 6,
+   "rows": {
+    "down": 24,
+    "left": 25,
+    "right": 26,
+    "up": 27
+   }
+  },
+  "phone": {
+   "label": "Téléphoner",
+   "fps": 6,
+   "loop": true,
+   "frames": 6,
+   "rows": {
+    "down": 28,
+    "left": 29,
+    "right": 30,
+    "up": 31
+   }
+  },
+  "wave": {
+   "label": "Saluer de la main",
+   "fps": 10,
+   "loop": true,
+   "frames": 6,
+   "rows": {
+    "down": 32,
+    "left": 33,
+    "right": 34,
+    "up": 35
+   }
+  },
+  "laugh": {
+   "label": "Rire",
+   "fps": 10,
+   "loop": true,
+   "frames": 6,
+   "rows": {
+    "down": 36,
+    "left": 37,
+    "right": 38,
+    "up": 39
+   }
+  },
+  "cry": {
+   "label": "Pleurer",
+   "fps": 6,
+   "loop": true,
+   "frames": 6,
+   "rows": {
+    "down": 40,
+    "left": 41,
+    "right": 42,
+    "up": 43
+   }
+  },
+  "sleep_sit": {
+   "label": "Dormir assis",
+   "fps": 2,
+   "loop": true,
+   "frames": 4,
+   "rows": {
+    "down": 44,
+    "left": 45,
+    "right": 46,
+    "up": 47
+   }
+  },
+  "carry_head": {
+   "label": "Porter un panier sur la tête",
+   "fps": 10,
+   "loop": true,
+   "frames": 6,
+   "rows": {
+    "down": 48,
+    "left": 49,
+    "right": 50,
+    "up": 51
+   }
+  },
+  "carry_baby": {
+   "label": "Porter un bébé dans le dos",
+   "fps": 10,
+   "loop": true,
+   "frames": 6,
+   "rows": {
+    "down": 52,
+    "left": 53,
+    "right": 54,
+    "up": 55
+   }
+  },
+  "carry_suitcase": {
+   "label": "Tirer une valise",
+   "fps": 10,
+   "loop": true,
+   "frames": 6,
+   "rows": {
+    "down": 56,
+    "left": 57,
+    "right": 58,
+    "up": 59
+   }
+  },
+  "carry_sack": {
+   "label": "Sac de riz sur l’épaule",
+   "fps": 8,
+   "loop": true,
+   "frames": 6,
+   "rows": {
+    "down": 60,
+    "left": 61,
+    "right": 62,
+    "up": 63
+   }
+  },
+  "pound_rice": {
+   "label": "Piler le riz (mortier à part)",
+   "fps": 8,
+   "loop": true,
+   "frames": 6,
+   "rows": {
+    "down": 64,
+    "left": 65,
+    "right": 66,
+    "up": 67
+   }
+  },
+  "stir_pot": {
+   "label": "Remuer une marmite (marmite à part)",
+   "fps": 6,
+   "loop": true,
+   "frames": 4,
+   "rows": {
+    "down": 68,
+    "left": 69,
+    "right": 70,
+    "up": 71
+   }
+  },
+  "draw_water": {
+   "label": "Puiser de l’eau (puits à part)",
+   "fps": 6,
+   "loop": true,
+   "frames": 4,
+   "rows": {
+    "down": 72,
+    "left": 73,
+    "right": 74,
+    "up": 75
+   }
+  },
+  "dig_angady": {
+   "label": "Bêcher avec l’angady",
+   "fps": 6,
+   "loop": true,
+   "frames": 4,
+   "rows": {
+    "down": 76,
+    "left": 77,
+    "right": 78,
+    "up": 79
+   }
+  },
+  "herd": {
+   "label": "Garder les zébus",
+   "fps": 8,
+   "loop": true,
+   "frames": 6,
+   "rows": {
+    "down": 80,
+    "left": 81,
+    "right": 82,
+    "up": 83
+   }
+  },
+  "sell": {
+   "label": "Vendre derrière un étal",
+   "fps": 6,
+   "loop": true,
+   "frames": 6,
+   "rows": {
+    "down": 84,
+    "left": 85,
+    "right": 86,
+    "up": 87
+   }
+  },
+  "load_roof": {
+   "label": "Charger un toit de minibus",
+   "fps": 8,
+   "loop": true,
+   "frames": 6,
+   "rows": {
+    "down": 88,
+    "left": 89,
+    "right": 90,
+    "up": 91
+   }
+  },
+  "push_cart": {
+   "label": "Pousser une charrette (charrette à part)",
+   "fps": 8,
+   "loop": true,
+   "frames": 6,
+   "rows": {
+    "down": 92,
+    "left": 93,
+    "right": 94,
+    "up": 95
+   }
+  }
+ },
+ "layer_order": [
+  "acc_*_back",
+  "body_skin*",
+  "bottom_*",
+  "shoes_*",
+  "top_*",
+  "acc_*",
+  "hair_*",
+  "props_tools"
+ ],
+ "character": "traveler_08",
+ "name": "Passant"
+}

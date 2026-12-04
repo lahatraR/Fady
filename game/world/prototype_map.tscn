@@ -12,20 +12,13 @@
 [ext_resource type="Script" path="res://world/clue_prop.gd" id="10_clue_prop"]
 [ext_resource type="PackedScene" path="res://world/effects/screen_effects.tscn" id="11_screen_effects"]
 [ext_resource type="PackedScene" path="res://world/effects/fireflies.tscn" id="12_fireflies"]
-[ext_resource type="Texture2D" path="res://art/ground/ground_village.png" id="t_ground_village"]
 [ext_resource type="Texture2D" path="res://art/ground/ground_forest.png" id="t_ground_forest"]
 [ext_resource type="Texture2D" path="res://art/ground/ground_sacred.png" id="t_ground_sacred"]
 [ext_resource type="Texture2D" path="res://art/ground/water.png" id="t_water"]
-[ext_resource type="Texture2D" path="res://art/characters/ombiasy.png" id="t_ombiasy"]
-[ext_resource type="Texture2D" path="res://art/characters/elder.png" id="t_elder"]
-[ext_resource type="Texture2D" path="res://art/characters/villager.png" id="t_villager"]
 [ext_resource type="Texture2D" path="res://art/characters/lemur.png" id="t_lemur"]
 [ext_resource type="Texture2D" path="res://art/characters/fosa.png" id="t_fosa"]
-[ext_resource type="Texture2D" path="res://art/objects/tomb.png" id="t_tomb"]
-[ext_resource type="Texture2D" path="res://art/objects/field.png" id="t_field"]
 [ext_resource type="Texture2D" path="res://art/objects/hive.png" id="t_hive"]
 [ext_resource type="Texture2D" path="res://art/objects/altar.png" id="t_altar"]
-[ext_resource type="Texture2D" path="res://art/objects/house.png" id="t_house"]
 [ext_resource type="Texture2D" path="res://art/objects/tree.png" id="t_tree"]
 [ext_resource type="Texture2D" path="res://art/objects/tree_giant.png" id="t_tree_giant"]
 [ext_resource type="Texture2D" path="res://art/objects/fern.png" id="t_fern"]
@@ -39,6 +32,25 @@
 [ext_resource type="Script" path="res://audio/ambience.gd" id="17_ambience"]
 [ext_resource type="Script" path="res://world/effects/footprints.gd" id="18_footprints"]
 [ext_resource type="Script" path="res://world/life/narration_cues.gd" id="19_narration_cues"]
+[ext_resource type="PackedScene" path="res://world/life/villager.tscn" id="20_villager"]
+[ext_resource type="PackedScene" path="res://world/life/animal.tscn" id="21_animal"]
+[ext_resource type="Script" path="res://world/life/figure.gd" id="22_figure"]
+[ext_resource type="Texture2D" path="res://characters/great_uncle/great_uncle_portrait_neutral.png" id="t_portrait_elder"]
+[ext_resource type="Texture2D" path="res://art/places/props/prop_family_house.png" id="t_family_house"]
+[ext_resource type="Texture2D" path="res://art/places/props/prop_granary.png" id="t_granary"]
+[ext_resource type="Texture2D" path="res://art/places/props/prop_well.png" id="t_well"]
+[ext_resource type="Texture2D" path="res://art/places/props/prop_outdoor_kitchen.png" id="t_outdoor_kitchen"]
+[ext_resource type="Texture2D" path="res://art/places/props/prop_mat.png" id="t_mat"]
+[ext_resource type="Texture2D" path="res://art/places/props/prop_mortar.png" id="t_mortar"]
+[ext_resource type="Texture2D" path="res://art/places/props/prop_bench.png" id="t_bench"]
+[ext_resource type="Texture2D" path="res://art/places/props/prop_tomb_on_hill.png" id="t_tomb_on_hill"]
+[ext_resource type="Texture2D" path="res://art/places/props/prop_grocery.png" id="t_grocery"]
+[ext_resource type="Texture2D" path="res://art/places/props/prop_brick_house.png" id="t_brick_house"]
+[ext_resource type="Texture2D" path="res://art/places/props/prop_ravinala.png" id="t_ravinala"]
+[ext_resource type="Texture2D" path="res://art/ground/tile_grass.png" id="t_tile_grass"]
+[ext_resource type="Texture2D" path="res://art/ground/tile_courtyard_earth.png" id="t_tile_courtyard_earth"]
+[ext_resource type="Texture2D" path="res://art/ground/tile_mud_path.png" id="t_tile_mud_path"]
+[ext_resource type="Texture2D" path="res://art/ground/tile_paddy.png" id="t_tile_paddy"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_river"]
 size = Vector2(60, 1000)
@@ -229,15 +241,59 @@ offset_right = 285.0
 offset_bottom = 500.0
 scale = Vector2(2, 2)
 mouse_filter = 2
-texture = ExtResource("t_ground_village")
+texture = ExtResource("t_tile_grass")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="Courtyard" type="TextureRect" parent="Ground"]
+offset_left = 20.0
+offset_top = 220.0
+offset_right = 210.0
+offset_bottom = 350.0
+scale = Vector2(2, 2)
+mouse_filter = 2
+texture = ExtResource("t_tile_courtyard_earth")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="PathToFields" type="TextureRect" parent="Ground"]
+offset_left = 290.0
+offset_top = 476.0
+offset_right = 314.0
+offset_bottom = 618.0
+scale = Vector2(2, 2)
+mouse_filter = 2
+texture = ExtResource("t_tile_mud_path")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="PathToRiver" type="TextureRect" parent="Ground"]
+offset_left = 338.0
+offset_top = 612.0
+offset_right = 449.0
+offset_bottom = 632.0
+scale = Vector2(2, 2)
+mouse_filter = 2
+texture = ExtResource("t_tile_mud_path")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="Paddy" type="TextureRect" parent="Ground"]
+offset_left = 330.0
+offset_top = 740.0
+offset_right = 440.0
+offset_bottom = 800.0
+scale = Vector2(2, 2)
+mouse_filter = 2
+texture = ExtResource("t_tile_paddy")
 expand_mode = 1
 stretch_mode = 1
 
 [node name="VillageName" type="Label" parent="Ground"]
-offset_left = 40.0
-offset_top = 64.0
-offset_right = 300.0
-offset_bottom = 100.0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 284.0
+offset_bottom = 60.0
 theme_override_colors/font_color = Color(0.953, 0.902, 0.784, 0.6)
 theme_override_font_sizes/font_size = 22
 text = "Village"
@@ -267,6 +323,18 @@ offset_bottom = 100.0
 theme_override_colors/font_color = Color(0.953, 0.902, 0.784, 0.6)
 theme_override_font_sizes/font_size = 22
 text = "Forêt de l'Est"
+
+[node name="Rugs" type="Node2D" parent="Ground"]
+
+[node name="GrandmaMat" parent="Ground/Rugs" instance=ExtResource("9_decor")]
+position = Vector2(190, 336)
+texture = ExtResource("t_mat")
+footprint = Vector2(0, 0)
+
+[node name="CourtyardMat" parent="Ground/Rugs" instance=ExtResource("9_decor")]
+position = Vector2(250, 420)
+texture = ExtResource("t_mat")
+footprint = Vector2(0, 0)
 
 [node name="River" type="Area2D" parent="." groups=["water"]]
 position = Vector2(600, 500)
@@ -325,11 +393,9 @@ prompt = "E : consulter le sikidy"
 prompt_label = NodePath("Prompt")
 name_label = NodePath("Name")
 
-[node name="Sprite" type="Sprite2D" parent="World/Ombiasy"]
-scale = Vector2(2, 2)
-texture = ExtResource("t_ombiasy")
-centered = false
-offset = Vector2(-16, -29)
+[node name="Figure" type="AnimatedSprite2D" parent="World/Ombiasy"]
+script = ExtResource("22_figure")
+character = "ombiasy"
 
 [node name="Name" type="Label" parent="World/Ombiasy"]
 offset_left = -60.0
@@ -389,7 +455,7 @@ y_sort_enabled = true
 position = Vector2(470, 170)
 subject = &"tomb"
 display_name = "Tombeau"
-texture = ExtResource("t_tomb")
+texture = ExtResource("t_tomb_on_hill")
 color = Color(0.75, 0.75, 0.75, 1)
 options = Array[ExtResource("8_act_option")]([SubResource("ActOption_tomb_observe"), SubResource("ActOption_tomb_point"), SubResource("ActOption_tomb_touch"), SubResource("ActOption_tomb_offer")])
 
@@ -397,7 +463,8 @@ options = Array[ExtResource("8_act_option")]([SubResource("ActOption_tomb_observ
 position = Vector2(140, 760)
 subject = &"elder"
 display_name = "Ancien"
-texture = ExtResource("t_elder")
+character = "great_uncle"
+portrait = ExtResource("t_portrait_elder")
 color = Color(0.9, 0.6, 0.4, 1)
 options = Array[ExtResource("8_act_option")]([SubResource("ActOption_elder_listen"), SubResource("ActOption_elder_interrupt"), SubResource("ActOption_elder_give"), SubResource("ActOption_elder_give_left")])
 
@@ -405,7 +472,7 @@ options = Array[ExtResource("8_act_option")]([SubResource("ActOption_elder_liste
 position = Vector2(420, 820)
 subject = &"field"
 display_name = "Rizière"
-texture = ExtResource("t_field")
+part_of_scenery = true
 color = Color(0.6, 0.8, 0.3, 1)
 options = Array[ExtResource("8_act_option")]([SubResource("ActOption_field_observe"), SubResource("ActOption_field_dig")])
 
@@ -465,7 +532,7 @@ options = Array[ExtResource("8_act_option")]([SubResource("ActOption_forest_edge
 [node name="VillageSquare" parent="World/Objects" instance=ExtResource("7_world_object")]
 position = Vector2(330, 560)
 display_name = "Place du village"
-texture = ExtResource("t_villager")
+character = "cousin_fara"
 color = Color(0.7, 0.6, 0.45, 1)
 options = Array[ExtResource("8_act_option")]([SubResource("ActOption_square_observe")])
 
@@ -515,23 +582,75 @@ voice_notes = Vector2i(2, 3)
 [node name="Decor" type="Node2D" parent="World"]
 y_sort_enabled = true
 
-[node name="HouseA" parent="World/Decor" instance=ExtResource("9_decor")]
-position = Vector2(80, 260)
-texture = ExtResource("t_house")
-pixel_scale = 3
-footprint = Vector2(24, 8)
+[node name="FamilyHouse" parent="World/Decor" instance=ExtResource("9_decor")]
+position = Vector2(170, 230)
+texture = ExtResource("t_family_house")
+footprint = Vector2(124, 10)
 
-[node name="HouseB" parent="World/Decor" instance=ExtResource("9_decor")]
-position = Vector2(195, 240)
-texture = ExtResource("t_house")
-pixel_scale = 3
-footprint = Vector2(24, 8)
+[node name="Granary" parent="World/Decor" instance=ExtResource("9_decor")]
+position = Vector2(350, 215)
+texture = ExtResource("t_granary")
+footprint = Vector2(20, 6)
 
-[node name="HouseC" parent="World/Decor" instance=ExtResource("9_decor")]
-position = Vector2(470, 975)
-texture = ExtResource("t_house")
-pixel_scale = 3
-footprint = Vector2(24, 8)
+[node name="OutdoorKitchen" parent="World/Decor" instance=ExtResource("9_decor")]
+position = Vector2(90, 330)
+texture = ExtResource("t_outdoor_kitchen")
+footprint = Vector2(46, 8)
+
+[node name="Well" parent="World/Decor" instance=ExtResource("9_decor")]
+position = Vector2(450, 330)
+texture = ExtResource("t_well")
+footprint = Vector2(20, 8)
+
+[node name="Mortar" parent="World/Decor" instance=ExtResource("9_decor")]
+position = Vector2(60, 452)
+texture = ExtResource("t_mortar")
+footprint = Vector2(10, 4)
+
+[node name="Bench" parent="World/Decor" instance=ExtResource("9_decor")]
+position = Vector2(250, 470)
+texture = ExtResource("t_bench")
+footprint = Vector2(0, 0)
+
+[node name="Grocery" parent="World/Decor" instance=ExtResource("9_decor")]
+position = Vector2(460, 470)
+texture = ExtResource("t_grocery")
+footprint = Vector2(52, 8)
+
+[node name="BrickHouse" parent="World/Decor" instance=ExtResource("9_decor")]
+position = Vector2(470, 990)
+texture = ExtResource("t_brick_house")
+footprint = Vector2(60, 10)
+
+[node name="RavinalaA" parent="World/Decor" instance=ExtResource("9_decor")]
+sways_in_wind = true
+position = Vector2(760, 470)
+texture = ExtResource("t_ravinala")
+footprint = Vector2(6, 4)
+
+[node name="RavinalaB" parent="World/Decor" instance=ExtResource("9_decor")]
+sways_in_wind = true
+position = Vector2(900, 560)
+texture = ExtResource("t_ravinala")
+footprint = Vector2(6, 4)
+
+[node name="RavinalaC" parent="World/Decor" instance=ExtResource("9_decor")]
+sways_in_wind = true
+position = Vector2(1080, 300)
+texture = ExtResource("t_ravinala")
+footprint = Vector2(6, 4)
+
+[node name="RavinalaD" parent="World/Decor" instance=ExtResource("9_decor")]
+sways_in_wind = true
+position = Vector2(1460, 330)
+texture = ExtResource("t_ravinala")
+footprint = Vector2(6, 4)
+
+[node name="RavinalaE" parent="World/Decor" instance=ExtResource("9_decor")]
+sways_in_wind = true
+position = Vector2(700, 780)
+texture = ExtResource("t_ravinala")
+footprint = Vector2(6, 4)
 
 [node name="VillageTreeA" parent="World/Decor" instance=ExtResource("9_decor")]
 sways_in_wind = true
@@ -542,7 +661,7 @@ footprint = Vector2(6, 4)
 
 [node name="VillageTreeB" parent="World/Decor" instance=ExtResource("9_decor")]
 sways_in_wind = true
-position = Vector2(520, 420)
+position = Vector2(545, 270)
 texture = ExtResource("t_tree")
 pixel_scale = 3
 footprint = Vector2(6, 4)
@@ -652,6 +771,201 @@ sways_in_wind = true
 position = Vector2(1560, 520)
 texture = ExtResource("t_fern")
 footprint = Vector2(0, 0)
+
+[node name="Family" type="Node2D" parent="World"]
+y_sort_enabled = true
+
+[node name="BebeSoa" parent="World/Family" instance=ExtResource("20_villager")]
+position = Vector2(190, 326)
+character = "grandma_soa"
+display_name = "Bebe Soa"
+relation = "ta grand-mère"
+voice = &"grandma"
+voice_notes = Vector2i(0, 1)
+rest_action = &"sit_mat"
+greet_gesture = &""
+
+[node name="Mother" parent="World/Family" instance=ExtResource("20_villager")]
+position = Vector2(62, 366)
+character = "mother"
+display_name = "Maman"
+voice = &"family"
+voice_notes = Vector2i(1, 2)
+rest_action = &"talk"
+facing = &"right"
+
+[node name="Voahangy" parent="World/Family" instance=ExtResource("20_villager")]
+position = Vector2(104, 368)
+character = "aunt_voahangy"
+display_name = "Nenitoa Voahangy"
+relation = "ta tante"
+voice = &"family"
+voice_notes = Vector2i(1, 2)
+rest_action = &"idle"
+facing = &"left"
+
+[node name="Nirina" parent="World/Family" instance=ExtResource("20_villager")]
+position = Vector2(418, 352)
+character = "sister_nirina"
+display_name = "Nirina"
+relation = "ta sœur"
+voice = &"family"
+voice_notes = Vector2i(2, 3)
+radius = 30.0
+speed = 16.0
+
+[node name="Mamy" parent="World/Family" instance=ExtResource("20_villager")]
+position = Vector2(250, 478)
+character = "brother_mamy"
+display_name = "Mamy"
+relation = "ton frère"
+voice = &"family"
+voice_notes = Vector2i(1, 2)
+rest_action = &"sit_chair"
+greet_gesture = &""
+
+[node name="Haja" parent="World/Family" instance=ExtResource("20_villager")]
+position = Vector2(110, 600)
+character = "uncle_haja"
+display_name = "Dadatoa Haja"
+relation = "ton oncle"
+voice = &"family"
+voice_notes = Vector2i(0, 1)
+radius = 60.0
+speed = 22.0
+
+[node name="Toky" parent="World/Family" instance=ExtResource("20_villager")]
+position = Vector2(330, 268)
+character = "cousin_toky"
+display_name = "Toky"
+relation = "ton cousin"
+rest_action = &"phone"
+greet_gesture = &"wave"
+
+[node name="Kanto" parent="World/Family" instance=ExtResource("20_villager")]
+position = Vector2(230, 580)
+character = "niece_kanto"
+display_name = "Kanto"
+relation = "ta nièce"
+voice = &"child"
+voice_notes = Vector2i(3, 4)
+walk_action = &"run"
+greet_gesture = &"peekaboo"
+radius = 90.0
+speed = 70.0
+
+[node name="Tsiry" parent="World/Family" instance=ExtResource("20_villager")]
+position = Vector2(320, 650)
+character = "nephew_tsiry"
+display_name = "Tsiry"
+relation = "ton neveu"
+voice = &"child"
+voice_notes = Vector2i(3, 4)
+walk_action = &"run"
+greet_gesture = &"peekaboo"
+radius = 90.0
+speed = 64.0
+
+[node name="Grocer" parent="World/Family" instance=ExtResource("20_villager")]
+position = Vector2(440, 496)
+character = "grocer"
+display_name = "L'épicier"
+voice = &"villager"
+voice_notes = Vector2i(1, 2)
+greet_gesture = &""
+
+[node name="Animals" type="Node2D" parent="World"]
+y_sort_enabled = true
+
+[node name="ZebuA" parent="World/Animals" instance=ExtResource("21_animal")]
+position = Vector2(200, 870)
+animal = "zebu_peau1"
+rest_action = &"graze"
+walk_action = &"walk"
+radius = 30.0
+speed = 10.0
+facing = &"right"
+
+[node name="ZebuB" parent="World/Animals" instance=ExtResource("21_animal")]
+position = Vector2(90, 910)
+animal = "zebu_blanc"
+rest_action = &"graze"
+walk_action = &"walk"
+radius = 30.0
+speed = 10.0
+facing = &"left"
+
+[node name="ChickenA" parent="World/Animals" instance=ExtResource("21_animal")]
+position = Vector2(250, 380)
+animal = "chicken_laterite"
+rest_action = &"peck"
+walk_action = &"walk"
+radius = 50.0
+speed = 16.0
+facing = &"down"
+
+[node name="ChickenB" parent="World/Animals" instance=ExtResource("21_animal")]
+position = Vector2(340, 410)
+animal = "chicken_blanc"
+rest_action = &"peck"
+walk_action = &"walk"
+radius = 50.0
+speed = 16.0
+facing = &"down"
+
+[node name="ChickenC" parent="World/Animals" instance=ExtResource("21_animal")]
+position = Vector2(130, 500)
+animal = "chicken_peau1"
+rest_action = &"peck"
+walk_action = &"walk"
+radius = 40.0
+speed = 16.0
+facing = &"down"
+
+[node name="ChickenD" parent="World/Animals" instance=ExtResource("21_animal")]
+position = Vector2(390, 660)
+animal = "chicken_paille"
+rest_action = &"peck"
+walk_action = &"walk"
+radius = 40.0
+speed = 16.0
+facing = &"down"
+
+[node name="Dog" parent="World/Animals" instance=ExtResource("21_animal")]
+position = Vector2(360, 470)
+animal = "dog_taxi"
+rest_action = &"sit"
+walk_action = &"walk"
+radius = 50.0
+speed = 34.0
+facing = &"down"
+
+[node name="Cat" parent="World/Animals" instance=ExtResource("21_animal")]
+position = Vector2(214, 244)
+animal = "cat_paille"
+rest_action = &"sit"
+walk_action = &"walk"
+radius = 0.0
+speed = 0.0
+facing = &"down"
+
+[node name="DuckA" parent="World/Animals" instance=ExtResource("21_animal")]
+position = Vector2(600, 300)
+animal = "duck_blanc"
+rest_action = &"swim"
+walk_action = &"swim"
+radius = 22.0
+speed = 10.0
+facing = &"down"
+
+[node name="DuckB" parent="World/Animals" instance=ExtResource("21_animal")]
+position = Vector2(598, 770)
+animal = "duck_bois"
+rest_action = &"swim"
+walk_action = &"swim"
+radius = 22.0
+speed = 10.0
+facing = &"down"
 
 [node name="Props" type="Node2D" parent="World"]
 y_sort_enabled = true

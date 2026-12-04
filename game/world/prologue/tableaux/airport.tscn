@@ -1,0 +1,132 @@
+[gd_scene format=3]
+
+[ext_resource type="AudioStream" path="res://audio/ambience/day.ogg" id="1_day"]
+[ext_resource type="Script" path="res://world/prologue/tableaux/airport.gd" id="2_airport"]
+[ext_resource type="Script" path="res://world/life/crowd_group.gd" id="3_crowd_group"]
+[ext_resource type="Script" path="res://world/life/crowd_flow.gd" id="4_crowd_flow"]
+[ext_resource type="Script" path="res://world/life/crowd.gd" id="5_crowd"]
+[ext_resource type="PackedScene" path="res://world/prologue/spot.tscn" id="6_spot"]
+[ext_resource type="Script" path="res://world/prologue/exit_zone.gd" id="7_exit_zone"]
+[ext_resource type="PackedScene" path="res://world/life/villager.tscn" id="8_villager"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("3_crowd_group")
+area = Rect2(48, 200, 250, 180)
+count = 12
+styles = Array[StringName]([&"traveler", &"city"])
+actions = Array[StringName]([&"queue"])
+facings = Array[StringName]([&"up"])
+spacing = Vector2(26, 18)
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("3_crowd_group")
+area = Rect2(420, 186, 300, 36)
+count = 7
+styles = Array[StringName]([&"traveler"])
+actions = Array[StringName]([&"idle", &"phone"])
+facings = Array[StringName]([&"down"])
+spacing = Vector2(24, 12)
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("3_crowd_group")
+area = Rect2(330, 250, 56, 120)
+count = 3
+styles = Array[StringName]([&"traveler"])
+actions = Array[StringName]([&"idle"])
+facings = Array[StringName]([&"right"])
+spacing = Vector2(24, 12)
+
+[sub_resource type="Resource" id="Resource_4"]
+script = ExtResource("3_crowd_group")
+area = Rect2(750, 250, 60, 120)
+count = 3
+styles = Array[StringName]([&"traveler"])
+actions = Array[StringName]([&"idle", &"phone"])
+facings = Array[StringName]([&"left"])
+spacing = Vector2(24, 12)
+
+[sub_resource type="Resource" id="Resource_5"]
+script = ExtResource("3_crowd_group")
+area = Rect2(640, 402, 90, 44)
+count = 3
+styles = Array[StringName]([&"traveler"])
+actions = Array[StringName]([&"idle"])
+facings = Array[StringName]([&"up"])
+spacing = Vector2(24, 12)
+
+[sub_resource type="Resource" id="Resource_6"]
+script = ExtResource("3_crowd_group")
+area = Rect2(944, 130, 180, 190)
+count = 9
+styles = Array[StringName]([&"city", &"elder", &"child"])
+actions = Array[StringName]([&"idle", &"wave", &"phone"])
+facings = Array[StringName]([&"left"])
+spacing = Vector2(24, 12)
+
+[sub_resource type="Resource" id="Resource_7"]
+script = ExtResource("3_crowd_group")
+area = Rect2(944, 500, 180, 120)
+count = 6
+styles = Array[StringName]([&"city", &"teen"])
+actions = Array[StringName]([&"idle", &"phone"])
+facings = Array[StringName]([&"left"])
+spacing = Vector2(24, 12)
+
+[sub_resource type="Resource" id="Resource_8"]
+script = ExtResource("4_crowd_flow")
+from = Vector2(600, 470)
+to = Vector2(1190, 420)
+spread = 30.0
+interval = Vector2(4, 8)
+speed = Vector2(40, 55)
+styles = Array[StringName]([&"traveler"])
+action = &"carry_suitcase"
+prefill = true
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_9"]
+size = Vector2(36, 110)
+
+[node name="Airport" type="Node2D"]
+script = ExtResource("2_airport")
+ambience = ExtResource("1_day")
+place = "airport"
+night = false
+player_start = Vector2(352, 470)
+player_facing = Vector2(1, 0)
+walk_area = Rect2(16, 100, 1120, 532)
+obstacles = Array[Rect2]([Rect2(48, 96, 280, 84), Rect2(404, 236, 328, 150), Rect2(780, 96, 124, 72), Rect2(730, 160, 44, 40), Rect2(424, 432, 44, 40), Rect2(898, 96, 12, 258), Rect2(898, 468, 12, 180), Rect2(400, 584, 80, 16), Rect2(600, 584, 80, 16)])
+
+[node name="Crowd" type="Node2D" parent="."]
+script = ExtResource("5_crowd")
+random_seed = 11
+groups = Array[ExtResource("3_crowd_group")]([SubResource("Resource_1"), SubResource("Resource_2"), SubResource("Resource_3"), SubResource("Resource_4"), SubResource("Resource_5"), SubResource("Resource_6"), SubResource("Resource_7")])
+flows = Array[ExtResource("4_crowd_flow")]([SubResource("Resource_8")])
+
+[node name="Bag" parent="." instance=ExtResource("6_spot")]
+position = Vector2(568, 420)
+
+[node name="Exchange" parent="." instance=ExtResource("6_spot")]
+position = Vector2(842, 196)
+
+[node name="Exit" type="Area2D" parent="."]
+position = Vector2(924, 410)
+script = ExtResource("7_exit_zone")
+
+[node name="Shape" type="CollisionShape2D" parent="Exit"]
+shape = SubResource("RectangleShape2D_9")
+
+[node name="Lalao" parent="." instance=ExtResource("8_villager")]
+position = Vector2(1000, 414)
+character = "aunt_lalao"
+display_name = "Nenitoa Lalao"
+relation = "ta tante"
+rest_action = &"idle"
+facing = &"left"
+
+[node name="Toky" parent="." instance=ExtResource("8_villager")]
+position = Vector2(1046, 440)
+character = "cousin_toky"
+display_name = "Toky"
+relation = "ton cousin"
+rest_action = &"phone"
+facing = &"left"

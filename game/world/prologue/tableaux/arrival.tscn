@@ -1,0 +1,208 @@
+[gd_scene format=3]
+
+[ext_resource type="AudioStream" path="res://audio/ambience/day.ogg" id="1_day"]
+[ext_resource type="Script" path="res://world/prologue/tableaux/arrival.gd" id="2_arrival"]
+[ext_resource type="Script" path="res://world/life/crowd_group.gd" id="3_crowd_group"]
+[ext_resource type="Script" path="res://world/life/crowd.gd" id="4_crowd"]
+[ext_resource type="PackedScene" path="res://world/life/villager.tscn" id="5_villager"]
+[ext_resource type="PackedScene" path="res://world/prologue/spot.tscn" id="6_spot"]
+[ext_resource type="Script" path="res://world/life/figure.gd" id="7_figure"]
+[ext_resource type="PackedScene" path="res://world/life/animal.tscn" id="8_animal"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("3_crowd_group")
+area = Rect2(596, 468, 120, 48)
+count = 5
+styles = Array[StringName]([&"mourner"])
+actions = Array[StringName]([&"sit_mat"])
+facings = Array[StringName]([&"down", &"left", &"right"])
+spacing = Vector2(26, 14)
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("3_crowd_group")
+area = Rect2(480, 540, 300, 60)
+count = 6
+styles = Array[StringName]([&"mourner"])
+actions = Array[StringName]([&"sit_mat", &"cry"])
+facings = Array[StringName]([&"up", &"left", &"right"])
+spacing = Vector2(30, 16)
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("3_crowd_group")
+area = Rect2(800, 594, 90, 24)
+count = 3
+styles = Array[StringName]([&"mourner"])
+actions = Array[StringName]([&"stir_pot", &"pound_rice"])
+facings = Array[StringName]([&"up"])
+spacing = Vector2(24, 12)
+
+[sub_resource type="Resource" id="Resource_4"]
+script = ExtResource("3_crowd_group")
+area = Rect2(734, 396, 52, 1)
+count = 2
+styles = Array[StringName]([&"elder"])
+actions = Array[StringName]([&"sit_chair"])
+facings = Array[StringName]([&"down"])
+spacing = Vector2(24, 12)
+
+[sub_resource type="Resource" id="Resource_5"]
+script = ExtResource("3_crowd_group")
+area = Rect2(560, 290, 220, 40)
+count = 5
+styles = Array[StringName]([&"mourner", &"rural"])
+actions = Array[StringName]([&"idle", &"talk"])
+facings = Array[StringName]([&"down", &"left", &"right"])
+spacing = Vector2(24, 12)
+
+[sub_resource type="Resource" id="Resource_6"]
+script = ExtResource("3_crowd_group")
+area = Rect2(990, 500, 120, 70)
+count = 4
+styles = Array[StringName]([&"child"])
+actions = Array[StringName]([&"play_ball", &"run"])
+radius = 30.0
+spacing = Vector2(24, 12)
+
+[node name="Arrival" type="Node2D"]
+script = ExtResource("2_arrival")
+ambience = ExtResource("1_day")
+place = "village"
+night = false
+player_start = Vector2(316, 110)
+player_facing = Vector2(0, 1)
+walk_area = Rect2(16, 90, 1120, 542)
+obstacles = Array[Rect2]([Rect2(606, 236, 250, 44), Rect2(378, 254, 44, 26), Rect2(76, 200, 130, 40), Rect2(986, 180, 166, 40), Rect2(990, 352, 102, 40), Rect2(240, 432, 40, 28), Rect2(794, 556, 92, 28), Rect2(722, 386, 76, 14)])
+
+[node name="Crowd" type="Node2D" parent="."]
+script = ExtResource("4_crowd")
+random_seed = 17
+groups = Array[ExtResource("3_crowd_group")]([SubResource("Resource_1"), SubResource("Resource_2"), SubResource("Resource_3"), SubResource("Resource_4"), SubResource("Resource_5"), SubResource("Resource_6")])
+
+[node name="Grandma" parent="." instance=ExtResource("5_villager")]
+position = Vector2(560, 474)
+character = "grandma_soa"
+display_name = "Bebe Soa"
+relation = "ta grand-mère"
+rest_action = &"sit_mat"
+facing = &"up"
+
+[node name="Greet" parent="Grandma" instance=ExtResource("6_spot")]
+position = Vector2(0, 0)
+
+[node name="Mother" parent="." instance=ExtResource("5_villager")]
+position = Vector2(680, 330)
+character = "mother"
+display_name = "Maman"
+relation = ""
+rest_action = &"idle"
+facing = &"down"
+
+[node name="Greet" parent="Mother" instance=ExtResource("6_spot")]
+position = Vector2(0, 0)
+
+[node name="Brother" parent="." instance=ExtResource("5_villager")]
+position = Vector2(880, 400)
+character = "brother_mamy"
+display_name = "Mamy"
+relation = "ton frère"
+rest_action = &"idle"
+facing = &"down"
+
+[node name="Greet" parent="Brother" instance=ExtResource("6_spot")]
+position = Vector2(0, 0)
+
+[node name="Aunt" parent="." instance=ExtResource("5_villager")]
+position = Vector2(470, 380)
+character = "aunt_voahangy"
+display_name = "Nenitoa Voahangy"
+relation = "ta tante"
+rest_action = &"cry"
+facing = &"down"
+
+[node name="Greet" parent="Aunt" instance=ExtResource("6_spot")]
+position = Vector2(0, 0)
+
+[node name="Sister" parent="." instance=ExtResource("5_villager")]
+position = Vector2(400, 520)
+character = "sister_nirina"
+display_name = "Nirina"
+relation = "ta sœur"
+rest_action = &"idle"
+facing = &"down"
+
+[node name="Greet" parent="Sister" instance=ExtResource("6_spot")]
+position = Vector2(0, 0)
+
+[node name="Kanto" parent="." instance=ExtResource("5_villager")]
+position = Vector2(424, 512)
+character = "niece_kanto"
+display_name = "Kanto"
+relation = "ta nièce"
+rest_action = &"idle"
+facing = &"down"
+
+[node name="Uncle" parent="." instance=ExtResource("5_villager")]
+position = Vector2(940, 480)
+character = "uncle_haja"
+display_name = "Dadatoa Haja"
+relation = "ton oncle"
+rest_action = &"idle"
+facing = &"down"
+
+[node name="Greet" parent="Uncle" instance=ExtResource("6_spot")]
+position = Vector2(0, 0)
+
+[node name="Tsiry" parent="." instance=ExtResource("5_villager")]
+position = Vector2(330, 590)
+character = "nephew_tsiry"
+display_name = "Tsiry"
+relation = "ton neveu"
+rest_action = &"idle"
+facing = &"down"
+
+[node name="Greet" parent="Tsiry" instance=ExtResource("6_spot")]
+position = Vector2(0, 0)
+
+[node name="Fara" parent="." instance=ExtResource("5_villager")]
+position = Vector2(370, 600)
+character = "cousin_fara"
+display_name = "Fara"
+relation = "ta cousine"
+rest_action = &"idle"
+facing = &"down"
+
+[node name="Neighbour" type="Node2D" parent="."]
+position = Vector2(250, 520)
+
+[node name="Figure" type="AnimatedSprite2D" parent="Neighbour"]
+script = ExtResource("7_figure")
+character = "crowd/elder_01"
+action = &"idle"
+facing = &"right"
+
+[node name="Greet" parent="Neighbour" instance=ExtResource("6_spot")]
+position = Vector2(0, 0)
+
+[node name="Hen" parent="." instance=ExtResource("8_animal")]
+position = Vector2(360, 320)
+animal = "chicken_paille"
+radius = 40.0
+rest_action = &"walk"
+
+[node name="Hen2" parent="." instance=ExtResource("8_animal")]
+position = Vector2(430, 330)
+animal = "chicken_peau1"
+radius = 40.0
+rest_action = &"walk"
+
+[node name="Duck" parent="." instance=ExtResource("8_animal")]
+position = Vector2(300, 470)
+animal = "duck_blanc"
+radius = 30.0
+rest_action = &"walk"
+
+[node name="Cat" parent="." instance=ExtResource("8_animal")]
+position = Vector2(1040, 600)
+animal = "cat_paille"
+radius = 30.0
+rest_action = &"walk"

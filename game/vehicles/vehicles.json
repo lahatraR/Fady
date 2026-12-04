@@ -1,0 +1,242 @@
+{
+ "taxi_brousse": {
+  "label": "Taxi-brousse (minibus chargé)",
+  "cell": [
+   76,
+   48
+  ],
+  "anchor": [
+   38,
+   45
+  ],
+  "animations": {
+   "move": {
+    "frames": 4,
+    "fps": 8,
+    "loop": true,
+    "rows": {
+     "down": 0,
+     "left": 1,
+     "right": 2,
+     "up": 3
+    }
+   }
+  }
+ },
+ "taxi": {
+  "label": "Vieux taxi beige",
+  "cell": [
+   56,
+   34
+  ],
+  "anchor": [
+   28,
+   31
+  ],
+  "animations": {
+   "move": {
+    "frames": 4,
+    "fps": 8,
+    "loop": true,
+    "rows": {
+     "down": 0,
+     "left": 1,
+     "right": 2,
+     "up": 3
+    }
+   }
+  }
+ },
+ "taxi_be": {
+  "label": "Taxi-be (bus de ville bondé)",
+  "cell": [
+   96,
+   46
+  ],
+  "anchor": [
+   48,
+   43
+  ],
+  "animations": {
+   "move": {
+    "frames": 4,
+    "fps": 8,
+    "loop": true,
+    "rows": {
+     "down": 0,
+     "left": 1,
+     "right": 2,
+     "up": 3
+    }
+   }
+  }
+ },
+ "moto": {
+  "label": "Moto (avec conducteur)",
+  "cell": [
+   36,
+   40
+  ],
+  "anchor": [
+   18,
+   37
+  ],
+  "animations": {
+   "move": {
+    "frames": 4,
+    "fps": 8,
+    "loop": true,
+    "rows": {
+     "down": 0,
+     "left": 1,
+     "right": 2,
+     "up": 3
+    }
+   }
+  }
+ },
+ "scooter": {
+  "label": "Scooter (avec conductrice)",
+  "cell": [
+   36,
+   40
+  ],
+  "anchor": [
+   18,
+   37
+  ],
+  "animations": {
+   "move": {
+    "frames": 4,
+    "fps": 8,
+    "loop": true,
+    "rows": {
+     "down": 0,
+     "left": 1,
+     "right": 2,
+     "up": 3
+    }
+   }
+  }
+ },
+ "bicycle": {
+  "label": "Vélo (avec cycliste)",
+  "cell": [
+   36,
+   40
+  ],
+  "anchor": [
+   18,
+   37
+  ],
+  "animations": {
+   "move": {
+    "frames": 4,
+    "fps": 8,
+    "loop": true,
+    "rows": {
+     "down": 0,
+     "left": 1,
+     "right": 2,
+     "up": 3
+    }
+   }
+  }
+ },
+ "pousse_pousse": {
+  "label": "Pousse-pousse",
+  "cell": [
+   72,
+   44
+  ],
+  "anchor": [
+   36,
+   41
+  ],
+  "animations": {
+   "move": {
+    "frames": 4,
+    "fps": 8,
+    "loop": true,
+    "rows": {
+     "down": 0,
+     "left": 1,
+     "right": 2,
+     "up": 3
+    }
+   }
+  }
+ },
+ "truck": {
+  "label": "Camion de marchandises",
+  "cell": [
+   92,
+   46
+  ],
+  "anchor": [
+   46,
+   43
+  ],
+  "animations": {
+   "move": {
+    "frames": 4,
+    "fps": 8,
+    "loop": true,
+    "rows": {
+     "down": 0,
+     "left": 1,
+     "right": 2,
+     "up": 3
+    }
+   }
+  }
+ },
+ "covered_pickup": {
+  "label": "Camionnette bâchée chargée",
+  "cell": [
+   72,
+   44
+  ],
+  "anchor": [
+   36,
+   41
+  ],
+  "animations": {
+   "move": {
+    "frames": 4,
+    "fps": 8,
+    "loop": true,
+    "rows": {
+     "down": 0,
+     "left": 1,
+     "right": 2,
+     "up": 3
+    }
+   }
+  }
+ },
+ "zebu_cart": {
+  "label": "Charrette à zébus",
+  "cell": [
+   112,
+   48
+  ],
+  "anchor": [
+   56,
+   45
+  ],
+  "animations": {
+   "move": {
+    "frames": 4,
+    "fps": 6,
+    "loop": true,
+    "rows": {
+     "down": 0,
+     "left": 1,
+     "right": 2,
+     "up": 3
+    }
+   }
+  }
+ }
+}

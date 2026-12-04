@@ -12,6 +12,9 @@ signal option_chosen(option: ActOption)
 signal closed
 
 @onready var _title: Label = %Title
+@onready var _portrait: Control = %Portrait
+@onready var _face: TextureRect = %Face
+@onready var _portrait_name: Label = %Name
 @onready var _options_box: VBoxContainer = %Options
 @onready var _cancel_button: Button = %CancelButton
 
@@ -27,8 +30,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func open(title: String, options: Array[ActOption]) -> void:
+## portrait : le visage de la personne à qui l'on parle (rien pour un objet ou un lieu).
+func open(title: String, options: Array[ActOption], portrait: Texture2D = null) -> void:
 	_title.text = title
+	# Avec un visage, le nom passe sous le portrait, sur sa plaque (comme dans un dialogue).
+	_title.visible = portrait == null
+	_portrait.visible = portrait != null
+	_face.texture = portrait
+	_portrait_name.text = title
 	# On retire les boutons du menu précédent. remove_child les enlève tout de suite de la
 	# mise en page ; queue_free les détruit proprement à la fin de l'image en cours.
 	for old_button: Node in _options_box.get_children():

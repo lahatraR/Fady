@@ -1,0 +1,93 @@
+class_name Villager
+extends Area2D
+## Un habitant du village (souvent quelqu'un de la famille) : il vit sa vie, salue le héros
+## qui approche, lui parle, et s'écrie quand un fady est brisé sous ses yeux.
+##
+## On n'agit pas sur lui (pas de touche E) : il est là pour que le village soit habité, et
+## pour les retrouvailles. Quand le héros approche, son nom s'affiche au-dessus de lui.
+##
+## Tout se règle sur ce nœud, dans l'Inspecteur : il transmet les réglages à ses enfants
+## (son corps animé, sa façon de flâner, sa voix).
+
+## Le personnage (dossier characters/), par exemple « grandma_soa ».
+@export var character := ""
+## Son nom, affiché quand le héros approche (« Bebe Soa »).
+@export var display_name := ""
+## Qui il est pour le héros, affiché après le nom (« ta grand-mère »). Facultatif.
+@export var relation := ""
+
+@export_group("Voix")
+## Qui parle : une entrée de GameText.VOICES. Vide : il ne dit rien (il salue de la main).
+@export var voice: StringName = &""
+## Les notes de sa voix, parmi Babble.NOTES (de la plus grave à la plus aiguë).
+@export var voice_notes := Vector2i(1, 2)
+## Écart (min, max) entre deux murmures quand le héros est dans les parages. Plus long que
+## pour les personnages principaux : ils sont nombreux, et le village ne doit pas être bavard.
+@export var chatter_interval := Vector2(30.0, 60.0)
+
+@export_group("Activité")
+## Ce qu'il fait quand il ne marche pas (« idle », « sit_mat », « talk », « phone »...).
+@export var rest_action := &"idle"
+## Sa façon de se déplacer (« walk », ou « run » pour un enfant).
+@export var walk_action := &"walk"
+## Son geste quand le héros arrive (« wave », « peekaboo »). Vide : il le regarde.
+@export var greet_gesture := &"wave"
+## Rayon de promenade autour de sa place, en pixels (0 : il reste là).
+@export var radius := 0.0
+## Vitesse de marche, en pixels par seconde.
+@export var speed := 26.0
+## La direction où il regarde au départ.
+@export var facing := &"down"
+
+## Au-dessus de la tête : la pointe de sa bulle.
+const VOICE_HEIGHT := 92.0
+
+@onready var _name_label: Label = $Name
+
+
+## Passe AVANT le _ready des enfants : son corps et sa façon de flâner sont réglés quand ils
+## démarrent.
+func _enter_tree() -> void:
+	var figure := $Figure as Figure
+	figure.character = character
+	figure.action = rest_action
+	figure.facing = facing
+	var wander := $Wander as Wanderer
+	wander.radius = radius
+	wander.speed = speed
+	wander.rest_action = rest_action
+	wander.walk_action = walk_action
+	wander.greet_gesture = greet_gesture
+
+
+func _ready() -> void:
+	_name_label.text = display_name if relation.is_empty() else "%s · %s" % [display_name, relation]
+	_name_label.z_index = Interactable.LABEL_Z_INDEX
+	_name_label.hide()
+	body_entered.connect(_on_body_entered)
+	body_exited.connect(_on_body_exited)
+	if voice.is_empty():
+		return
+	var talker := Talker.new()
+	talker.name = "Voice"
+	talker.voice = voice
+	talker.voice_notes = voice_notes
+	talker.chatter_interval = chatter_interval
+	talker.position = Vector2(0.0, -VOICE_HEIGHT)
+	add_child(talker)
+
+
+## Ce qu'il dit en ce moment (vide s'il se tait).
+func current_text() -> String:
+	var talker := get_node_or_null(^"Voice") as Talker
+	return "" if talker == null or not talker.is_speaking() else talker.current_text()
+
+
+func _on_body_entered(body: Node2D) -> void:
+	if body is Player:
+		_name_label.show()
+
+
+func _on_body_exited(body: Node2D) -> void:
+	if body is Player:
+		_name_label.hide()

@@ -10,14 +10,21 @@ extends CharacterBody2D
 signal shoes_changed(wearing: bool)
 ## Le joueur a pris ou posé un objet (vide = mains libres).
 signal item_changed(item: StringName)
+## Le héros est arrivé là où une scène le menait (walk_to).
+signal arrived
 
 ## Le groupe du joueur : les habitants et les animaux le retrouvent ainsi, sans lien à régler.
 const GROUP := &"player"
 
 ## Vitesse de déplacement, en pixels par seconde.
 const SPEED := 220.0
-## Durée d'un pas, en secondes : un pas sur deux, le dessin monte d'un pixel.
-const STEP_DURATION := 0.18
+## La marche du lot 3 est dessinée pour un pas tranquille : le héros va plus vite, on la
+## joue donc un peu plus vite pour que ses pieds ne glissent pas sur le sol.
+const WALK_ANIMATION_SPEED := 1.5
+## Les images de la marche où un pied touche le sol : un bruit de pas à chacune.
+const STEP_FRAMES: Array[int] = [0, 3]
+## Quand une scène le mène quelque part (walk_to), il va d'un pas tranquille.
+const GUIDED_SPEED := 140.0
 ## Après la sortie d'un lieu saint, pendant combien de secondes revenir sur ses pas compte
 ## comme « se retourner ».
 const SACRED_EXIT_WINDOW := 2.0
@@ -40,12 +47,9 @@ const WADE_DEPTH := 2
 ## La région où se trouve le joueur (une seule dans le prototype).
 @export var location: StringName = &"east_forest"
 
-@export_group("Apparence")
-## Les 4 dessins du héros, un par direction (game/art/characters/).
-@export var sprite_down: Texture2D
-@export var sprite_up: Texture2D
-@export var sprite_left: Texture2D
-@export var sprite_right: Texture2D
+## Le héros, parmi les personnages du lot 3 (dossier characters/). Il arrive de l'étranger :
+## il porte encore sa tenue de là-bas.
+@export var character := "hero_m_abroad"
 
 var wearing_shoes := true
 ## L'objet porté (une seule main libre dans le prototype), vide si aucun.
@@ -62,10 +66,6 @@ var _interactable: Interactable
 ## Temps restant pendant lequel revenir vers le lieu saint quitté compte comme se retourner.
 var _sacred_exit_time_left := 0.0
 var _sacred_place_position := Vector2.ZERO
-## Depuis combien de temps le héros marche sans s'arrêter (pour le rebond des pas).
-var _walk_time := 0.0
-## Le numéro du dernier demi-pas, pour jouer un bruit de pas une seule fois par pas.
-var _last_step := 0
 ## Temps restant avant de pouvoir siffler de nouveau (0 = libre).
 var _whistle_time_left := 0.0
 ## La direction où regarde le héros (pour savoir de quel côté partent les notes sifflées).
@@ -74,8 +74,11 @@ var _facing := Vector2.DOWN
 var _wading := false
 ## La question posée au moteur physique pour savoir si les pieds sont dans l'eau.
 var _feet_query := PhysicsPointQueryParameters2D.new()
+## Vrai pendant qu'une scène le mène quelque part (walk_to) : le joueur n'a plus la main.
+var _guided := false
+var _guided_target := Vector2.ZERO
 
-@onready var _sprite: Sprite2D = $Sprite
+@onready var _figure: Figure = $Figure
 @onready var _notes: WhistleNotes = $WhistleNotes
 @onready var _thought: SpeechBubble = $Thought
 @onready var _splash: Splash = $Splash
@@ -83,7 +86,8 @@ var _feet_query := PhysicsPointQueryParameters2D.new()
 
 func _ready() -> void:
 	add_to_group(GROUP)
-	PixelArt.setup_sprite(_sprite, sprite_down)
+	_figure.show_model(character, true)
+	_figure.frame_changed.connect(_on_figure_frame_changed)
 	# On ne cherche que des zones (Area2D) : la rivière en est une, les murs n'en sont pas.
 	_feet_query.collide_with_areas = true
 	_feet_query.collide_with_bodies = false
@@ -92,9 +96,12 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	# Le sifflement en cours se termine même si le joueur est figé par un écran.
 	_whistle_time_left = maxf(_whistle_time_left - delta, 0.0)
+	if _guided:
+		_walk_guided(delta)
+		return
 	if frozen:
 		velocity = Vector2.ZERO
-		_bob(Vector2.ZERO, delta)
+		_animate(Vector2.ZERO)
 		return
 	# get_vector lit les 4 actions de déplacement et renvoie une direction de longueur 1 au
 	# plus : aller en diagonale n'est pas plus rapide qu'aller tout droit.
@@ -103,26 +110,62 @@ func _physics_process(delta: float) -> void:
 	# move_and_slide déplace le corps et le fait glisser le long des murs au lieu de s'y bloquer.
 	move_and_slide()
 	_set_wading(_feet_in_water())
-	_face(direction)
-	_bob(direction, delta)
+	_animate(direction)
 	_check_turning_back(direction, delta)
 
 
-## Le rebond de la marche. Pas de courbe douce : en pixel art, on monte d'exactement un
-## pixel du dessin (PixelArt.SCALE pixels d'écran), un pas sur deux, sans flou.
-func _bob(direction: Vector2, delta: float) -> void:
-	if direction == Vector2.ZERO:
-		_walk_time = 0.0
-		_last_step = 0
-		_sprite.position.y = 0.0
+## Une scène mène le héros jusqu'à ce point (le prologue, pour les retrouvailles) : il y va
+## tout droit, sans se heurter aux murs, et le joueur n'a plus la main jusqu'à « arrived ».
+func walk_to(point: Vector2) -> void:
+	_guided = true
+	_guided_target = point
+
+
+## Vrai pendant qu'une scène le mène quelque part.
+func is_guided() -> bool:
+	return _guided
+
+
+## Se tourne vers une direction (vers quelqu'un qui lui parle), sans bouger.
+func look(direction: Vector2) -> void:
+	if direction.length_squared() < 0.0001:
 		return
-	_walk_time += delta
-	var step := int(_walk_time / STEP_DURATION)
-	_sprite.position.y = -PixelArt.SCALE if step % 2 == 1 else 0
-	# Le pied retouche le sol (le dessin redescend) : un pas, synchronisé avec l'image.
-	if step != _last_step and step % 2 == 0:
+	_facing = direction
+	_figure.act(&"idle", Figure.facing_of(direction))
+
+
+func _walk_guided(delta: float) -> void:
+	var to_target := _guided_target - global_position
+	var step := GUIDED_SPEED * delta
+	if to_target.length() <= step:
+		global_position = _guided_target
+		_guided = false
+		velocity = Vector2.ZERO
+		_animate(Vector2.ZERO)
+		arrived.emit()
+		return
+	global_position += to_target.normalized() * step
+	_figure.speed_scale = 1.0
+	_facing = to_target.normalized()
+	_figure.act(&"walk", Figure.facing_of(to_target))
+
+
+## Marche dans la direction du mouvement, ou reste immobile (il respire) en gardant la
+## direction où il regardait.
+func _animate(direction: Vector2) -> void:
+	if direction == Vector2.ZERO:
+		_figure.speed_scale = 1.0
+		_figure.act(&"idle")
+		return
+	_facing = direction
+	_figure.speed_scale = WALK_ANIMATION_SPEED
+	_figure.act(&"walk", Figure.facing_of(direction))
+
+
+## Le bruit des pas suit l'image : il sonne quand le pied dessiné touche le sol.
+func _on_figure_frame_changed() -> void:
+	if _figure.action == &"walk" and STEP_FRAMES.has(_figure.frame):
 		_step_down()
-	_last_step = step
 
 
 ## Un pied touche le sol : le bruit qui va avec (l'eau, la terre, chaussé ou pieds nus).
@@ -151,28 +194,13 @@ func _feet_in_water() -> bool:
 	return false
 
 
-## Dans l'eau, on ne dessine pas le bas des jambes et le corps descend d'autant : la surface
-## passe aux chevilles. (region = la partie du dessin qu'on affiche.)
+## Dans l'eau, le corps descend et le bas des jambes n'est pas dessiné : la surface passe
+## aux chevilles.
 func _set_wading(wading: bool) -> void:
 	if wading == _wading:
 		return
 	_wading = wading
-	var depth := WADE_DEPTH if wading else 0
-	_sprite.region_enabled = wading
-	_sprite.region_rect = Rect2(0.0, 0.0, _sprite.texture.get_width(), PixelArt.FOOT_ANCHOR.y - depth)
-	_sprite.offset.y = -PixelArt.FOOT_ANCHOR.y + depth
-
-
-## Tourne le héros vers la direction de la marche. L'axe le plus fort l'emporte : en
-## diagonale, c'est le mouvement principal qui décide. À l'arrêt, il garde sa direction.
-func _face(direction: Vector2) -> void:
-	if direction == Vector2.ZERO:
-		return
-	_facing = direction
-	if absf(direction.x) > absf(direction.y):
-		_sprite.texture = sprite_right if direction.x > 0.0 else sprite_left
-	else:
-		_sprite.texture = sprite_down if direction.y > 0.0 else sprite_up
+	_figure.sink(WADE_DEPTH if wading else 0)
 
 
 func _unhandled_input(event: InputEvent) -> void:
