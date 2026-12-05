@@ -63,10 +63,7 @@ l'usage d'IA sera déclaré sur Steam comme l'exige la plateforme.
 | `game/vehicles/` | Lot 4 (foules) | Taxi-brousse, taxi, taxi-be, moto, scooter, vélo, pousse-pousse, camion, bâché, charrette à zébus |
 | `game/art/places/{airport,tana_street,bus_station,road,village,east_coast}/` | Lot 5 (lieux) | Les lieux du prologue, de jour et de nuit, et les paysages de la route |
 | `game/art/map/` | Lot 6 (carte) | La carte de Madagascar : régions, routes nationales, villes, petit taxi-brousse |
-
-Image provisoire faite par programme, en attendant le lot 8 (combat) :
-`game/animals/boar_atlas.png`, le lambo (sanglier sauvage), dessiné avec des formes simples
-dans la palette du lot 1 par `tools/placeholders/boar.py`. Il appartient au projet.
+| `game/foes/` | Lot 8b (adversaires) | Le sanglier sauvage (le lambo) : sa planche d'animation et sa fiche, avec ses zones de combat |
 
 La carte de Madagascar (lot 6) est dessinée d'après les données de
 [Natural Earth](https://www.naturalearthdata.com) (domaine public) : *Made with Natural Earth*.

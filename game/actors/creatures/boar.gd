@@ -14,7 +14,8 @@ extends CharacterBody2D
 ## Une parade au bon moment le déséquilibre ; une charge dans un arbre l'étourdit. Pendant sa
 ## charge, les coups ne l'arrêtent pas (ils lui coûtent quand même du courage).
 ##
-## Image provisoire (tools/placeholders/boar.py), en attendant le lot 8b.
+## Son dessin et ses zones de combat viennent du lot 8b (foes/wild_boar/) : la zone où on le
+## touche (Body) et celle de ses défenses (Tusks) suivent l'animation et la direction jouées.
 ## Tous les réglages sont dans CombatRules (BOAR_...).
 
 ## Il a vu le héros et va l'attaquer.
@@ -39,6 +40,8 @@ enum State {
 	GONE, ## Il est caché dans les fourrés ; il reviendra.
 }
 
+## Son modèle dans le lot 8b.
+const MODEL := "wild_boar"
 ## Pendant la préparation et la charge, un nuage de poussière toutes les ... secondes.
 const DUST_EVERY := 0.16
 ## Une charge qui avance moins vite que cette part de sa vitesse s'est écrasée contre quelque
@@ -83,6 +86,7 @@ func _ready() -> void:
 	_alert.hide()
 	_body.hurt.connect(_on_hurt)
 	_tusks.landed.connect(_on_tusks_landed)
+	_fit_boxes(_figure.action, _figure.facing)
 
 
 ## Vrai tant qu'il est là pour se battre (ni enfui, ni caché).
@@ -228,7 +232,7 @@ func _windup(delta: float) -> void:
 	if not _aim_locked:
 		# Il suit le héros des yeux... puis fixe sa direction : c'est le signal pour esquiver.
 		_aim = _to_hero().normalized()
-		_figure.turn(Figure.facing_of(_aim))
+		_play(&"telegraph", _aim)
 		if _state_time >= CombatRules.BOAR_WINDUP_TIME - CombatRules.BOAR_AIM_LOCK:
 			_aim_locked = true
 			_figure.flash(Palette.OCHRE, 0.2)
@@ -362,6 +366,22 @@ func _enter(new_state: State) -> void:
 func _play(action: StringName, direction: Vector2) -> void:
 	var facing := _figure.facing if direction == Vector2.ZERO else Figure.facing_of(direction)
 	_figure.act(action, facing)
+	_fit_boxes(action, facing)
+
+
+## Les zones de combat suivent le dessin : celles du lot 8b pour cette animation et cette
+## direction. Les défenses (Tusks) prennent la zone de l'attaque : elles ne servent qu'à la charge.
+func _fit_boxes(action: StringName, facing: StringName) -> void:
+	_fit(_body, FoeSheet.hurtbox(MODEL, action, facing))
+	_fit(_tusks, FoeSheet.hitbox(MODEL, &"attack", facing))
+
+
+static func _fit(area: Area2D, box: Rect2) -> void:
+	if not box.has_area():
+		return
+	area.position = box.get_center()
+	var shape := (area.get_node(^"Shape") as CollisionShape2D).shape as RectangleShape2D
+	shape.size = box.size
 
 
 ## La poussière des sabots, à intervalles réguliers, à cet endroit (par rapport aux pieds).

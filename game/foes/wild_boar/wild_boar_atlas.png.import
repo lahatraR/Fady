@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c1k2nfvrvlxs4"
-path="res://.godot/imported/boar_atlas.png-431ad02ea1d13a65510cebad8a7a3454.ctex"
+uid="uid://cddjwcmeilksq"
+path="res://.godot/imported/wild_boar_atlas.png-cf36c87a788ba5bb8ab20b6d859b1a23.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://animals/boar_atlas.png"
-dest_files=["res://.godot/imported/boar_atlas.png-431ad02ea1d13a65510cebad8a7a3454.ctex"]
+source_file="res://foes/wild_boar/wild_boar_atlas.png"
+dest_files=["res://.godot/imported/wild_boar_atlas.png-cf36c87a788ba5bb8ab20b6d859b1a23.ctex"]
 
 [params]
 

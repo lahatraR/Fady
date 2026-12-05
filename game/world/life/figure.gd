@@ -1,6 +1,7 @@
 class_name Figure
 extends AnimatedSprite2D
-## Un personnage (lots 1 et 3) ou un animal (lot 4), animé à partir de sa planche d'images.
+## Un personnage (lots 1 et 3), un animal (lot 4) ou un adversaire (lot 8b), animé à partir de
+## sa planche d'images.
 ##
 ## Chaque planche range ses images en grille : une ligne par animation et par direction
 ## (« walk » vers le bas, vers la gauche...), une colonne par image. Le JSON dit où est
@@ -17,6 +18,9 @@ extends AnimatedSprite2D
 ## Un geste à deux du lot 3 (s'étreindre, se serrer la main) se joue avec perform() : la
 ## figure prend le temps du geste une autre planche, puis revient à la sienne.
 ##
+## Les adversaires du lot 8b ont leur dossier, foes/<nom>/ : leur fiche (FoeSheet) a le même
+## format, avec en plus leurs zones de combat.
+##
 ## Les pieds sont posés sur l'origine du nœud, comme pour le héros : dans un monde trié en Y
 ## (y_sort), une figure passe devant ou derrière les autres au bon moment.
 
@@ -31,6 +35,8 @@ const DISPLAY_SCALE := 2
 const CHARACTERS_DIR := "res://characters/%s/%s"
 const ANIMALS_JSON := "res://animals/animals.json"
 const ANIMAL_ATLAS := "res://animals/%s_atlas.png"
+## Dans le cache des planches, la clé d'un adversaire commence par ce préfixe.
+const FOE_PREFIX := "foe:"
 const DIRECTIONS: Array[StringName] = [&"down", &"left", &"right", &"up"]
 ## Les animations où l'on est assis ou couché : on n'y fait pas de geste (pas de « parler
 ## avec les mains » assis, les planches ne l'ont pas).
@@ -43,6 +49,8 @@ const FIGURE_SHADER := preload("res://world/life/figure.gdshader")
 @export var character := ""
 ## Ou un animal (animals/animals.json), par exemple « zebu_peau1 ».
 @export var animal := ""
+## Ou un adversaire (foes/<nom>/), par exemple « wild_boar ».
+@export var foe := ""
 ## L'animation et la direction jouées au départ.
 @export var action := &"idle"
 @export var facing := &"down"
@@ -72,6 +80,9 @@ func _ready() -> void:
 	centered = false
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	scale = Vector2.ONE * DISPLAY_SCALE
+	if not foe.is_empty():
+		show_foe(foe)
+		return
 	var key := animal if character.is_empty() else character
 	if not key.is_empty():
 		show_model(key, not character.is_empty())
@@ -83,10 +94,20 @@ func show_model(key: String, is_character: bool) -> void:
 		character = key
 	else:
 		animal = key
-	sprite_frames = character_frames(key) if is_character else animal_frames(key)
-	_model_frames = sprite_frames
+	_use_model(character_frames(key) if is_character else animal_frames(key), _path_for(key, is_character))
+
+
+## Prend le modèle d'un adversaire (lot 8b) et rejoue l'animation en cours.
+func show_foe(key: String) -> void:
+	foe = key
+	_use_model(foe_frames(key), FOE_PREFIX + key)
+
+
+func _use_model(frames: SpriteFrames, path: String) -> void:
+	sprite_frames = frames
+	_model_frames = frames
 	_performing = false
-	_anchor = _anchor_cache.get(_path_for(key, is_character), Vector2.ZERO)
+	_anchor = _anchor_cache.get(path, Vector2.ZERO)
 	_place_feet()
 	act(action, facing)
 
@@ -253,6 +274,14 @@ static func character_frames(key: String) -> SpriteFrames:
 			_store(path, atlas, _read_json(json_path))
 		else:
 			_store_still(path, key)
+	return _frames_cache[path]
+
+
+## Les animations d'un adversaire (lot 8b).
+static func foe_frames(key: String) -> SpriteFrames:
+	var path := FOE_PREFIX + key
+	if not _frames_cache.has(path):
+		_store(path, FoeSheet.atlas(key), FoeSheet.data(key))
 	return _frames_cache[path]
 
 
