@@ -6,7 +6,8 @@ Usage (depuis la racine du dépôt) :
     python tools/music/generate_music.py --only tale        # un seul morceau : day, night, tale,
                                                             # sfx (bruitages), whistle (sifflements)
                                                             # ambience (ambiances et oiseaux)
-                                                            # ou life (pas dans l'eau, voix)
+                                                            # life (pas dans l'eau, voix)
+                                                            # ou combat (coups, lambo)
 
 Tout est composé et synthétisé ici, à partir de règles de théorie musicale et de graines
 fixes : relancer le script redonne exactement la même musique. Aucune mélodie existante
@@ -845,6 +846,169 @@ def voice_blip(formants: tuple[float, float, float]) -> np.ndarray:
     return voiced * attack * release
 
 
+# --- Le combat --------------------------------------------------------------------------
+# Les coups de bâton, l'esquive, la garde, et la voix du lambo (le sanglier sauvage). Des
+# sons courts et secs, presque sans écho : on se bat dehors, et chaque son doit dire au
+# joueur ce qui vient de se passer (le coup a porté, la garde a tenu, il va charger).
+
+
+def filtered_noise(rng: np.random.Generator, length_s: float, low: float, high: float) -> np.ndarray:
+    """Du bruit dont on ne garde que les fréquences entre low et high (en Hz)."""
+    sos = signal.butter(2, (low, high), "bandpass", fs=SAMPLE_RATE, output="sos")
+    noise = signal.sosfilt(sos, rng.standard_normal(len(time_axis(length_s))))
+    return noise / (np.max(np.abs(noise)) + 1e-9)
+
+
+def thump(t: np.ndarray, start_hz: float, end_hz: float, drop_s: float, decay_s: float) -> np.ndarray:
+    """Un choc sourd : une sinusoïde dont la hauteur chute vite (comme une grosse caisse)."""
+    freq = end_hz + (start_hz - end_hz) * np.exp(-t / drop_s)
+    return np.sin(2 * np.pi * np.cumsum(freq) / SAMPLE_RATE) * np.exp(-t / decay_s)
+
+
+def sfx_swing(seed: int) -> np.ndarray:
+    """Le bâton qui fend l'air : un souffle qui monte vers les aigus, puis s'éteint."""
+    rng = np.random.default_rng(seed)
+    t = time_axis(0.22)
+    low = filtered_noise(rng, 0.22, 300.0, 1200.0)
+    high = filtered_noise(rng, 0.22, 1200.0, 4000.0)
+    rise = np.clip(t / 0.12, 0.0, 1.0)
+    envelope = np.sin(np.pi * np.clip(t / 0.2, 0.0, 1.0)) ** 2
+    return (low * (1.0 - rise) + high * rise * 0.8) * envelope
+
+
+def sfx_hit(seed: int, pitch: float) -> np.ndarray:
+    """Un coup de bâton qui porte : un claquement sec (le bois), un choc sourd (le corps)."""
+    rng = np.random.default_rng(seed)
+    t = time_axis(0.25)
+    crack = filtered_noise(rng, 0.25, 1500.0, 6000.0) * np.exp(-t / 0.012)
+    knock = filtered_noise(rng, 0.25, 250.0 * pitch, 900.0 * pitch) * np.exp(-t / 0.035)
+    body = thump(t, 180.0 * pitch, 70.0 * pitch, 0.02, 0.07)
+    return 0.7 * crack + 0.8 * knock + body
+
+
+def sfx_hurt() -> np.ndarray:
+    """Le héros touché : un choc plus lourd et plus grave, qui coupe le souffle."""
+    rng = np.random.default_rng(710)
+    t = time_axis(0.35)
+    body = thump(t, 140.0, 50.0, 0.03, 0.12)
+    knock = filtered_noise(rng, 0.35, 150.0, 700.0) * np.exp(-t / 0.06)
+    return body + 0.6 * knock
+
+
+def sfx_dodge() -> np.ndarray:
+    """L'esquive : un froissement court (le lamba qui fouette l'air)."""
+    rng = np.random.default_rng(720)
+    t = time_axis(0.16)
+    swish = filtered_noise(rng, 0.16, 500.0, 2500.0)
+    return swish * np.sin(np.pi * np.clip(t / 0.15, 0.0, 1.0)) ** 2
+
+
+def wood_knock(t: np.ndarray, modes: tuple[tuple[float, float, float], ...]) -> np.ndarray:
+    """Du bois frappé : quelques résonances (fréquence, force, durée) qui s'éteignent vite."""
+    return sum(amp * np.sin(2 * np.pi * freq * t) * np.exp(-t / decay) for freq, amp, decay in modes)
+
+
+def sfx_guard() -> np.ndarray:
+    """La garde tient : bâton contre défense, un « clac » de bois."""
+    rng = np.random.default_rng(730)
+    t = time_axis(0.2)
+    knock = wood_knock(t, ((620.0, 1.0, 0.05), (1340.0, 0.6, 0.03), (2210.0, 0.3, 0.02)))
+    return knock + 0.4 * filtered_noise(rng, 0.2, 2000.0, 7000.0) * np.exp(-t / 0.008)
+
+
+def sfx_parry() -> np.ndarray:
+    """La parade parfaite : le « clac » de la garde, plus clair, et une clochette accordée
+    sur la musique (Fa), qui récompense le bon moment."""
+    rng = np.random.default_rng(740)
+    t = time_axis(0.9)
+    knock = wood_knock(t, ((760.0, 1.0, 0.04), (1610.0, 0.7, 0.03), (2690.0, 0.4, 0.02)))
+    crack = filtered_noise(rng, 0.9, 2500.0, 8000.0) * np.exp(-t / 0.006)
+    chime = bell(note_frequency(89), 0.9)[: len(t)]
+    return knock + 0.4 * crack + 0.35 * chime
+
+
+def pig_voice(t: np.ndarray, f0: np.ndarray, formants: tuple[float, ...], breath: float, seed: int) -> np.ndarray:
+    """Une voix de cochon : une onde riche (en dents de scie) à la hauteur f0, passée dans les
+    résonances de sa gueule (formants), avec du souffle."""
+    phase = 2 * np.pi * np.cumsum(f0) / SAMPLE_RATE
+    source = sum(np.sin(h * phase) / h for h in range(1, 30))
+    voiced = np.zeros_like(t)
+    for formant, weight in zip(formants, (1.0, 0.6, 0.3)):
+        b, a = signal.iirpeak(formant, Q=4.0, fs=SAMPLE_RATE)
+        voiced += signal.lfilter(b, a, source) * weight
+    voiced /= np.max(np.abs(voiced)) + 1e-9
+    noise = signal.sosfilt(signal.butter(2, (300.0, 3000.0), "bandpass", fs=SAMPLE_RATE, output="sos"),
+                           np.random.default_rng(seed).standard_normal(len(t)))
+    noise /= np.max(np.abs(noise)) + 1e-9
+    return voiced + breath * noise
+
+
+def sfx_boar_grunt(seed: int) -> np.ndarray:
+    """Le lambo grogne : deux ou trois « ronf » graves, rapprochés."""
+    rng = np.random.default_rng(seed)
+    t = time_axis(0.5)
+    out = np.zeros_like(t)
+    start = 0.0
+    for _ in range(int(rng.integers(2, 4))):
+        length = rng.uniform(0.08, 0.13)
+        local = (t - start) / length
+        envelope = np.where((local >= 0) & (local <= 1), np.sin(np.pi * np.clip(local, 0, 1)) ** 0.7, 0.0)
+        f0 = rng.uniform(85.0, 115.0) * (1.0 + 0.15 * np.clip(local, 0, 1))
+        out += pig_voice(t, f0, (420.0, 1100.0, 2300.0), 0.5, seed + int(start * 1000)) * envelope
+        start += length + rng.uniform(0.03, 0.06)
+    return out
+
+
+def sfx_boar_snort() -> np.ndarray:
+    """Le lambo souffle par le groin avant de charger : un « pfff » nasal qui vibre."""
+    rng = np.random.default_rng(760)
+    t = time_axis(0.3)
+    blow = filtered_noise(rng, 0.3, 400.0, 2600.0)
+    flutter = 0.6 + 0.4 * np.sin(2 * np.pi * 32.0 * t)
+    return blow * flutter * (1.0 - np.exp(-t / 0.01)) * np.exp(-t / 0.09)
+
+
+def sfx_boar_hurt() -> np.ndarray:
+    """Le lambo touché : un grognement bref, plus aigu."""
+    t = time_axis(0.18)
+    f0 = 180.0 + 90.0 * t / t[-1]
+    envelope = np.sin(np.pi * np.clip(t / 0.17, 0, 1)) ** 0.6
+    return pig_voice(t, f0, (600.0, 1500.0, 2600.0), 0.35, 770) * envelope
+
+
+def sfx_boar_squeal() -> np.ndarray:
+    """Le lambo s'enfuit : un cri aigu qui monte, tremble, puis retombe."""
+    t = time_axis(0.65)
+    shape = np.interp(t, (0.0, 0.15, 0.45, 0.65), (520.0, 1050.0, 950.0, 700.0))
+    f0 = shape * (1.0 + 0.03 * np.sin(2 * np.pi * 9.0 * t))
+    envelope = np.minimum(t / 0.04, 1.0) * np.clip((0.65 - t) / 0.2, 0.0, 1.0)
+    return pig_voice(t, f0, (1300.0, 2600.0, 3800.0), 0.25, 780) * envelope
+
+
+def write_combat(folder: Path) -> list[Path]:
+    """Écrit les sons du combat dans folder (game/audio/generated). Renvoie leurs chemins."""
+    sounds = [(f"swing_{n}", sfx_swing(800 + n), 0.45) for n in (1, 2, 3)]
+    sounds += [(f"hit_{n}", sfx_hit(810 + n, pitch), 0.6) for n, pitch in ((1, 1.0), (2, 0.9), (3, 1.12))]
+    sounds += [
+        ("hurt", sfx_hurt(), 0.65),
+        ("dodge", sfx_dodge(), 0.4),
+        ("guard", sfx_guard(), 0.55),
+        ("parry", sfx_parry(), 0.6),
+        ("boar_grunt_1", sfx_boar_grunt(750), 0.55),
+        ("boar_grunt_2", sfx_boar_grunt(751), 0.55),
+        ("boar_snort", sfx_boar_snort(), 0.55),
+        ("boar_hurt", sfx_boar_hurt(), 0.55),
+        ("boar_squeal", sfx_boar_squeal(), 0.5),
+    ]
+    paths = []
+    for name, sound, peak in sounds:
+        path = folder / f"{name}.ogg"
+        # Dehors : un écho très court et très léger.
+        write_ogg(path, render_sfx(sound, peak, reverb_s=0.4, wet=0.06))
+        paths.append(path)
+    return paths
+
+
 # --- Écriture et rapport ----------------------------------------------------------------
 
 
@@ -900,8 +1064,8 @@ def save_spectrograms(report_dir: Path, song: Song) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--report", type=Path, help="dossier où écrire un rapport (niveaux, spectrogrammes)")
-    parser.add_argument("--only", choices=("day", "night", "tale", "sfx", "whistle", "ambience", "life"),
-                        help="ne générer qu'un morceau, que les bruitages, les sifflements, les ambiances ou les sons du héros et des habitants : plus rapide pour retoucher")
+    parser.add_argument("--only", choices=("day", "night", "tale", "sfx", "whistle", "ambience", "life", "combat"),
+                        help="ne générer qu'un morceau, que les bruitages, les sifflements, les ambiances, les sons du héros et des habitants ou ceux du combat : plus rapide pour retoucher")
     args = parser.parse_args()
 
     written: list[tuple[Path, bool]] = []
@@ -951,6 +1115,8 @@ def main() -> None:
             path = SFX_DIR / f"voice_{vowel}.ogg"
             write_ogg(path, render_sfx(voice_blip(formants), 0.5, reverb_s=0.3, wet=0.05))
             written.append((path, False))
+    if args.only in (None, "combat"):
+        written += [(path, False) for path in write_combat(SFX_DIR)]
 
     for path, loop in written:
         print(describe(path, loop))

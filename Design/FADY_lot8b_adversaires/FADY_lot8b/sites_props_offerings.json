@@ -1,0 +1,253 @@
+{
+ "sites": {
+  "sacred_grove": {
+   "name": "Clairière du bois sacré",
+   "note": "Clairière ronde, grand arbre ancien et offrandes à son pied. Buissons (cachettes du kalanoro), rocher, tronc couché, hautes herbes. Les feuillages du premier plan passent devant les combattants.",
+   "size": "1152 × 648 (576 × 324 ×2)",
+   "layers": [
+    "bg",
+    "mid",
+    "fg"
+   ],
+   "variants": [
+    "day",
+    "night",
+    "anger"
+   ],
+   "props": [
+    "bush",
+    "log_fallen",
+    "offerings_tree_foot",
+    "rock_big",
+    "rock_small",
+    "sacred_tree",
+    "tall_grass"
+   ]
+  },
+  "riverbank": {
+   "name": "Berge de la rivière",
+   "note": "Rivière en diagonale, berge de sable, pirogue amarrée, roseaux. Outils et cordes laissés par les pilleurs. Pensée pour la nuit (lucioles, lune), livrée aussi de jour et en « monde en colère ».",
+   "size": "1152 × 648 (576 × 324 ×2)",
+   "layers": [
+    "bg",
+    "mid",
+    "fg"
+   ],
+   "variants": [
+    "day",
+    "night",
+    "anger"
+   ],
+   "props": [
+    "bush",
+    "log_fallen",
+    "pirogue",
+    "raider_ropes",
+    "raider_tools",
+    "reeds",
+    "rock_big",
+    "rock_small"
+   ]
+  }
+ },
+ "props": {
+  "bush": {
+   "size": [
+    30,
+    22
+   ],
+   "frames": 4,
+   "fps": 6,
+   "loop": true,
+   "anchor": [
+    15,
+    20
+   ],
+   "note": "Buisson qui remue (cachette du kalanoro)"
+  },
+  "tall_grass": {
+   "size": [
+    26,
+    18
+   ],
+   "frames": 4,
+   "fps": 4,
+   "loop": true,
+   "anchor": [
+    13,
+    16
+   ],
+   "note": "Hautes herbes qui ondulent"
+  },
+  "reeds": {
+   "size": [
+    22,
+    26
+   ],
+   "frames": 4,
+   "fps": 4,
+   "loop": true,
+   "anchor": [
+    11,
+    24
+   ],
+   "note": "Roseaux de la berge"
+  },
+  "rock_small": {
+   "size": [
+    16,
+    11
+   ],
+   "frames": 1,
+   "fps": null,
+   "loop": false,
+   "anchor": [
+    8,
+    9
+   ],
+   "note": "Petit rocher"
+  },
+  "rock_big": {
+   "size": [
+    32,
+    20
+   ],
+   "frames": 1,
+   "fps": null,
+   "loop": false,
+   "anchor": [
+    16,
+    18
+   ],
+   "note": "Gros rocher moussu"
+  },
+  "log_fallen": {
+   "size": [
+    54,
+    16
+   ],
+   "frames": 1,
+   "fps": null,
+   "loop": false,
+   "anchor": [
+    27,
+    14
+   ],
+   "note": "Tronc couché"
+  },
+  "raider_ropes": {
+   "size": [
+    24,
+    16
+   ],
+   "frames": 1,
+   "fps": null,
+   "loop": false,
+   "anchor": [
+    12,
+    14
+   ],
+   "note": "Cordes des pilleurs"
+  },
+  "raider_tools": {
+   "size": [
+    42,
+    20
+   ],
+   "frames": 1,
+   "fps": null,
+   "loop": false,
+   "anchor": [
+    21,
+    18
+   ],
+   "note": "Outils des pilleurs : bêche, sac, lampe"
+  },
+  "offerings_tree_foot": {
+   "size": [
+    36,
+    18
+   ],
+   "frames": 1,
+   "fps": null,
+   "loop": false,
+   "anchor": [
+    18,
+    16
+   ],
+   "note": "Offrandes au pied d’un arbre"
+  }
+ },
+ "offerings": {
+  "honey": {
+   "size": [
+    24,
+    24
+   ],
+   "label": "Miel (tantely)"
+  },
+  "rice_leaf": {
+   "size": [
+    24,
+    24
+   ],
+   "label": "Riz dans une feuille de bananier"
+  },
+  "coins": {
+   "size": [
+    24,
+    24
+   ],
+   "label": "Pièces"
+  },
+  "water": {
+   "size": [
+    24,
+    24
+   ],
+   "label": "Eau"
+  },
+  "banana": {
+   "size": [
+    24,
+    24
+   ],
+   "label": "Bananes"
+  },
+  "toaka_gasy": {
+   "size": [
+    24,
+    24
+   ],
+   "label": "Rhum local (toaka gasy)"
+  },
+  "betsabetsa": {
+   "size": [
+    24,
+    24
+   ],
+   "label": "Betsabetsa, boisson de canne de la côte Est (à vérifier)"
+  },
+  "sweets": {
+   "size": [
+    24,
+    24
+   ],
+   "label": "Bonbons, sucreries"
+  },
+  "white_cloth": {
+   "size": [
+    24,
+    24
+   ],
+   "label": "Tissu blanc"
+  },
+  "sugarcane": {
+   "size": [
+    24,
+    24
+   ],
+   "label": "Canne à sucre"
+  }
+ }
+}

@@ -687,5 +687,83 @@
     }
    }
   }
+ },
+ "boar": {
+  "cell": [
+   32,
+   32
+  ],
+  "anchor": [
+   16,
+   28
+  ],
+  "animations": {
+   "idle": {
+    "frames": 2,
+    "fps": 3,
+    "loop": true,
+    "rows": {
+     "down": 0,
+     "left": 1,
+     "right": 2,
+     "up": 3
+    }
+   },
+   "move": {
+    "frames": 4,
+    "fps": 8,
+    "loop": true,
+    "rows": {
+     "down": 4,
+     "left": 5,
+     "right": 6,
+     "up": 7
+    }
+   },
+   "telegraph": {
+    "frames": 4,
+    "fps": 10,
+    "loop": true,
+    "rows": {
+     "down": 8,
+     "left": 9,
+     "right": 10,
+     "up": 11
+    }
+   },
+   "attack": {
+    "frames": 4,
+    "fps": 14,
+    "loop": true,
+    "rows": {
+     "down": 12,
+     "left": 13,
+     "right": 14,
+     "up": 15
+    }
+   },
+   "hurt": {
+    "frames": 2,
+    "fps": 8,
+    "loop": false,
+    "rows": {
+     "down": 16,
+     "left": 17,
+     "right": 18,
+     "up": 19
+    }
+   },
+   "flee": {
+    "frames": 4,
+    "fps": 12,
+    "loop": true,
+    "rows": {
+     "down": 20,
+     "left": 21,
+     "right": 22,
+     "up": 23
+    }
+   }
+  }
  }
 }

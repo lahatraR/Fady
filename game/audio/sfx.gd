@@ -44,6 +44,17 @@ const SOUNDS := {
 	&"breath_restored": {"files": ["generated/clue_chime"], "volume_db": -10.0, "pitch": 1.0},
 	&"run_won": {"files": ["generated/clue_chime"], "volume_db": -6.0, "pitch": 1.0},
 	&"run_lost": {"files": ["generated/world_swell"], "volume_db": -4.0, "pitch": 1.0},
+	# Le combat (sons provisoires, synthétisés par tools/music/generate_music.py --only combat).
+	&"swing": {"files": ["generated/swing_1", "generated/swing_2", "generated/swing_3"], "volume_db": -10.0, "pitch": 1.08},
+	&"hit": {"files": ["generated/hit_1", "generated/hit_2", "generated/hit_3"], "volume_db": -5.0, "pitch": 1.06},
+	&"hurt": {"files": ["generated/hurt"], "volume_db": -3.0, "pitch": 1.05},
+	&"dodge": {"files": ["generated/dodge"], "volume_db": -9.0, "pitch": 1.1},
+	&"guard": {"files": ["generated/guard"], "volume_db": -6.0, "pitch": 1.05},
+	&"parry": {"files": ["generated/parry"], "volume_db": -5.0, "pitch": 1.0},
+	&"boar_grunt": {"files": ["generated/boar_grunt_1", "generated/boar_grunt_2"], "volume_db": -7.0, "pitch": 1.08},
+	&"boar_snort": {"files": ["generated/boar_snort"], "volume_db": -6.0, "pitch": 1.08},
+	&"boar_hurt": {"files": ["generated/boar_hurt"], "volume_db": -8.0, "pitch": 1.12},
+	&"boar_squeal": {"files": ["generated/boar_squeal"], "volume_db": -7.0, "pitch": 1.05},
 }
 ## Nombre de sons qui peuvent se jouer en même temps (un pas pendant un clic, par exemple).
 const VOICES := 8

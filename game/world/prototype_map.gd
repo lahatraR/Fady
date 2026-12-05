@@ -9,6 +9,11 @@ extends Node2D
 const REGION := &"east_forest"
 ## Durée du dévoilement du monde à l'arrivée, en secondes.
 const ARRIVAL_FADE := 1.2
+## Évanoui, le héros reste un instant à terre, puis l'écran devient noir (en secondes).
+const FAINT_DELAY := 1.2
+const FAINT_FADE := 0.8
+## Où il se réveille : sur la natte, à côté de Bebe Soa.
+const WAKE_OFFSET := Vector2(44, 14)
 const TITLE_SCENE := "res://ui/title/title_screen.tscn"
 
 var _last_tier: TodyRules.Tier
@@ -18,6 +23,8 @@ var _current_object: WorldObject
 var _clues: ClueBoard
 ## Vrai quand l'aide a été ouverte depuis le menu pause : on y revient en la refermant.
 var _help_from_pause := false
+## Vrai quand les touches du combat ont déjà été rappelées (au premier adversaire qui attaque).
+var _combat_explained := false
 
 @onready var _player: Player = %Player
 @onready var _clock: WorldClock = %WorldClock
@@ -80,6 +87,7 @@ func _ready() -> void:
 	_place_clues()
 	_check_clue_spots()
 	_add_family_talk()
+	_add_combat()
 	_refresh_status()
 	_hud.notify(GameText.WELCOME)
 
@@ -297,6 +305,64 @@ func _add_family_talk() -> void:
 	add_child(talk)
 	talk.attach(self)
 	Campaign.relative_found.connect(_on_relative_found)
+
+
+## Le combat : les coups font trembler l'écran, le premier adversaire qui attaque rappelle
+## les touches, et le héros à bout de souffle se réveille chez Bebe Soa.
+func _add_combat() -> void:
+	_player.combat.hurt.connect(_on_hero_hurt)
+	_player.combat.struck.connect(_on_hero_struck)
+	_player.combat.guarded.connect(_on_hero_guarded)
+	_player.combat.fainted.connect(_on_hero_fainted)
+	for node: Node in get_tree().get_nodes_in_group(CombatRules.ENEMY_GROUP):
+		var boar := node as Boar
+		if boar == null:
+			continue
+		boar.noticed.connect(_on_enemy_noticed)
+		boar.crashed.connect(_effects.shake.bind(4.0, 0.2))
+		boar.fled.connect(_hud.notify.bind(GameText.BOAR_FLED))
+
+
+func _on_hero_hurt(_hit: Hit) -> void:
+	_effects.shake(6.0, 0.3)
+	_refresh_status()
+
+
+## Le 3e coup, plus lourd, se sent jusque dans l'écran.
+func _on_hero_struck(hit: Hit) -> void:
+	if hit.kind == &"stick_heavy":
+		_effects.shake(3.0, 0.15)
+
+
+func _on_hero_guarded(hit: Hit) -> void:
+	_effects.shake(4.0 if hit.parried else 2.0, 0.15)
+
+
+func _on_enemy_noticed() -> void:
+	if _combat_explained:
+		return
+	_combat_explained = true
+	_hud.notify(GameText.COMBAT_HINT)
+
+
+## À bout de souffle, le héros s'évanouit : l'écran devient noir, et il se réveille sur la
+## natte de Bebe Soa, soigné. Perdre un combat ne fait jamais recommencer le chapitre
+## (conception RPG, section 4). Ce qu'on y perd (un peu d'argent, de hasina, la journée qui
+## avance) viendra avec la fin du roguelike.
+func _on_hero_fainted() -> void:
+	_player.frozen = true
+	_hud.notify(GameText.FAINTED)
+	await get_tree().create_timer(FAINT_DELAY).timeout
+	await _effects.fade_to(Color.BLACK, FAINT_FADE).finished
+	var grandma := get_node(^"World/Family/BebeSoa") as Node2D
+	_player.global_position = grandma.global_position + WAKE_OFFSET
+	(_player.get_node(^"Camera") as Camera2D).reset_smoothing()
+	_player.combat.revive()
+	RunManager.restore_breath()
+	_refresh_status()
+	_effects.fade_from(Color.BLACK, ARRIVAL_FADE)
+	_player.frozen = false
+	_hud.notify(GameText.WOKE_UP)
 
 
 func _on_relative_found(key: String) -> void:

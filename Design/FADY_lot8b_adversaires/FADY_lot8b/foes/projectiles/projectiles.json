@@ -1,0 +1,116 @@
+{
+ "cold_mist": {
+  "size": [
+   16,
+   16
+  ],
+  "frames": 4,
+  "fps": 10,
+  "anchor": [
+   8,
+   8
+  ],
+  "hitbox": [
+   -5,
+   -3,
+   11,
+   8
+  ],
+  "from_": "angatra"
+ },
+ "seed": {
+  "size": [
+   8,
+   8
+  ],
+  "frames": 2,
+  "fps": 12,
+  "anchor": [
+   4,
+   4
+  ],
+  "hitbox": [
+   -1,
+   -2,
+   4,
+   4
+  ],
+  "from_": "kalanoro"
+ },
+ "stone": {
+  "size": [
+   8,
+   8
+  ],
+  "frames": 2,
+  "fps": 12,
+  "anchor": [
+   4,
+   4
+  ],
+  "hitbox": [
+   -2,
+   -2,
+   4,
+   4
+  ],
+  "from_": "raider_sling"
+ },
+ "river_wave": {
+  "size": [
+   32,
+   16
+  ],
+  "frames": 4,
+  "fps": 8,
+  "anchor": [
+   16,
+   8
+  ],
+  "hitbox": [
+   -15,
+   -2,
+   30,
+   10
+  ],
+  "from_": "lalomena"
+ },
+ "lay_cloud": {
+  "size": [
+   32,
+   32
+  ],
+  "frames": 6,
+  "fps": 10,
+  "anchor": [
+   16,
+   16
+  ],
+  "hitbox": [
+   -4,
+   -5,
+   11,
+   10
+  ],
+  "from_": "songomby"
+ },
+ "stomp_ring": {
+  "size": [
+   64,
+   32
+  ],
+  "frames": 5,
+  "fps": 12,
+  "anchor": [
+   32,
+   16
+  ],
+  "hitbox": [
+   -14,
+   -4,
+   29,
+   13
+  ],
+  "from_": "songomby"
+ }
+}

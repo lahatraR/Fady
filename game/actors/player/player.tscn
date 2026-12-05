@@ -5,9 +5,20 @@
 [ext_resource type="Script" path="res://world/effects/whistle_notes.gd" id="7_notes"]
 [ext_resource type="PackedScene" path="res://world/life/speech_bubble.tscn" id="8_bubble"]
 [ext_resource type="Script" path="res://world/effects/splash.gd" id="9_splash"]
+[ext_resource type="Script" path="res://actors/player/hero_combat.gd" id="10_combat"]
+[ext_resource type="Script" path="res://systems/combat/hitbox.gd" id="11_hitbox"]
+[ext_resource type="Script" path="res://systems/combat/hurtbox.gd" id="12_hurtbox"]
+[ext_resource type="Script" path="res://world/effects/swing_trail.gd" id="13_trail"]
+[ext_resource type="Script" path="res://world/effects/dazed_stars.gd" id="14_stars"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_feet"]
 size = Vector2(16, 10)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_stick"]
+radius = 24.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(22, 44)
 
 [node name="Player" type="CharacterBody2D"]
 motion_mode = 1
@@ -31,3 +42,27 @@ script = ExtResource("7_notes")
 [node name="Thought" parent="." instance=ExtResource("8_bubble")]
 position = Vector2(0, -64)
 style = 1
+
+[node name="Combat" type="Node2D" parent="."]
+position = Vector2(0, -22)
+script = ExtResource("10_combat")
+
+[node name="Stick" type="Area2D" parent="Combat"]
+script = ExtResource("11_hitbox")
+
+[node name="Shape" type="CollisionShape2D" parent="Combat/Stick"]
+shape = SubResource("CircleShape2D_stick")
+
+[node name="Body" type="Area2D" parent="Combat"]
+position = Vector2(0, -6)
+script = ExtResource("12_hurtbox")
+
+[node name="Shape" type="CollisionShape2D" parent="Combat/Body"]
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Trail" type="Node2D" parent="Combat"]
+script = ExtResource("13_trail")
+
+[node name="Stars" type="Node2D" parent="Combat"]
+position = Vector2(0, -40)
+script = ExtResource("14_stars")

@@ -46,6 +46,22 @@ func buy_breath() -> bool:
 	return true
 
 
+## Le héros reçoit un coup en combat : il perd damage souffles. Renvoie ce qu'il en reste.
+## À zéro, il s'évanouit (HeroCombat) et la carte le ramène chez Bebe Soa : contrairement aux
+## fady brisés, un combat perdu ne termine pas le chapitre.
+func take_hit(damage: int) -> int:
+	if is_over:
+		return breath
+	breath = maxi(breath - damage, 0)
+	return breath
+
+
+## Le héros revient à lui (soigné chez Bebe Soa) : son souffle revient en entier.
+func restore_breath() -> void:
+	if not is_over:
+		breath = RunRules.STARTING_BREATH
+
+
 ## Le jugement des razana : juge les accusations du joueur, en applique les conséquences
 ## (les fady bien nommés entrent pour toujours dans le carnet, les fausses accusations
 ## coûtent du tody), puis termine la partie.

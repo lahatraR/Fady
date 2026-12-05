@@ -154,13 +154,14 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 16.0
-offset_top = -40.0
+offset_top = -64.0
 offset_right = 1100.0
 offset_bottom = -12.0
 grow_vertical = 0
 theme_override_colors/font_outline_color = Color(0.165, 0.102, 0.078, 1)
 theme_override_constants/outline_size = 6
-text = "ZQSD (ou WASD) / flèches : se déplacer   ·   E : interagir   ·   F : siffler   ·   C : chaussures   ·   Tab : carnet   ·   H : aide   ·   Échap : pause"
+text = "ZQSD / flèches : se déplacer   ·   E : interagir   ·   F : siffler   ·   C : chaussures   ·   Tab : carnet   ·   H : aide   ·   Échap : pause
+J / clic gauche : frapper   ·   Espace : esquiver   ·   K / clic droit : parer"
 
 [node name="Goal" type="PanelContainer" parent="."]
 unique_name_in_owner = true

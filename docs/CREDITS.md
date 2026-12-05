@@ -33,6 +33,8 @@ redonne la même musique. Ils appartiennent au projet.
 | `game/audio/generated/bird_*.ogg` | Chants d'oiseaux, joués au hasard autour du héros le jour |
 | `game/audio/generated/splash_*.ogg` | Un pas dans l'eau (la rivière) |
 | `game/audio/generated/voice_*.ogg` | Les petites voix des habitants : une syllabe chantée (a, é, o), rejouée sur Fa et Si bémol |
+| `game/audio/generated/{swing,hit}_*.ogg`, `hurt.ogg`, `dodge.ogg`, `guard.ogg`, `parry.ogg` | Le combat : le bâton qui fend l'air, le coup qui porte, le héros touché, l'esquive, la garde, la parade parfaite (avec une clochette en Fa) |
+| `game/audio/generated/boar_*.ogg` | La voix du lambo (sanglier sauvage) : grognement, souffle avant la charge, cri de douleur, cri de fuite |
 | `game/audio/ambience/day.ogg` | Ambiance du jour : le vent dans les feuilles |
 | `game/audio/ambience/night.ogg` | Ambiance de la nuit : grillons et grenouilles |
 | `game/audio/ambience/river.ogg` | La rivière, entendue de plus en plus fort en s'approchant |
@@ -61,6 +63,10 @@ l'usage d'IA sera déclaré sur Steam comme l'exige la plateforme.
 | `game/vehicles/` | Lot 4 (foules) | Taxi-brousse, taxi, taxi-be, moto, scooter, vélo, pousse-pousse, camion, bâché, charrette à zébus |
 | `game/art/places/{airport,tana_street,bus_station,road,village,east_coast}/` | Lot 5 (lieux) | Les lieux du prologue, de jour et de nuit, et les paysages de la route |
 | `game/art/map/` | Lot 6 (carte) | La carte de Madagascar : régions, routes nationales, villes, petit taxi-brousse |
+
+Image provisoire faite par programme, en attendant le lot 8 (combat) :
+`game/animals/boar_atlas.png`, le lambo (sanglier sauvage), dessiné avec des formes simples
+dans la palette du lot 1 par `tools/placeholders/boar.py`. Il appartient au projet.
 
 La carte de Madagascar (lot 6) est dessinée d'après les données de
 [Natural Earth](https://www.naturalearthdata.com) (domaine public) : *Made with Natural Earth*.

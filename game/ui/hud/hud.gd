@@ -48,7 +48,7 @@ const ITEM_ICONS := {
 @onready var _item_value: Label = %ItemValue
 
 @onready var _status_bar: Control = $StatusBar
-@onready var _controls_help: Control = $Help
+@onready var _controls_help: Label = $Help
 @onready var _goal: Control = %Goal
 @onready var _goal_title: Label = %GoalTitle
 @onready var _goal_main: Label = %GoalMain
@@ -65,6 +65,7 @@ var _notice_frame := -1
 
 func _ready() -> void:
 	_goal_title.text = GameText.GOAL_TITLE
+	_controls_help.text = GameText.HUD_KEYS
 	# Le Conteur prend tout l'écran : la barre d'état, le but et les messages s'effacent.
 	narrator.started.connect(_set_cinematic.bind(true))
 	narrator.finished.connect(_set_cinematic.bind(false))

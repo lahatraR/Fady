@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bpfluexne0b2u"]
 
 [ext_resource type="Script" uid="uid://taavokffhk4a" path="res://world/prototype_map.gd" id="1_map"]
+[ext_resource type="PackedScene" path="res://actors/creatures/boar.tscn" id="40_boar"]
 [ext_resource type="Script" uid="uid://cqw56lsaa2ijs" path="res://world/world_clock.gd" id="2_clock"]
 [ext_resource type="Script" uid="uid://cgte0tu54gmgk" path="res://world/act_zone.gd" id="3_zone"]
 [ext_resource type="Script" uid="uid://y4xy32uudevw" path="res://world/interactable.gd" id="4_interactable"]
@@ -966,6 +967,9 @@ walk_action = &"swim"
 radius = 22.0
 speed = 10.0
 facing = &"down"
+
+[node name="Boar" parent="World" instance=ExtResource("40_boar")]
+position = Vector2(1420, 870)
 
 [node name="Props" type="Node2D" parent="World"]
 y_sort_enabled = true

@@ -5,6 +5,9 @@ extends CharacterBody2D
 ## C'est le SEUL endroit du monde qui fabrique des actes. Le « où » et le « quand » y sont
 ## remplis automatiquement (la région, la nuit, le jour fady, les chaussures, l'objet porté...) :
 ## le reste du gameplay n'a qu'à dire « le joueur a fait ceci », avec act().
+##
+## Il se bat aussi : son enfant « Combat » (HeroCombat) frappe, esquive et pare. Pendant un
+## coup, une esquive ou un recul, c'est lui qui décide des mouvements et des gestes.
 
 ## Le joueur a mis ou enlevé ses chaussures.
 signal shoes_changed(wearing: bool)
@@ -78,6 +81,8 @@ var _feet_query := PhysicsPointQueryParameters2D.new()
 var _guided := false
 var _guided_target := Vector2.ZERO
 
+## Le combat du héros : frapper, esquiver, parer, être touché.
+@onready var combat: HeroCombat = $Combat
 @onready var _figure: Figure = $Figure
 @onready var _notes: WhistleNotes = $WhistleNotes
 @onready var _thought: SpeechBubble = $Thought
@@ -101,16 +106,17 @@ func _physics_process(delta: float) -> void:
 		return
 	if frozen:
 		velocity = Vector2.ZERO
-		_animate(Vector2.ZERO)
+		if not combat.is_busy():
+			_animate(Vector2.ZERO)
 		return
-	# get_vector lit les 4 actions de déplacement et renvoie une direction de longueur 1 au
-	# plus : aller en diagonale n'est pas plus rapide qu'aller tout droit.
-	var direction := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
-	velocity = direction * SPEED
+	var direction := _move_direction()
+	# Le combat a le dernier mot : pendant un coup ou une esquive, il décide de la vitesse.
+	velocity = combat.motion(direction * SPEED, delta)
 	# move_and_slide déplace le corps et le fait glisser le long des murs au lieu de s'y bloquer.
 	move_and_slide()
 	_set_wading(_feet_in_water())
-	_animate(direction)
+	if not combat.is_busy():
+		_animate(direction)
 	_check_turning_back(direction, delta)
 
 
@@ -124,6 +130,18 @@ func walk_to(point: Vector2) -> void:
 ## Vrai pendant qu'une scène le mène quelque part.
 func is_guided() -> bool:
 	return _guided
+
+
+## La direction où regarde le héros (longueur 1) : là où partent ses coups au clavier.
+func facing_vector() -> Vector2:
+	return _facing.normalized()
+
+
+## La direction demandée par les touches de déplacement. get_vector lit les 4 actions et
+## renvoie une direction de longueur 1 au plus : aller en diagonale n'est pas plus rapide
+## qu'aller tout droit.
+func _move_direction() -> Vector2:
+	return Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 
 
 ## Se tourne vers une direction (vers quelqu'un qui lui parle), sans bouger.
@@ -215,6 +233,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		wearing_shoes = not wearing_shoes
 		Sfx.play(&"cloth")
 		shoes_changed.emit(wearing_shoes)
+	elif event.is_action_pressed(&"attack"):
+		combat.attack(_attack_direction(event))
+	elif event.is_action_pressed(&"dodge"):
+		combat.dodge(_move_direction())
+
+
+## Où frapper : vers la souris pour un clic, devant soi au clavier.
+func _attack_direction(event: InputEvent) -> Vector2:
+	if event is InputEventMouseButton:
+		return get_global_mouse_position() - combat.global_position
+	return facing_vector()
 
 
 ## Siffle : l'un des sifflements au hasard, et l'acte « siffler ». Rien tant que le

@@ -35,8 +35,9 @@ const DIRECTIONS: Array[StringName] = [&"down", &"left", &"right", &"up"]
 ## Les animations où l'on est assis ou couché : on n'y fait pas de geste (pas de « parler
 ## avec les mains » assis, les planches ne l'ont pas).
 const SEATED_PREFIXES: Array[String] = ["sit", "sleep"]
-## Coupe le dessin sous la ligne des pieds : sert à faire entrer une figure dans l'eau.
-const WADE_SHADER := preload("res://world/life/wade.gdshader")
+## Coupe le dessin sous la ligne des pieds (une figure dans l'eau), ou le fait virer à une
+## seule couleur un instant (un coup reçu).
+const FIGURE_SHADER := preload("res://world/life/figure.gdshader")
 
 ## Un personnage (dossier characters/), par exemple « grandma_soa ».
 @export var character := ""
@@ -58,6 +59,13 @@ var _anchor := Vector2.ZERO
 var _model_frames: SpriteFrames
 ## Vrai pendant un geste à deux (perform) : les autres animations attendent la fin.
 var _performing := false
+## L'éclat d'un coup reçu, de 1 (tout de la couleur de l'éclat) à 0 (le dessin normal).
+var _flash := 0.0
+var _flash_color := Palette.CREAM
+var _flash_tween: Tween
+## Le matériau des effets (eau, éclat), créé à la première utilisation. Sans effet en cours,
+## la figure n'en a pas : elle se dessine comme une image ordinaire.
+var _effects: ShaderMaterial
 
 
 func _ready() -> void:
@@ -181,12 +189,43 @@ func can(new_action: StringName) -> bool:
 ## descend d'autant, et ce qui passe sous la surface n'est pas dessiné. 0 : hors de l'eau.
 func sink(depth: int) -> void:
 	_sunk = depth
-	material = null
-	if depth > 0:
-		var wade := ShaderMaterial.new()
-		wade.shader = WADE_SHADER
-		material = wade
+	_update_effects()
 	_place_feet()
+
+
+## Un coup reçu : le dessin vire un instant à une seule couleur (crème par défaut), puis
+## revient. C'est ce qui fait « sentir » le choc.
+func flash(color: Color = Palette.CREAM, duration: float = 0.12) -> void:
+	_flash_color = color
+	if _flash_tween != null:
+		_flash_tween.kill()
+	_set_flash(1.0)
+	_flash_tween = create_tween()
+	_flash_tween.tween_method(_set_flash, 1.0, 0.0, duration).set_ease(Tween.EASE_IN)
+
+
+## Vrai pendant l'éclat d'un coup reçu.
+func is_flashing() -> bool:
+	return _flash > 0.0
+
+
+func _set_flash(amount: float) -> void:
+	_flash = amount
+	_update_effects()
+
+
+## Un seul matériau pour les deux effets ; aucun quand rien n'est en cours.
+func _update_effects() -> void:
+	if _sunk == 0 and _flash <= 0.0:
+		material = null
+		return
+	if _effects == null:
+		_effects = ShaderMaterial.new()
+		_effects.shader = FIGURE_SHADER
+	_effects.set_shader_parameter(&"wade", _sunk > 0)
+	_effects.set_shader_parameter(&"flash", _flash)
+	_effects.set_shader_parameter(&"flash_color", _flash_color)
+	material = _effects
 
 
 ## De combien de pixels du dessin la figure est enfoncée.

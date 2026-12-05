@@ -71,6 +71,16 @@ const FADY_NOTED := "Ce fady est maintenant dans ton carnet (Tab)."
 
 const BREATH_LEFT := "Tu perds un souffle. Il t'en reste %d."
 const BREATH_LAST := "Tu perds un souffle. C'est ton dernier : ne brise plus de fady par ignorance."
+
+## Le combat (conception RPG, section 4).
+## Les touches, en bas de l'écran pendant le jeu.
+const HUD_KEYS := "ZQSD / flèches : se déplacer   ·   E : interagir   ·   F : siffler   ·   C : chaussures   ·   Tab : carnet   ·   H : aide   ·   Échap : pause\nJ / clic gauche : frapper   ·   Espace : esquiver   ·   K / clic droit : parer"
+## Le premier adversaire qui attaque : on rappelle les touches du combat.
+const COMBAT_HINT := "Un lambo, un sanglier sauvage, te fonce dessus !\nJ ou clic gauche : frapper   ·   Espace : esquiver   ·   K ou clic droit : parer"
+const BOAR_FLED := "Le lambo s'enfuit dans les fourrés. Il reviendra."
+## À bout de souffle, le héros s'évanouit, puis se réveille chez Bebe Soa.
+const FAINTED := "Tout devient noir..."
+const WOKE_UP := "Tu te réveilles sur la natte de Bebe Soa. Elle t'a soigné : ton souffle est revenu."
 const LAST_NIGHT := "Dernière nuit. À l'aube, l'Arbre des razana te convoquera au jugement."
 const SUMMONED := "L'aube se lève : l'Arbre des razana te convoque au jugement."
 const WORLD_CHANGES := "Le monde change : %s"
@@ -271,7 +281,7 @@ const HELP_DANGERS := {
 	"hasina": "Briser un fady rapporte du hasina : échange-le chez l'ombiasy (graines, souffle) ou offre-le au tombeau pour apaiser les ancêtres.",
 }
 const HELP_KEYS_TITLE := "Touches"
-const HELP_KEYS := "{key}ZQSD{/key} ou flèches : se déplacer    {key}E{/key} : agir    {key}F{/key} : siffler    {key}C{/key} : chaussures    {key}Tab{/key} : carnet    {key}H{/key} : aide    {key}Échap{/key} : pause"
+const HELP_KEYS := "{key}ZQSD{/key} ou flèches : se déplacer    {key}E{/key} : agir    {key}F{/key} : siffler    {key}C{/key} : chaussures    {key}Tab{/key} : carnet    {key}H{/key} : aide    {key}Échap{/key} : pause\n{key}J{/key} ou clic gauche : frapper    {key}Espace{/key} : esquiver    {key}K{/key} ou clic droit (maintenu) : parer"
 const HELP_CLOSE := "Compris !"
 const HELP_START := "Commencer le chapitre"
 

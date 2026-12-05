@@ -76,6 +76,17 @@ func fade_from(color: Color, duration: float) -> void:
 	_flash_tween.tween_property(_flash, "color:a", 0.0, duration).set_ease(Tween.EASE_IN)
 
 
+## L'écran se couvre peu à peu de cette couleur (un évanouissement). Renvoie l'animation :
+## on peut attendre sa fin (await ... .finished).
+func fade_to(color: Color, duration: float) -> Tween:
+	_flash.color = Color(color, 0.0)
+	if _flash_tween != null:
+		_flash_tween.kill()
+	_flash_tween = create_tween()
+	_flash_tween.tween_property(_flash, "color:a", 1.0, duration).set_ease(Tween.EASE_OUT)
+	return _flash_tween
+
+
 ## Fait trembler la caméra. strength : décalage maximal en pixels.
 func shake(strength: float = 6.0, duration: float = 0.35) -> void:
 	_shake_strength = strength
