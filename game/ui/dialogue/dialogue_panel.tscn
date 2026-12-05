@@ -1,0 +1,147 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://ui/fady/panels/panel_wood.png" id="1_panel_wood"]
+[ext_resource type="Texture2D" path="res://ui/fady/family/nameplate.png" id="2_nameplate"]
+[ext_resource type="Script" path="res://ui/dialogue/dialogue_panel.gd" id="3_dialogue_panel"]
+[ext_resource type="FontFile" path="res://ui/fady/fonts/AlegreyaSans-Medium.ttf" id="4_AlegreyaSans-Medium"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_1"]
+texture = ExtResource("1_panel_wood")
+texture_margin_left = 12.0
+texture_margin_top = 12.0
+texture_margin_right = 12.0
+texture_margin_bottom = 12.0
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_2"]
+texture = ExtResource("2_nameplate")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+content_margin_left = 12.0
+content_margin_top = 2.0
+content_margin_right = 12.0
+content_margin_bottom = 3.0
+
+[node name="DialoguePanel" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_dialogue_panel")
+
+[node name="Panel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -232.0
+offset_right = -24.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_type_variation = &"ParchmentPanel"
+
+[node name="Margin" type="MarginContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 236
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 14
+
+[node name="Text" type="VBoxContainer" parent="Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Line" type="Label" parent="Panel/Margin/Text"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.165, 0.102, 0.078, 1)
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 25
+theme_override_fonts/font = ExtResource("4_AlegreyaSans-Medium")
+unique_name_in_owner = true
+autowrap_mode = 3
+
+[node name="Narration" type="Label" parent="Panel/Margin/Text"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.361, 0.251, 0.204, 1)
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 21
+unique_name_in_owner = true
+autowrap_mode = 3
+
+[node name="Choices" type="VBoxContainer" parent="Panel/Margin/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="NextHint" type="Label" parent="."]
+layout_mode = 1
+theme_override_colors/font_color = Color(0.478, 0.18, 0.118, 1)
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 18
+unique_name_in_owner = true
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -240.0
+offset_top = -56.0
+offset_right = -48.0
+offset_bottom = -30.0
+grow_horizontal = 0
+grow_vertical = 0
+horizontal_alignment = 2
+
+[node name="Portrait" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = -330.0
+offset_right = 256.0
+offset_bottom = -60.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = -6
+
+[node name="Frame" type="PanelContainer" parent="Portrait"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_1")
+
+[node name="Face" type="TextureRect" parent="Portrait/Frame"]
+unique_name_in_owner = true
+texture_filter = 1
+custom_minimum_size = Vector2(192, 192)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Nameplate" type="PanelContainer" parent="Portrait"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_2")
+
+[node name="SpeakerName" type="Label" parent="Portrait/Nameplate"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.953, 0.902, 0.784, 1)
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 17
+unique_name_in_owner = true
+horizontal_alignment = 1

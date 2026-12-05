@@ -49,7 +49,7 @@ l'usage d'IA sera déclaré sur Steam comme l'exige la plateforme.
 | Dossier du jeu | Lot de `Design/` | Contenu |
 |---|---|---|
 | `game/characters/` | Lot 3 (animations) | La famille et le héros : planches d'animation et leurs JSON |
-| `game/characters/ombiasy/`, `grocer/`, `*_down.png`, `*_portrait_*.png` | Lot 1 (bible) | L'ombiasy et l'épicier (dessins fixes), le héros et le grand-oncle de face, le portrait de l'ancien |
+| `game/characters/*/*_portrait_*.png`, `ombiasy/`, `grocer/`, `*_down.png` | Lot 1 (bible) | Les visages de chacun en six expressions (neutre, joie, tristesse, colère, surprise, gêne) pour le dialogue et l'arbre « La famille », les photos de Dadabe et du père, l'ombiasy et l'épicier (dessins fixes), le héros et le grand-oncle de face |
 | `game/animals/` | Lot 4 (foules) | Zébus, poules, canards, chat, oiseaux, chien |
 | `game/art/places/highlands/` | Lot 5 (lieux) | Les hautes terres, de jour et de nuit (écran titre) |
 | `game/art/places/props/` | Lot 5 (lieux) | Le village : maison de famille, grenier, puits, cuisine, nattes, banc, épicerie, tombeau, ravinala (ramenés à leur taille native) |

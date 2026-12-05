@@ -1,7 +1,8 @@
 class_name PauseMenu
 extends Control
 ## Le menu pause (Échap), d'après la maquette du lot 7 : à gauche les choix (reprendre,
-## l'aide, le carnet, revenir à l'écran titre, quitter), à droite les réglages du son.
+## l'aide, le carnet, la famille, revenir à l'écran titre, quitter), à droite les réglages
+## du son.
 ##
 ## Le menu ne décide pas de ce que font ses boutons : il l'annonce (signaux), et la carte
 ## agit (ouvrir le carnet, changer de scène...). Les sons, eux, se règlent ici directement
@@ -12,6 +13,7 @@ extends Control
 signal closed
 signal help_requested
 signal notebook_requested
+signal family_requested
 ## Le joueur passe le reste du prologue (le bouton n'existe que pendant le prologue).
 signal skip_requested
 ## Le joueur a confirmé qu'il quitte le chapitre : vers l'écran titre, ou hors du jeu.
@@ -39,6 +41,7 @@ var _leaving_to_title := true
 @onready var _sound_button: Button = %SoundButton
 @onready var _help_button: Button = %HelpButton
 @onready var _notebook_button: Button = %NotebookButton
+@onready var _family_button: Button = %FamilyButton
 @onready var _skip_button: Button = %SkipButton
 @onready var _title_button: Button = %TitleButton
 @onready var _quit_button: Button = %QuitButton
@@ -56,12 +59,14 @@ func _ready() -> void:
 	_sound_button.text = GameText.PAUSE_SOUND
 	_help_button.text = GameText.PAUSE_HELP
 	_notebook_button.text = GameText.PAUSE_NOTEBOOK
+	_family_button.text = GameText.PAUSE_FAMILY
 	_title_button.text = GameText.PAUSE_TITLE_SCREEN
 	_quit_button.text = GameText.PAUSE_QUIT
 	_resume_button.pressed.connect(close)
 	_sound_button.pressed.connect(_focus_sounds)
 	_help_button.pressed.connect(_request.bind(help_requested))
 	_notebook_button.pressed.connect(_request.bind(notebook_requested))
+	_family_button.pressed.connect(_request.bind(family_requested))
 	_skip_button.pressed.connect(_request.bind(skip_requested))
 	_title_button.pressed.connect(_ask_leave.bind(true))
 	_quit_button.pressed.connect(_ask_leave.bind(false))
@@ -106,7 +111,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-## Un bouton qui mène ailleurs (l'aide, le carnet) : le menu se cache et laisse la carte
+## Un bouton qui mène ailleurs (l'aide, le carnet, la famille) : le menu se cache et laisse la carte
 ## ouvrir l'écran demandé. La pause, elle, est gérée par la carte.
 func _request(request: Signal) -> void:
 	hide()

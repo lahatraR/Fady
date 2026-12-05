@@ -1,0 +1,152 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/cards/ticket_card.gd" id="1_ticket_card"]
+[ext_resource type="Texture2D" path="res://ui/fady/cards/ticket_taxi_brousse.png" id="2_ticket_taxi_brousse"]
+[ext_resource type="FontFile" path="res://ui/fady/fonts/AlegreyaSC-Bold.ttf" id="3_AlegreyaSC-Bold"]
+[ext_resource type="FontFile" path="res://ui/fady/fonts/AlegreyaSans-Medium.ttf" id="4_AlegreyaSans-Medium"]
+[ext_resource type="FontFile" path="res://ui/fady/fonts/AlegreyaSans-Italic.ttf" id="5_AlegreyaSans-Italic"]
+[ext_resource type="FontFile" path="res://ui/fady/fonts/AlegreyaSans-Bold.ttf" id="6_AlegreyaSans-Bold"]
+
+[node name="TicketCard" type="Control"]
+layout_mode = 3
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 32.0
+offset_top = -200.0
+offset_right = 452.0
+offset_bottom = -40.0
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_ticket_card")
+
+[node name="Card" type="TextureRect" parent="."]
+layout_mode = 1
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 420.0
+offset_bottom = 160.0
+mouse_filter = 2
+texture_filter = 1
+texture = ExtResource("2_ticket_taxi_brousse")
+
+[node name="Company" type="Label" parent="."]
+layout_mode = 1
+offset_left = 14.0
+offset_top = 1.0
+offset_right = 410.0
+offset_bottom = 25.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.953, 0.902, 0.784, 1)
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 17
+theme_override_fonts/font = ExtResource("3_AlegreyaSC-Bold")
+unique_name_in_owner = true
+vertical_alignment = 1
+
+[node name="Price" type="Label" parent="."]
+layout_mode = 1
+offset_left = 4.0
+offset_top = 128.0
+offset_right = 92.0
+offset_bottom = 152.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.478, 0.18, 0.118, 1)
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 15
+theme_override_fonts/font = ExtResource("4_AlegreyaSans-Medium")
+unique_name_in_owner = true
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Rows" type="GridContainer" parent="."]
+layout_mode = 1
+offset_left = 104.0
+offset_top = 27.0
+offset_right = 410.0
+offset_bottom = 135.0
+mouse_filter = 2
+unique_name_in_owner = true
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 3
+columns = 2
+
+[node name="Name0" type="Label" parent="Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.361, 0.251, 0.204, 1)
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 15
+theme_override_fonts/font = ExtResource("5_AlegreyaSans-Italic")
+custom_minimum_size = Vector2(62, 24)
+vertical_alignment = 2
+
+[node name="Value0" type="Label" parent="Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.165, 0.102, 0.078, 1)
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 18
+theme_override_fonts/font = ExtResource("6_AlegreyaSans-Bold")
+custom_minimum_size = Vector2(0, 24)
+size_flags_horizontal = 3
+vertical_alignment = 2
+text_overrun_behavior = 3
+
+[node name="Name1" type="Label" parent="Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.361, 0.251, 0.204, 1)
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 15
+theme_override_fonts/font = ExtResource("5_AlegreyaSans-Italic")
+custom_minimum_size = Vector2(62, 24)
+vertical_alignment = 2
+
+[node name="Value1" type="Label" parent="Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.165, 0.102, 0.078, 1)
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 18
+theme_override_fonts/font = ExtResource("6_AlegreyaSans-Bold")
+custom_minimum_size = Vector2(0, 24)
+size_flags_horizontal = 3
+vertical_alignment = 2
+text_overrun_behavior = 3
+
+[node name="Name2" type="Label" parent="Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.361, 0.251, 0.204, 1)
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 15
+theme_override_fonts/font = ExtResource("5_AlegreyaSans-Italic")
+custom_minimum_size = Vector2(62, 24)
+vertical_alignment = 2
+
+[node name="Value2" type="Label" parent="Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.165, 0.102, 0.078, 1)
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 18
+theme_override_fonts/font = ExtResource("6_AlegreyaSans-Bold")
+custom_minimum_size = Vector2(0, 24)
+size_flags_horizontal = 3
+vertical_alignment = 2
+text_overrun_behavior = 3
+
+[node name="Name3" type="Label" parent="Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.361, 0.251, 0.204, 1)
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 15
+theme_override_fonts/font = ExtResource("5_AlegreyaSans-Italic")
+custom_minimum_size = Vector2(62, 24)
+vertical_alignment = 2
+
+[node name="Value3" type="Label" parent="Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.165, 0.102, 0.078, 1)
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 18
+theme_override_fonts/font = ExtResource("6_AlegreyaSans-Bold")
+custom_minimum_size = Vector2(0, 24)
+size_flags_horizontal = 3
+vertical_alignment = 2
+text_overrun_behavior = 3

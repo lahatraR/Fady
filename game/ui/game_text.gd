@@ -435,8 +435,6 @@ const MEMORIES: Array[String] = [
 const PROLOGUE_TITLE := "Prologue"
 const PROLOGUE_NAME := "Le retour"
 const PROLOGUE_SKIP := "Passer le prologue"
-## Le carton d'une région qu'on découvre sur la carte.
-const MAP_DISCOVERED := "Région découverte : %s"
 
 ## Ce que raconte le Conteur, tableau par tableau (voir GameText.tale).
 const PROLOGUE_TALES := {
@@ -550,21 +548,37 @@ const AIRPORT_EXCHANGE_DONE := "Tu as changé de l'argent : des ariary."
 const AIRPORT_EXCHANGE_THOUGHT := "Des ariary… J'avais oublié la couleur des billets."
 const AIRPORT_NO_BAG_THOUGHT := "Ma valise ! Je ne pars pas sans elle."
 const AIRPORT_EXIT := "Sortie ▸"
-const AIRPORT_LALAO: Array[Array] = [
-	["Tonga soa, zanako !", "Bienvenue, mon enfant !"],
-	["Tu as maigri. Là-bas, on ne te nourrit pas ?", ""],
+## Les retrouvailles à la sortie (une réplique : qui parle, son expression, ce qu'il dit, sa
+## traduction s'il parle malgache, ce qu'il fait).
+const AIRPORT_TALK: Array[Dictionary] = [
+	{"who": "aunt_lalao", "mood": &"joy", "say": "« Tonga soa, zanako ! »", "gloss": "Bienvenue, mon enfant !",
+		"do": "Elle te serre à t'étouffer, puis te tient à bout de bras pour mieux te regarder."},
+	{"who": "aunt_lalao", "mood": &"surprise", "say": "« Tu as maigri ! Là-bas, on ne te nourrit pas ? »"},
 ]
-const AIRPORT_TOKY: Array[Array] = [
-	["Salut, cousin. Dadabe parlait de toi tout le temps.", ""],
+## Ce que le héros peut lui répondre, et ce qu'elle dit alors.
+const AIRPORT_ANSWERS: Array[Dictionary] = [
+	{"text": "« Tu m'as manqué, Nenitoa. »",
+		"reply": {"who": "aunt_lalao", "mood": &"joy", "say": "« Flatteur ! Allez, on rentre. Ce soir, tu manges chez moi. »"}},
+	{"text": "« On mange bien, là-bas… »",
+		"reply": {"who": "aunt_lalao", "mood": &"embarrassment", "say": "« Ça se voit ! Ce soir, tu manges chez moi, et deux fois. »"}},
 ]
+const AIRPORT_TOKY_TALK: Array[Dictionary] = [
+	{"who": "cousin_toky", "mood": &"joy", "say": "« Salut, cousin. Dadabe parlait de toi tout le temps. »",
+		"do": "Il prend ta valise sans te demander ton avis."},
+]
+## Si le héros n'a pas changé d'argent, Toky lui en avance.
+const AIRPORT_TOKY_ADVANCE: Dictionary = {"who": "cousin_toky", "mood": &"surprise",
+	"say": "« Tu n'as pas changé d'argent ? Tiens, je t'avance de quoi payer le taxi-brousse. »",
+	"do": "Il glisse quelques billets dans ta poche."}
 const AIRPORT_HERO_THOUGHT := "Nenitoa Lalao n'a pas changé. Toky, lui, est devenu un homme."
 
 ## Antananarivo.
 const TANA_EXIT := "Le marché ▾"
 const TANA_LALAO_STREET := "Reste près de moi. Et regarde les voitures !"
-const TANA_LALAO_MARKET: Array[Array] = [
-	["Des mofo gasy pour ce soir, et des bananes.", "(mofo gasy : des galettes de riz)"],
-	["On ne rentre jamais les mains vides.", ""],
+const TANA_MARKET_TALK: Array[Dictionary] = [
+	{"who": "aunt_lalao", "mood": &"joy", "say": "« Des mofo gasy pour ce soir, et des bananes. »",
+		"gloss": "mofo gasy : des galettes de riz", "do": "Elle marchande en riant avec la vendeuse."},
+	{"who": "aunt_lalao", "mood": &"neutral", "say": "« Demain, Toky te mène à la gare. On ne rentre jamais au village les mains vides. »"},
 ]
 
 ## La gare routière.
@@ -589,41 +603,105 @@ const HALT_DRIVER_CALL: Array[Array] = [["Andao !", "On y va !"], ["On repart, t
 const HALT_BOARD_PROMPT := "E : Remonter dans le taxi-brousse"
 const HALT_NOT_READY_THOUGHT := "Le chauffeur n'a pas fini. J'ai encore le temps."
 
-## L'arrivée au village : les retrouvailles. Pour chacun : ce qu'il dit (texte, glose), et
-## ce que pense le héros ensuite.
+## L'arrivée au village : les retrouvailles. Pour chacun : ce qu'il dit (des répliques, comme
+## AIRPORT_TALK), ce que le héros peut répondre, et ce qu'il pense ensuite.
 const GREET_PROMPT := "E : Saluer"
 const REUNIONS := {
 	&"grandma": {
-		"lines": [["Zafiko…", "Mon petit-fils…"], ["Laisse-moi te regarder. Tu as les yeux de ton Dadabe.", ""]],
-		"thought": "Ses mains sentent la fumée du feu de bois. Comme avant.",
+		"lines": [
+			{"who": "grandma_soa", "mood": &"joy", "say": "« Tonga soa, zafiko. »", "gloss": "Bienvenue, mon petit-enfant.",
+				"do": "Elle prend ton visage dans ses mains et ne dit plus rien pendant un long moment. Puis : « Tu as les yeux de ton Dadabe. »"},
+		],
+		"answers": [
+			{"text": "La serrer dans tes bras", "reply": {"who": "grandma_soa", "mood": &"joy", "say": "« Te voilà enfin… »",
+				"do": "Elle est toute petite contre toi. Ses mains sentent la fumée du feu de bois."}},
+			{"text": "Baisser les yeux", "reply": {"who": "grandma_soa", "mood": &"sadness",
+				"say": "« Ne baisse pas les yeux, zafiko. Tu es rentré : c'est ce qu'il voulait. »"}},
+		],
+		"thought": "Je n'aurais pas dû attendre si longtemps pour revenir.",
 	},
 	&"mother": {
-		"lines": [["Tu es là. C'est tout ce qui compte.", ""]],
+		"lines": [
+			{"who": "mother", "mood": &"sadness", "say": "« Tu es là. C'est tout ce qui compte. »", "do": "Elle s'essuie les yeux du coin de son lamba."},
+		],
+		"answers": [
+			{"text": "Lui prendre la main", "reply": {"who": "mother", "mood": &"joy", "say": "« Tu as mangé ? Il reste du riz dans la marmite. »",
+				"do": "Elle sourit, pour la première fois de la journée."}},
+			{"text": "Lui demander pardon", "reply": {"who": "mother", "mood": &"sadness", "say": "« Pardon de quoi ? Tu es mon enfant. »",
+				"do": "Elle te serre la main, très fort."}},
+		],
 		"thought": "Maman. Elle a vieilli d'un coup.",
 	},
 	&"brother": {
-		"lines": [["Tu es venu, alors.", ""]],
+		"lines": [
+			{"who": "brother_mamy", "mood": &"neutral", "say": "« Tu es venu, alors. »", "do": "Il te serre la main sans te regarder."},
+		],
+		"answers": [
+			{"text": "« Je suis là, maintenant. »", "reply": {"who": "brother_mamy", "mood": &"anger", "say": "« Maintenant. Quand tout est fini. »",
+				"do": "Il retourne s'asseoir sur le banc."}},
+			{"text": "Ne rien dire", "reply": {"who": "brother_mamy", "mood": &"embarrassment",
+				"say": "« … Bon. Il y a du travail demain. Tu aideras. »"}},
+		],
 		"thought": "Mamy ne m'a jamais pardonné d'être parti.",
 	},
 	&"aunt": {
-		"lines": [["Ry zanako !", "Oh, mon enfant !"], ["Si seulement tu étais arrivé avant…", ""]],
-		"thought": "Elle pleure pour nous deux.",
+		"lines": [
+			{"who": "aunt_voahangy", "mood": &"sadness", "say": "« Ry zanako ! »", "gloss": "Oh, mon enfant !",
+				"do": "Elle te serre dans ses bras et pleure sans retenue."},
+			{"who": "aunt_voahangy", "mood": &"sadness", "say": "« Si seulement tu étais arrivé avant… Il t'a demandé, à la fin. »"},
+		],
+		"answers": [
+			{"text": "« Qu'est-ce qu'il a dit ? »", "reply": {"who": "aunt_voahangy", "mood": &"neutral",
+				"say": "« Que tu reviendrais. Il en était sûr. »", "do": "Elle sèche ses larmes et te tapote la joue."}},
+			{"text": "La consoler", "reply": {"who": "aunt_voahangy", "mood": &"joy",
+				"say": "« C'est toi qu'on devrait consoler, et c'est moi qui pleure ! »", "do": "Elle rit à travers ses larmes."}},
+		],
+		"thought": "Il m'a demandé, à la fin.",
 	},
 	&"sister": {
-		"lines": [["Kanto, dis bonjour à ton oncle !", ""], ["Elle est timide : elle ne te connaît qu'en photo.", ""]],
-		"thought": "Nirina a une fille. Et je ne l'avais jamais vue.",
+		"lines": [
+			{"who": "sister_nirina", "mood": &"joy", "say": "« Kanto, dis bonjour à ton oncle ! »", "do": "La petite Ony dort contre elle, dans son lamba."},
+			{"who": "niece_kanto", "mood": &"embarrassment", "say": "« … Bonjour. »", "do": "Elle se cache derrière sa mère, puis te regarde entre ses doigts."},
+		],
+		"answers": [
+			{"text": "Faire coucou à Kanto", "reply": {"who": "niece_kanto", "mood": &"joy", "say": "« Coucou ! »",
+				"do": "Elle éclate de rire et se cache de nouveau."}},
+			{"text": "Regarder Ony dormir", "reply": {"who": "sister_nirina", "mood": &"joy",
+				"say": "« Elle s'appelle Ony. Elle est née à la saison des pluies. Tu n'étais pas là. »"}},
+		],
+		"thought": "Nirina a deux filles. Et je ne les avais jamais vues.",
 	},
 	&"uncle": {
-		"lines": [["Bienvenue. Ici, la maison a ses règles, et la forêt aussi.", ""], ["Ouvre les yeux, et ne fais rien sans demander.", ""]],
+		"lines": [
+			{"who": "uncle_haja", "mood": &"neutral", "say": "« Bienvenue. Ici, la maison a ses règles, et la forêt aussi. »",
+				"do": "Il pose la main sur ton épaule, gravement."},
+			{"who": "uncle_haja", "mood": &"neutral", "say": "« Ouvre les yeux, et ne fais rien sans demander. »"},
+		],
+		"answers": [
+			{"text": "« Quelles règles ? »", "reply": {"who": "uncle_haja", "mood": &"surprise",
+				"say": "« Tu as oublié ? Les anciens te les diront. Écoute-les, surtout l'Ancien. »"}},
+			{"text": "Hocher la tête", "reply": {"who": "uncle_haja", "mood": &"joy", "say": "« Bien. Tu as gardé le respect, au moins. »"}},
+		],
 		"thought": "Les règles… Je les ai toutes oubliées.",
 	},
 	&"cousins": {
-		"lines": [["Tu nous as rapporté quoi, de là-bas ?", ""], ["Tsiry ! On ne demande pas ça !", ""]],
+		"lines": [
+			{"who": "nephew_tsiry", "mood": &"surprise", "say": "« Tu nous as rapporté quoi, de là-bas ? »"},
+			{"who": "cousin_fara", "mood": &"anger", "say": "« Tsiry ! On ne demande pas ça ! »", "do": "Elle lui tire l'oreille, mais elle rit."},
+		],
+		"answers": [
+			{"text": "Promettre un cadeau", "reply": {"who": "nephew_tsiry", "mood": &"joy", "say": "« Promis ? Promis promis ? »"}},
+			{"text": "Rire avec eux", "reply": {"who": "cousin_fara", "mood": &"joy", "say": "« Tu n'as pas changé, toi. »"}},
+		],
 		"thought": "Ils ont grandi sans moi.",
 		"gift": "Il leur tendit les bananes de la route. Les enfants éclatèrent de rire.",
 	},
 	&"neighbour": {
-		"lines": [["Ton Dadabe… À ton âge, il a traversé la rivière en crue pour aller chercher le médecin.", ""], ["Tout le village s'en souvient.", ""]],
+		"lines": [
+			{"who": "neighbour", "mood": &"neutral", "say": "« Ton Dadabe… À ton âge, il a traversé la rivière en crue pour aller chercher le médecin. »"},
+			{"who": "neighbour", "mood": &"neutral", "say": "« Tout le village s'en souvient. »"},
+		],
+		"answers": [],
 		"thought": "Je ne connaissais pas cette histoire.",
 	},
 }
@@ -633,15 +711,126 @@ const ARRIVAL_LEFT_ONE := "Encore une personne à saluer."
 
 ## La veillée.
 const VIGIL_KABARY_PROMPT := "E : Écouter l'Ancien"
-const VIGIL_KABARY: Array[Array] = [
-	["Dadabe nous a quittés. Mais il ne nous quitte pas : il rejoint les razana, et les razana veillent sur nous.", ""],
-	["Respectez ce qu'ils nous ont laissé. Ce qui est fady reste fady, même quand on ne sait plus pourquoi.", ""],
+const VIGIL_KABARY: Array[Dictionary] = [
+	{"who": "great_uncle", "mood": &"sadness", "say": "« Dadabe nous a quittés. Mais il ne nous quitte pas : il rejoint les razana, et les razana veillent sur nous. »",
+		"do": "Tout le monde se tait. Même les enfants."},
+	{"who": "great_uncle", "mood": &"neutral", "say": "« Respectez ce qu'ils nous ont laissé. Ce qui est fady reste fady, même quand on ne sait plus pourquoi. »"},
 ]
 const VIGIL_COFFEE_PROMPT := "E : Boire un café"
 const VIGIL_COFFEE_THOUGHT := "Du café noir, très sucré. Personne ne dormira cette nuit."
 const VIGIL_SONG := "Les cantiques montent dans la nuit."
 const VIGIL_REST := "Se reposer jusqu'à l'aube ▸"
 const VIGIL_NOT_YET_THOUGHT := "Pas avant d'avoir écouté l'Ancien."
+
+## Les gens à qui l'on parle : le nom affiché sur la plaque, sous leur visage.
+const PEOPLE := {
+	"grandpa_ranaivo_photo": "Dadabe Ranaivo",
+	"grandma_soa": "Bebe Soa",
+	"great_uncle": "L'Ancien",
+	"uncle_haja": "Dadatoa Haja",
+	"father": "Ton père",
+	"mother": "Maman",
+	"aunt_voahangy": "Nenitoa Voahangy",
+	"aunt_lalao": "Nenitoa Lalao",
+	"brother_mamy": "Mamy",
+	"sister_nirina": "Nirina",
+	"hero_m": "Toi",
+	"cousin_fara": "Fara",
+	"cousin_toky": "Toky",
+	"niece_kanto": "Kanto",
+	"nephew_tsiry": "Tsiry",
+	"baby_ony": "Ony",
+	"neighbour": "Le voisin",
+}
+
+## L'écran « La famille » (lot 7) : l'arbre se remplit à mesure qu'on retrouve chacun.
+const PAUSE_FAMILY := "La famille"
+const FAMILY_TITLE := "La famille"
+const FAMILY_COUNT := "%d / %d retrouvés"
+const FAMILY_UNKNOWN := "?"
+const FAMILY_NOTE := "Pointillés : lien supposé, à confirmer."
+const FAMILY_FOUND := "Dans l'arbre de la famille : %s"
+const FAMILY_CLOSE := "Revenir"
+
+## Au village, pendant le chapitre : parler avec la famille (E). Chacun a plusieurs choses à
+## dire, une à chaque fois qu'on lui parle (et ça recommence) ; certaines rappellent le but.
+const TALK_PROMPT := "E : Parler"
+const FAMILY_TALK := {
+	"grandma_soa": [
+		[{"who": "grandma_soa", "mood": &"neutral", "say": "« L'Ancien, en bas près des zébus, connaît tous les fady de la forêt. Va l'écouter, zafiko. »"}],
+		[{"who": "grandma_soa", "mood": &"joy", "say": "« Ton Dadabe disait : la forêt ne punit pas, elle se souvient. »",
+			"do": "Elle sourit en regardant vers les arbres."}],
+	],
+	"mother": [
+		[{"who": "mother", "mood": &"neutral", "say": "« Ne va pas dans la forêt sans savoir ce qui y est fady. Demande d'abord. »"}],
+		[{"who": "mother", "mood": &"joy", "say": "« Tu restes quelques jours, au moins ? »"}],
+	],
+	"aunt_voahangy": [
+		[{"who": "aunt_voahangy", "mood": &"neutral", "say": "« L'ombiasy lit dans les graines. Si tu doutes d'un geste, va le voir avant de le faire. »"}],
+		[{"who": "aunt_voahangy", "mood": &"joy", "say": "« Tu as l'air fatigué. Assieds-toi un peu avec nous. »"}],
+	],
+	"sister_nirina": [
+		[{"who": "sister_nirina", "mood": &"neutral", "say": "« Note tout ce que tu entends dans ton carnet. Les anciens ne répètent jamais deux fois. »",
+			"do": "Ony gazouille dans son lamba."}],
+		[{"who": "sister_nirina", "mood": &"joy", "say": "« Kanto ne parle plus que de toi depuis hier. »"}],
+	],
+	"brother_mamy": [
+		[{"who": "brother_mamy", "mood": &"neutral", "say": "« Les fady, on les nomme devant l'Arbre des razana. Avant l'aube du quatrième jour. Pas après. »"}],
+		[{"who": "brother_mamy", "mood": &"anger", "say": "« Si tu brises un fady, c'est toute la famille qui paie. Fais attention. »"}],
+	],
+	"uncle_haja": [
+		[{"who": "uncle_haja", "mood": &"neutral", "say": "« Chaque fady brisé fait monter le tody. Et le tody, les ancêtres s'en souviennent. »"}],
+		[{"who": "uncle_haja", "mood": &"neutral", "say": "« Ouvre les yeux. La forêt laisse des indices à qui sait regarder. »"}],
+	],
+	"cousin_toky": [
+		[{"who": "cousin_toky", "mood": &"joy", "say": "« Ici, pas de réseau. Même mon téléphone respecte les fady. »", "do": "Il agite son téléphone vers le ciel."}],
+		[{"who": "cousin_toky", "mood": &"neutral", "say": "« Les vieux disent que la rivière a ses règles, elle aussi. Je n'y mets plus les pieds sans demander. »"}],
+	],
+	"niece_kanto": [
+		[{"who": "niece_kanto", "mood": &"joy", "say": "« Tu joues avec nous ? »", "do": "Elle te fait coucou, puis s'enfuit en riant."}],
+	],
+	"nephew_tsiry": [
+		[{"who": "nephew_tsiry", "mood": &"embarrassment", "say": "« … »", "do": "Il se cache derrière le grenier, puis te regarde en souriant."}],
+	],
+}
+
+## L'argent (en ariary). Les billets et les pièces du lot 7 sont stylisés : aucun vrai billet.
+const WALLET_TITLE := "Porte-monnaie"
+const WALLET_CAPTION := "De quoi payer le voyage et manger en route."
+const MONEY_GAINED := "+ %s"
+const MONEY_SPENT := "− %s"
+const NOT_ENOUGH_MONEY_THOUGHT := "Je n'ai pas assez d'argent."
+
+## Le billet de taxi-brousse (lot 7). Le nom de la coopérative est inventé (à vérifier qu'aucune
+## vraie coopérative ne le porte).
+const TICKET_COMPANY := "Koperativa Lalana Mena"
+const TICKET_ROWS: Array[Array] = [
+	["Départ", "Antananarivo · 5 h 30"],
+	["Arrivée", "Brickaville (descente au village)"],
+	["Place", "7 · au fond, côté fenêtre"],
+	["Toit", "1 valise"],
+]
+
+## La carte « arrivée dans une région » (lot 7).
+const REGION_PROVINCE := "Province de %s"
+const REGION_FADY := "Fady connus"
+const REGION_NO_FADY := "Aucun fady connu ici pour l'instant."
+
+
+## Une somme en ariary, avec l'espace des milliers : « 37 500 Ar ».
+static func ariary(amount: int) -> String:
+	var digits := str(absi(amount))
+	var grouped := ""
+	while digits.length() > 3:
+		# Une espace insécable : « 37 500 Ar » ne se coupe jamais en fin de ligne.
+		grouped = String.chr(0xA0) + digits.right(3) + grouped
+		digits = digits.left(digits.length() - 3)
+	return ("-" if amount < 0 else "") + digits + grouped + " Ar"
+
+
+## Le nom affiché d'une personne (PEOPLE), ou la clé elle-même si on ne la connaît pas.
+static func person(key: String) -> String:
+	return str(PEOPLE.get(key, key))
 
 
 ## Les lignes d'un récit du Conteur (PROLOGUE_TALES), ou aucune si la clé n'existe pas.

@@ -65,6 +65,11 @@ func region_name(slug: String) -> String:
 	return str(_data.get("regions", {}).get(slug, {}).get("name", slug))
 
 
+## L'ancienne province d'une région (« Toamasina »), ou rien.
+func province_of(slug: String) -> String:
+	return str(_data.get("regions", {}).get(slug, {}).get("province", ""))
+
+
 ## Où écrire le nom d'une région, en pixels de la carte.
 func region_label(slug: String) -> Vector2:
 	var label: Array = _data.get("regions", {}).get(slug, {}).get("label", [0, 0])

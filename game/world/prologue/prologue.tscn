@@ -15,9 +15,13 @@
 [ext_resource type="PackedScene" path="res://world/prologue/tableaux/funeral.tscn" id="13_funeral"]
 [ext_resource type="PackedScene" path="res://world/prologue/tableaux/next_day.tscn" id="14_next_day"]
 [ext_resource type="Script" path="res://world/prologue/prologue.gd" id="15_prologue"]
-[ext_resource type="PackedScene" path="res://ui/narrator/narrator.tscn" id="16_narrator"]
-[ext_resource type="PackedScene" path="res://ui/pause/pause_menu.tscn" id="17_pause_menu"]
-[ext_resource type="PackedScene" path="res://ui/help/help_panel.tscn" id="18_help_panel"]
+[ext_resource type="PackedScene" path="res://ui/dialogue/dialogue_panel.tscn" id="16_dialogue_panel"]
+[ext_resource type="PackedScene" path="res://ui/cards/ticket_card.tscn" id="17_ticket_card"]
+[ext_resource type="PackedScene" path="res://ui/wallet/wallet_popup.tscn" id="18_wallet_popup"]
+[ext_resource type="PackedScene" path="res://ui/narrator/narrator.tscn" id="19_narrator"]
+[ext_resource type="PackedScene" path="res://ui/pause/pause_menu.tscn" id="20_pause_menu"]
+[ext_resource type="PackedScene" path="res://ui/help/help_panel.tscn" id="21_help_panel"]
+[ext_resource type="PackedScene" path="res://ui/family/family_panel.tscn" id="22_family_panel"]
 
 [node name="Prologue" type="Node"]
 script = ExtResource("15_prologue")
@@ -67,6 +71,15 @@ theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
 mouse_filter = 2
 
+[node name="Dialogue" parent="Ui" instance=ExtResource("16_dialogue_panel")]
+unique_name_in_owner = true
+
+[node name="Ticket" parent="Ui" instance=ExtResource("17_ticket_card")]
+unique_name_in_owner = true
+
+[node name="Wallet" parent="Ui" instance=ExtResource("18_wallet_popup")]
+unique_name_in_owner = true
+
 [node name="Curtain" type="ColorRect" parent="Ui"]
 unique_name_in_owner = true
 anchors_preset = 15
@@ -77,11 +90,14 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
-[node name="Narrator" parent="Ui" instance=ExtResource("16_narrator")]
+[node name="Narrator" parent="Ui" instance=ExtResource("19_narrator")]
 unique_name_in_owner = true
 
-[node name="PauseMenu" parent="Ui" instance=ExtResource("17_pause_menu")]
+[node name="PauseMenu" parent="Ui" instance=ExtResource("20_pause_menu")]
 unique_name_in_owner = true
 
-[node name="HelpPanel" parent="Ui" instance=ExtResource("18_help_panel")]
+[node name="HelpPanel" parent="Ui" instance=ExtResource("21_help_panel")]
+unique_name_in_owner = true
+
+[node name="FamilyPanel" parent="Ui" instance=ExtResource("22_family_panel")]
 unique_name_in_owner = true

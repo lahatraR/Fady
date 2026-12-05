@@ -14,6 +14,8 @@ extends Tableau
 const PLAYER_SCENE := preload("res://actors/player/player.tscn")
 ## Épaisseur des murs autour de la zone de marche, en pixels.
 const WALL_THICKNESS := 64.0
+## Combien de temps quelqu'un parle des mains pendant une réplique du dialogue, en secondes.
+const TALK_GESTURE := 2.4
 
 ## Le lieu (dossier art/places/), par exemple « airport ».
 @export var place := "airport"
@@ -78,6 +80,18 @@ func say(speaker: Node2D, text: String, gloss: String = "") -> float:
 	if figure != null and not figure.is_performing() and not figure.is_seated():
 		figure.gesture(&"talk", duration)
 	return duration
+
+
+## Quelqu'un parle dans le panneau de dialogue : s'il est dans le décor, il parle aussi des
+## mains (s'il n'est pas assis ni en plein geste à deux).
+func _on_line_spoken(who: String) -> void:
+	for child: Node in get_children():
+		var figure := Figure.of(child)
+		if figure == null or Portraits.face_key(figure.character) != Portraits.face_key(who):
+			continue
+		if not figure.is_performing() and not figure.is_seated():
+			figure.gesture(&"talk", TALK_GESTURE)
+		return
 
 
 ## Dit une phrase et attend qu'on ait eu le temps de la lire.

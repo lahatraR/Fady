@@ -32,6 +32,8 @@ const ITEM_ICONS := {
 @onready var help_panel: HelpPanel = %HelpPanel
 @onready var narrator: Narrator = %Narrator
 @onready var pause_menu: PauseMenu = %PauseMenu
+@onready var dialogue: DialoguePanel = %Dialogue
+@onready var family_panel: FamilyPanel = %FamilyPanel
 @onready var _notice: Label = %Notice
 @onready var _breath_value: Label = %BreathValue
 @onready var _hasina_value: Label = %HasinaValue
@@ -145,7 +147,8 @@ func _set_cinematic(on: bool) -> void:
 
 ## Vrai si un écran du HUD est ouvert (le Conteur ne doit pas lui couper la parole).
 func has_open_screen() -> bool:
-	for screen: Control in [sikidy_panel, act_menu, notebook_panel, judgement_panel, run_end_panel, help_panel, pause_menu]:
+	for screen: Control in [sikidy_panel, act_menu, notebook_panel, judgement_panel, run_end_panel, help_panel, pause_menu,
+			family_panel, dialogue]:
 		if screen.visible:
 			return true
 	return false

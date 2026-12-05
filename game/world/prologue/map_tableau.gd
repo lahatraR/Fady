@@ -4,7 +4,8 @@ extends Tableau
 ## route nationale, et chaque région qu'il traverse pour la première fois sort du parchemin
 ## (elle est « découverte », et le reste pour toute la partie : Campaign s'en souvient).
 ##
-## On voit d'abord toute l'île, puis la carte s'approche du trajet.
+## On voit d'abord toute l'île, puis la carte s'approche du trajet. Chaque région découverte
+## a sa carte (lot 7) : son nom, sa province, les fady qu'on y connaît.
 
 ## Les images du taxi-brousse de la carte (2 images par sens, à 8 images par seconde).
 const TAXI_FILE := "res://art/map/taxi_brousse_%s_%d.png"
@@ -13,6 +14,7 @@ const TAXI_ANCHOR := Vector2(13.0, 18.0)
 ## De combien la carte s'approche pour suivre le trajet.
 const CLOSE_ZOOM := 2.0
 const ZOOM_TIME := 1.8
+const REGION_CARD := preload("res://ui/cards/region_card.tscn")
 
 ## La route suivie (« RN2 »), et les points de départ et d'arrivée, en pixels de la carte
 ## (le taxi part du point de la route le plus proche, et s'arrête au plus proche de l'arrivée).
@@ -39,6 +41,9 @@ var _to := 0.0
 var _region := ""
 var _banner: Label
 var _banner_tween: Tween
+var _region_card: RegionCard
+## Le dernier nom affiché (une région découverte, ou l'arrivée).
+var _last_banner := ""
 
 
 func _ready() -> void:
@@ -123,15 +128,33 @@ func _discover(slug: String) -> void:
 	map.set_state(slug, &"discovered")
 	Campaign.discover_region(slug)
 	Sfx.play(&"clue_found")
-	_show_banner(GameText.MAP_DISCOVERED % map.region_name(slug))
+	var fady := region_fady(slug)
+	_region_card.present(map.region_name(slug), map.province_of(slug), fady.x, fady.y)
+	_last_banner = map.region_name(slug)
 	# La région s'allume un instant, puis reprend sa couleur.
 	var sprite := map.region_sprite(slug)
 	sprite.modulate = Color(1.6, 1.5, 1.2)
 	create_tween().tween_property(sprite, "modulate", Color.WHITE, 1.2)
 
 
+## Les fady d'une région de la carte : combien sont connus (nommés devant les razana), sur
+## combien elle en a. (0, 0) : aucun chapitre ne s'y passe.
+static func region_fady(slug: String) -> Vector2i:
+	for chapter: Dictionary in Campaign.CHAPTERS:
+		if chapter.get("map_region", "") != slug:
+			continue
+		var region_fady_list := FadyEngine.catalog.eligible_for_region(chapter["region"])
+		var known := 0
+		for fady: FadyDefinition in region_fady_list:
+			if Notebook.is_confirmed(fady.id):
+				known += 1
+		return Vector2i(known, region_fady_list.size())
+	return Vector2i.ZERO
+
+
 func _show_banner(text: String) -> void:
 	_banner.text = text
+	_last_banner = text
 	if _banner_tween != null:
 		_banner_tween.kill()
 	_banner_tween = create_tween()
@@ -140,9 +163,15 @@ func _show_banner(text: String) -> void:
 	_banner_tween.tween_property(_banner, "modulate:a", 0.0, 0.6)
 
 
-## Le texte affiché au-dessus de la carte (pour les tests).
+## Le dernier nom affiché au-dessus de la carte, région découverte ou arrivée (pour les
+## tests).
 func banner_text() -> String:
-	return _banner.text
+	return _last_banner
+
+
+## La carte de la dernière région découverte (pour les tests).
+func region_card() -> RegionCard:
+	return _region_card
 
 
 ## Le milieu du trajet : la caméra s'y pose pour le suivre en entier.
@@ -156,12 +185,14 @@ func _fit_zoom() -> float:
 	return maxf(maxf(view.x / MadagascarMap.SIZE.x, view.y / MadagascarMap.SIZE.y), 1.0)
 
 
-## Le bandeau des découvertes, en haut de l'écran (hors du monde : il ne grossit pas avec
-## la carte).
+## Le bandeau de l'arrivée et la carte des régions, en haut de l'écran (hors du monde : ils
+## ne grossissent pas avec la carte).
 func _make_banner() -> Label:
 	var layer := CanvasLayer.new()
 	layer.name = "Banner"
 	add_child(layer)
+	_region_card = REGION_CARD.instantiate() as RegionCard
+	layer.add_child(_region_card)
 	var label := Label.new()
 	label.theme_type_variation = &"Heading"
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

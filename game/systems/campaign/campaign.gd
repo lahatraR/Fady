@@ -12,6 +12,10 @@ extends Node
 
 ## Un chapitre vient d'être terminé (fady tous nommés).
 signal chapter_completed(index: int)
+## Le héros vient de retrouver quelqu'un de sa famille (sa clé : « grandma_soa »...).
+signal relative_found(key: String)
+## L'argent du héros a changé (le total, et ce qui vient d'entrer ou de sortir).
+signal money_changed(total: int, change: int)
 
 const SAVE_SECTION := "campaign"
 ## Les sections écrites par les versions d'avant la campagne : un joueur qui les a a déjà
@@ -19,11 +23,13 @@ const SAVE_SECTION := "campaign"
 const OLDER_SECTIONS: Array[String] = ["intro", "notebook"]
 
 ## Les chapitres, dans l'ordre de l'histoire. « seed » fixe les fady du chapitre : la
-## changer change le chapitre pour tous les joueurs. Avant le premier chapitre, il y a le
+## changer change le chapitre pour tous les joueurs. « map_region » : sa région sur la carte
+## de Madagascar (MadagascarMap). Avant le premier chapitre, il y a le
 ## prologue (l'appel, l'avion, Ivato, le taxi-brousse : voir Prologue).
 const CHAPTERS: Array[Dictionary] = [
 	{
 		"region": &"east_forest",
+		"map_region": "atsinanana",
 		"seed": 21,
 		"title": "Chapitre 1",
 		"name": "La forêt de l'Est",
@@ -40,6 +46,11 @@ var prologue_done := false
 ## Les régions de Madagascar que le héros a découvertes (leurs clés : « analamanga »...).
 ## La carte (MadagascarMap) les montre sans le parchemin qui cache les autres.
 var discovered_regions: Array[String] = []
+## Les membres de la famille que le héros a retrouvés (salués, ou à qui il a parlé). L'écran
+## « La famille » les montre ; les autres restent des silhouettes.
+var family_found: Array[String] = []
+## L'argent du héros, en ariary (il en change à l'aéroport, puis paie le voyage).
+var money := 0
 ## Combien de fois le chapitre en cours a été tenté (1 à la première fois).
 var attempts := 0
 ## Les chapitres terminés (leurs indices).
@@ -74,6 +85,8 @@ func new_campaign() -> void:
 	started = true
 	prologue_done = false
 	discovered_regions.clear()
+	family_found.clear()
+	money = 0
 	_save()
 
 
@@ -93,6 +106,36 @@ func discover_region(slug: String) -> void:
 
 func is_discovered(slug: String) -> bool:
 	return discovered_regions.has(slug)
+
+
+## Le héros retrouve quelqu'un de sa famille (une seule fois par partie).
+func find_relative(key: String) -> void:
+	if family_found.has(key):
+		return
+	family_found.append(key)
+	_save()
+	relative_found.emit(key)
+
+
+func has_found(key: String) -> bool:
+	return family_found.has(key)
+
+
+## Le héros reçoit de l'argent (change, avance de Toky...).
+func earn(amount: int) -> void:
+	money += amount
+	_save()
+	money_changed.emit(money, amount)
+
+
+## Le héros paie. Faux (et rien ne change) s'il n'a pas assez.
+func spend(amount: int) -> bool:
+	if amount > money:
+		return false
+	money -= amount
+	_save()
+	money_changed.emit(money, -amount)
+	return true
 
 
 ## Le chapitre en cours commence (ou recommence) : une tentative de plus.
@@ -132,6 +175,10 @@ func _load() -> void:
 	discovered_regions.clear()
 	for slug: Variant in data.get("regions", []):
 		discovered_regions.append(str(slug))
+	family_found.clear()
+	for key: Variant in data.get("family", []):
+		family_found.append(str(key))
+	money = maxi(int(data.get("money", 0)), 0)
 
 
 ## Vrai si le profil vient d'une version d'avant la campagne (il a déjà une histoire vue,
@@ -152,4 +199,6 @@ func _save() -> void:
 		"completed": completed,
 		"prologue_done": prologue_done,
 		"regions": discovered_regions,
+		"family": family_found,
+		"money": money,
 	})

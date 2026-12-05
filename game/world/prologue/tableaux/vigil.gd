@@ -38,8 +38,9 @@ func _listen() -> void:
 	_kabary.queue_free()
 	player.frozen = true
 	player.look(_elder.global_position - player.global_position)
-	for line: Array in GameText.VIGIL_KABARY:
-		await say_and_wait(_elder, line[0], line[1])
+	find_relatives(["great_uncle"])
+	await converse(GameText.VIGIL_KABARY)
+	end_conversation()
 	_heard = true
 	_rest.open = true
 	player.frozen = false

@@ -1,22 +1,24 @@
 extends PlaceTableau
 ## L'arrivée au village : la cour de la maison familiale, pleine de monde. Il faut saluer
 ## chacun (E près de lui) : la grand-mère prend son visage entre ses mains, le frère serre
-## la main sans chaleur, la tante pleure dans ses bras...
+## la main sans chaleur, la tante pleure dans ses bras... Chacun parle dans le dialogue, avec
+## son visage, et le héros lui répond. L'arbre « La famille » se remplit.
 ##
 ## Les gestes à deux viennent du lot 3 (Pairs) quand le duo existe ; sinon, chacun a son
 ## geste à lui (pleurer, rire, faire coucou). Quand tout le monde est salué, le soir tombe.
 
 ## Qui saluer : le nœud du parent, sa clé dans GameText.REUNIONS, son geste quand il n'a pas
-## de duo avec le héros, et qui parle pour chaque réplique (vide : lui-même).
+## de duo avec le héros, et qui l'on retrouve en le saluant (clés de GameText.PEOPLE : la
+## sœur vient avec ses deux filles).
 const GREETINGS := {
-	^"Grandma": {"key": &"grandma", "gesture": &"talk"},
-	^"Mother": {"key": &"mother", "gesture": &"cry"},
-	^"Brother": {"key": &"brother", "gesture": &"idle"},
-	^"Aunt": {"key": &"aunt", "gesture": &"cry"},
-	^"Sister": {"key": &"sister", "gesture": &"laugh"},
-	^"Uncle": {"key": &"uncle", "gesture": &"talk"},
-	^"Tsiry": {"key": &"cousins", "gesture": &"laugh", "speakers": [^"Tsiry", ^"Fara"]},
-	^"Neighbour": {"key": &"neighbour", "gesture": &"talk"},
+	^"Grandma": {"key": &"grandma", "gesture": &"talk", "relatives": ["grandma_soa"]},
+	^"Mother": {"key": &"mother", "gesture": &"cry", "relatives": ["mother"]},
+	^"Brother": {"key": &"brother", "gesture": &"idle", "relatives": ["brother_mamy"]},
+	^"Aunt": {"key": &"aunt", "gesture": &"cry", "relatives": ["aunt_voahangy"]},
+	^"Sister": {"key": &"sister", "gesture": &"laugh", "relatives": ["sister_nirina", "niece_kanto", "baby_ony"]},
+	^"Uncle": {"key": &"uncle", "gesture": &"talk", "relatives": ["uncle_haja"]},
+	^"Tsiry": {"key": &"cousins", "gesture": &"laugh", "relatives": ["nephew_tsiry", "cousin_fara"]},
+	^"Neighbour": {"key": &"neighbour", "gesture": &"talk", "relatives": []},
 }
 ## À quelle distance du parent le héros s'arrête quand il n'y a pas de geste à deux.
 const TALK_DISTANCE := 44.0
@@ -75,11 +77,12 @@ func _greet(path: NodePath) -> void:
 		figure.gesture(settings["gesture"], 2.4)
 		if key == &"sister":
 			Figure.of(_kanto).gesture(&"peekaboo", 3.0)
-	var lines: Array = GameText.REUNIONS[key]["lines"]
-	var speakers: Array = settings.get("speakers", [])
-	for index: int in lines.size():
-		var speaker := person if index >= speakers.size() else get_node(speakers[index] as NodePath) as Node2D
-		await say_and_wait(speaker, lines[index][0], lines[index][1])
+	var relatives: Array[String] = []
+	relatives.assign(settings["relatives"])
+	find_relatives(relatives)
+	var reunion: Dictionary = GameText.REUNIONS[key]
+	await converse(reunion["lines"], reunion["answers"])
+	end_conversation()
 	figure.end_performance()
 	hero.end_performance()
 	await think_and_wait(GameText.REUNIONS[key]["thought"])

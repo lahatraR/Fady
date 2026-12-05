@@ -63,6 +63,10 @@ func _ready() -> void:
 	_hud.pause_menu.closed.connect(_on_screen_closed)
 	_hud.pause_menu.help_requested.connect(_on_pause_help_requested)
 	_hud.pause_menu.notebook_requested.connect(_on_pause_notebook_requested)
+	# L'arbre de la famille, depuis le menu pause : le monde reste en pause, et l'on revient
+	# au menu en le refermant.
+	_hud.pause_menu.family_requested.connect(_hud.family_panel.open)
+	_hud.family_panel.closed.connect(_hud.pause_menu.open)
 	_hud.pause_menu.title_screen_requested.connect(_go_to_title_screen)
 	_hud.pause_menu.quit_requested.connect(get_tree().quit)
 	# Un indice relevé change le panneau « Ton but » (compteur, prochaine étape).
@@ -75,6 +79,7 @@ func _ready() -> void:
 		object.interacted.connect(_on_world_object_interacted.bind(object))
 	_place_clues()
 	_check_clue_spots()
+	_add_family_talk()
 	_refresh_status()
 	_hud.notify(GameText.WELCOME)
 
@@ -280,6 +285,22 @@ func _on_run_ended(result: RunResult) -> void:
 ## survivent au rechargement.
 func _on_retry_requested() -> void:
 	get_tree().reload_current_scene()
+
+
+## La famille, au village : on peut parler à chacun (FamilyTalk). Le retrouver l'ajoute à
+## l'arbre, et un message le dit.
+func _add_family_talk() -> void:
+	var talk := FamilyTalk.new()
+	talk.name = "FamilyTalk"
+	talk.dialogue = _hud.dialogue
+	talk.player = _player
+	add_child(talk)
+	talk.attach(self)
+	Campaign.relative_found.connect(_on_relative_found)
+
+
+func _on_relative_found(key: String) -> void:
+	_hud.notify(GameText.FAMILY_FOUND % GameText.person(key))
 
 
 func _on_clue_found(_clue: String) -> void:

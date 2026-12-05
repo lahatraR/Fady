@@ -5,7 +5,8 @@ extends Node
 ##
 ## C'est une suite de tableaux (Tableau) : l'appel, l'avion, Ivato, Tana, la gare routière,
 ## la carte, la route, l'arrivée au village, la veillée... Le Prologue les joue l'un après
-## l'autre, avec un fondu au noir entre deux, et prête à chacun son Conteur. L'ordre est
+## l'autre, avec un fondu au noir entre deux, et prête à chacun son Conteur et son dialogue
+## (avec les visages du lot 1). L'ordre est
 ## dans l'Inspecteur (« tableaux ») : on peut en ajouter, en retirer, les déplacer.
 ##
 ## Échap ouvre le menu pause, d'où l'on peut passer tout le prologue.
@@ -36,6 +37,7 @@ var _notice_tween: Tween
 var _card_tween: Tween
 
 @onready var narrator: Narrator = %Narrator
+@onready var dialogue: DialoguePanel = %Dialogue
 @onready var _stage: Node2D = %Stage
 @onready var _curtain: ColorRect = %Curtain
 @onready var _place_card: Control = %PlaceCard
@@ -44,6 +46,8 @@ var _card_tween: Tween
 @onready var _notice: Label = %Notice
 @onready var _pause_menu: PauseMenu = %PauseMenu
 @onready var _help_panel: HelpPanel = %HelpPanel
+@onready var _family_panel: FamilyPanel = %FamilyPanel
+@onready var _ticket: TicketCard = %Ticket
 @onready var _ambience: AudioStreamPlayer = %Ambience
 
 
@@ -54,6 +58,8 @@ func _ready() -> void:
 	_pause_menu.offer_skip(GameText.PROLOGUE_SKIP)
 	_pause_menu.skip_requested.connect(_on_skip_requested)
 	_pause_menu.help_requested.connect(_help_panel.open)
+	_pause_menu.family_requested.connect(_family_panel.open)
+	_family_panel.closed.connect(_pause_menu.open)
 	_pause_menu.title_screen_requested.connect(_go_to_title_screen)
 	_pause_menu.quit_requested.connect(get_tree().quit)
 	_help_panel.closed.connect(_on_help_closed)
@@ -65,10 +71,15 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"ui_cancel") and not _ending and not _pause_menu.visible and not _help_panel.visible:
+	if event.is_action_pressed(&"ui_cancel") and not _ending and not _has_open_screen():
 		# Le menu met le monde en pause : le héros ne bouge plus, les passants non plus.
 		_pause_menu.open()
 		get_viewport().set_input_as_handled()
+
+
+## Vrai si un écran est déjà ouvert (le menu, l'aide, l'arbre de la famille).
+func _has_open_screen() -> bool:
+	return _pause_menu.visible or _help_panel.visible or _family_panel.visible
 
 
 ## Joue les tableaux à partir de celui-ci.
@@ -87,6 +98,11 @@ func notify(text: String) -> void:
 	_notice_tween.tween_property(_notice, "modulate:a", 1.0, 0.3)
 	_notice_tween.tween_interval(NOTICE_TIME)
 	_notice_tween.tween_property(_notice, "modulate:a", 0.0, 0.6)
+
+
+## Montre le billet de taxi-brousse qu'on vient d'acheter (son prix, en ariary).
+func show_ticket(price: int) -> void:
+	_ticket.present(price)
 
 
 ## Retient quelque chose pour la suite du prologue.
@@ -122,6 +138,7 @@ func _show_tableau() -> void:
 		current.queue_free()
 	current = tableaux[index].instantiate() as Tableau
 	current.prologue = self
+	current.dialogue = dialogue
 	current.finished.connect(_next, CONNECT_ONE_SHOT)
 	_stage.add_child(current)
 	_play_ambience(current.ambience)
@@ -172,6 +189,7 @@ func _end() -> void:
 	Campaign.finish_prologue()
 	# Passé en plein récit : le Conteur se tait (sans quoi il parlerait par-dessus l'aide).
 	narrator.hush()
+	dialogue.close()
 	get_tree().paused = false
 	var tween := create_tween()
 	tween.tween_property(_curtain, "modulate:a", 1.0, FADE)

@@ -22,6 +22,9 @@ signal finished
 ## Le Prologue qui joue ce tableau : il prête son Conteur et ses messages. Null quand on
 ## lance le tableau tout seul (tests) : le tableau se joue alors sans Conteur.
 var prologue: Prologue
+## Le panneau de dialogue (lot 7), prêté lui aussi par le Prologue. Null : les conversations
+## sont passées (ce qu'elles changent, l'argent, la famille retrouvée, a lieu quand même).
+var dialogue: DialoguePanel
 
 var _finished := false
 
@@ -57,6 +60,58 @@ func tell(lines: Array[String], title: String = "", subtitle: String = "") -> vo
 		return
 	prologue.narrator.tell(lines, title, subtitle)
 	await prologue.narrator.finished
+
+
+## Une conversation dans le panneau de dialogue : des répliques de GameText ({"who", "mood",
+## "say", "gloss", "do"}), chacune avec le visage de celui qui parle. On attend que le
+## joueur les ait lues.
+##
+## answers : ce que le héros peut répondre après la dernière ({"text", "reply"}) ; la
+## réplique qui suit sa réponse est dite aussi. Renvoie le rang de la réponse, ou -1.
+## Le panneau reste ouvert (une autre conversation peut suivre) : end_conversation() le ferme.
+func converse(lines: Array, answers: Array = []) -> int:
+	var texts: Array[String] = []
+	for answer: Dictionary in answers:
+		texts.append(str(answer["text"]))
+	var choice := -1
+	for index: int in lines.size():
+		if dialogue == null or is_stopped():
+			return -1
+		var line := lines[index] as Dictionary
+		var choices: Array[String] = []
+		if index == lines.size() - 1:
+			choices = texts
+		_on_line_spoken(str(line.get("who", "")))
+		choice = await dialogue.say_line(line, choices)
+	if choice >= 0 and not is_stopped():
+		var reply := (answers[choice] as Dictionary)["reply"] as Dictionary
+		_on_line_spoken(str(reply.get("who", "")))
+		await dialogue.say_line(reply)
+	return choice
+
+
+## La conversation est finie : le panneau de dialogue s'en va.
+func end_conversation() -> void:
+	if dialogue != null:
+		dialogue.close()
+
+
+## Le héros a retrouvé ces parents (clés de GameText.PEOPLE) : l'arbre « La famille » se
+## remplit, et un message le dit. Ceux déjà retrouvés ne comptent pas deux fois.
+func find_relatives(keys: Array[String]) -> void:
+	var names := PackedStringArray()
+	for key: String in keys:
+		if not Campaign.has_found(key):
+			Campaign.find_relative(key)
+			names.append(GameText.person(key))
+	if not names.is_empty():
+		notify(GameText.FAMILY_FOUND % ", ".join(names))
+
+
+## Quelqu'un parle dans le panneau de dialogue (who : sa clé, par exemple « aunt_lalao »).
+## À remplacer pour qu'on le voie parler dans le décor.
+func _on_line_spoken(_who: String) -> void:
+	pass
 
 
 ## Attend quelques secondes de jeu (le temps s'arrête pendant la pause).

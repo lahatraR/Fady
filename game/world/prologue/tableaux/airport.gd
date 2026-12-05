@@ -4,8 +4,13 @@ extends PlaceTableau
 
 ## Là où le héros s'arrête devant Nenitoa Lalao, à la sortie.
 const MEETING_POINT := Vector2(952.0, 414.0)
+## Ce que rapporte le bureau de change, ou ce que Toky avance si l'on n'y est pas passé, en
+## ariary : de quoi payer le billet de taxi-brousse (25 000), le hotely et les bananes.
+const EXCHANGE := 60000
+const ADVANCE := 40000
 
 var _has_bag := false
+var _exchanged := false
 
 @onready var _bag: Interactable = $Bag
 @onready var _exchange: Interactable = $Exchange
@@ -49,23 +54,29 @@ func _on_bag_taken(_player: Player) -> void:
 
 
 func _on_exchange(_player: Player) -> void:
+	_exchanged = true
 	Sfx.play(&"seeds")
+	Campaign.earn(EXCHANGE)
 	notify(GameText.AIRPORT_EXCHANGE_DONE)
 	player.think(GameText.AIRPORT_EXCHANGE_THOUGHT)
 	_exchange.queue_free()
 
 
-## Les retrouvailles à la sortie : Nenitoa Lalao fait signe, parle ; Toky aussi.
+## Les retrouvailles à la sortie : Nenitoa Lalao fait signe, parle (on lui répond) ; Toky
+## aussi, et il avance de l'argent si l'on n'en a pas changé.
 func _meet_family() -> void:
 	player.frozen = true
 	await lead_player(MEETING_POINT)
 	player.look(Vector2.RIGHT)
 	Figure.of(_lalao).gesture(&"wave", 1.6)
 	await wait(0.8)
-	for line: Array in GameText.AIRPORT_LALAO:
-		await say_and_wait(_lalao, line[0], line[1])
-	for line: Array in GameText.AIRPORT_TOKY:
-		await say_and_wait(_toky, line[0], line[1])
+	find_relatives(["aunt_lalao", "cousin_toky"])
+	await converse(GameText.AIRPORT_TALK, GameText.AIRPORT_ANSWERS)
+	await converse(GameText.AIRPORT_TOKY_TALK)
+	if not _exchanged:
+		await converse([GameText.AIRPORT_TOKY_ADVANCE])
+		Campaign.earn(ADVANCE)
+	end_conversation()
 	await think_and_wait(GameText.AIRPORT_HERO_THOUGHT)
 	await tell(GameText.tale(&"airport_end"))
 	finish()

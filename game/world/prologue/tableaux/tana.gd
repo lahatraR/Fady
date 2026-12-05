@@ -28,8 +28,8 @@ func _at_market() -> void:
 	player.frozen = true
 	player.look(_lalao.global_position - player.global_position)
 	await wait(0.6)
-	for line: Array in GameText.TANA_LALAO_MARKET:
-		await say_and_wait(_lalao, line[0], line[1])
+	await converse(GameText.TANA_MARKET_TALK)
+	end_conversation()
 	backdrop.set_night(true, DUSK)
 	await wait(DUSK)
 	await tell(GameText.tale(&"tana_evening"))

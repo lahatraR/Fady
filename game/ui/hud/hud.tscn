@@ -16,6 +16,8 @@
 [ext_resource type="PackedScene" path="res://ui/help/help_panel.tscn" id="14_help"]
 [ext_resource type="PackedScene" path="res://ui/narrator/narrator.tscn" id="15_narrator"]
 [ext_resource type="PackedScene" path="res://ui/pause/pause_menu.tscn" id="16_pause"]
+[ext_resource type="PackedScene" path="res://ui/dialogue/dialogue_panel.tscn" id="17_dialogue"]
+[ext_resource type="PackedScene" path="res://ui/family/family_panel.tscn" id="18_family"]
 
 [node name="Hud" type="CanvasLayer"]
 layer = 3
@@ -228,6 +230,9 @@ unique_name_in_owner = true
 [node name="RunEndPanel" parent="." instance=ExtResource("13_run_end")]
 unique_name_in_owner = true
 
+[node name="Dialogue" parent="." instance=ExtResource("17_dialogue")]
+unique_name_in_owner = true
+
 [node name="HelpPanel" parent="." instance=ExtResource("14_help")]
 unique_name_in_owner = true
 
@@ -235,4 +240,7 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 
 [node name="PauseMenu" parent="." instance=ExtResource("16_pause")]
+unique_name_in_owner = true
+
+[node name="FamilyPanel" parent="." instance=ExtResource("18_family")]
 unique_name_in_owner = true

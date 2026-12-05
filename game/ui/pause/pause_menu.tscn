@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" path="res://ui/fady/icons/icon_quit.png" id="8_quit"]
 [ext_resource type="PackedScene" path="res://ui/confirm/confirm_dialog.tscn" id="9_confirm"]
 [ext_resource type="FontFile" path="res://ui/fady/fonts/AlegreyaSans-Italic.ttf" id="10_italic"]
+[ext_resource type="Texture2D" path="res://ui/fady/icons/icon_tree.png" id="11_tree"]
 
 [node name="PauseMenu" type="Control"]
 layout_mode = 3
@@ -93,6 +94,13 @@ custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 text = "Carnet"
 icon = ExtResource("6_book")
+
+[node name="FamilyButton" type="Button" parent="MenuPanel/Choices/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "La famille"
+icon = ExtResource("11_tree")
 
 [node name="SkipButton" type="Button" parent="MenuPanel/Choices/Layout"]
 unique_name_in_owner = true

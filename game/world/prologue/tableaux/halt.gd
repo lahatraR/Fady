@@ -6,6 +6,9 @@ extends PlaceTableau
 ## Le temps de changer la roue, en secondes (plus court si l'on a tout fait).
 const REPAIR_TIME := 30.0
 const REPAIR_TIME_IF_DONE := 3.0
+## Les prix, en ariary : un repas au hotely, un régime de bananes.
+const HOTELY_PRICE := 3000
+const BANANAS_PRICE := 2000
 
 var _ready_to_go := false
 var _ate := false
@@ -59,6 +62,9 @@ func _call_passengers() -> void:
 
 
 func _on_hotely(_player: Player) -> void:
+	if not Campaign.spend(HOTELY_PRICE):
+		player.think(GameText.NOT_ENOUGH_MONEY_THOUGHT)
+		return
 	_ate = true
 	Sfx.play(&"seeds")
 	player.think(GameText.HALT_HOTELY_THOUGHT)
@@ -66,6 +72,9 @@ func _on_hotely(_player: Player) -> void:
 
 
 func _on_fruit(_player: Player) -> void:
+	if not Campaign.spend(BANANAS_PRICE):
+		player.think(GameText.NOT_ENOUGH_MONEY_THOUGHT)
+		return
 	_bought = true
 	Sfx.play(&"seeds")
 	notify(GameText.HALT_FRUIT_DONE)

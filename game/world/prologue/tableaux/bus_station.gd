@@ -9,6 +9,8 @@ const DAWN := 45.0
 const BARK_INTERVAL := Vector2(3.0, 6.0)
 ## Où le héros attend devant la portière avant de monter.
 const DOOR := Vector2(780.0, 500.0)
+## Le prix du billet pour l'Est, en ariary.
+const TICKET_PRICE := 25000
 
 var _has_ticket := false
 var _bark_left := 2.0
@@ -55,8 +57,13 @@ func has_ticket() -> bool:
 
 
 func _on_ticket(_player: Player) -> void:
+	if not Campaign.spend(TICKET_PRICE):
+		player.think(GameText.NOT_ENOUGH_MONEY_THOUGHT)
+		return
 	_has_ticket = true
 	Sfx.play(&"seeds")
+	if prologue != null:
+		prologue.show_ticket(TICKET_PRICE)
 	notify(GameText.STATION_TICKET_DONE)
 	player.think(GameText.STATION_TICKET_THOUGHT)
 	_ticket.queue_free()
