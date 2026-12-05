@@ -1,7 +1,7 @@
 extends Node2D
 ## Le prototype jouable : un village et une forêt en carrés (GDD, section 20).
 ##
-## Ce script lance la partie et relie les pièces entre elles. Il ne contient aucune règle :
+## Ce script lance le chapitre et relie les pièces entre elles. Il ne contient aucune règle :
 ## les zones, les objets et le joueur émettent des actes, le FadyEngine les juge, et ce
 ## script se contente de prévenir le joueur.
 
@@ -19,7 +19,7 @@ const TITLE_SCENE := "res://ui/title/title_screen.tscn"
 var _last_tier: TodyRules.Tier
 ## L'objet du monde dont le menu d'actes est ouvert, ou null.
 var _current_object: WorldObject
-## Les indices laissés par les fady actifs de cette partie.
+## Les indices laissés par les fady actifs de ce chapitre.
 var _clues: ClueBoard
 ## Vrai quand l'aide a été ouverte depuis le menu pause : on y revient en la refermant.
 var _help_from_pause := false
@@ -35,15 +35,14 @@ var _combat_explained := false
 
 
 func _ready() -> void:
-	# FADY n'est pas un roguelike : chaque chapitre a sa graine, écrite dans Campaign. Les
-	# mêmes fady attendent donc le joueur à chaque tentative, et ce qu'il a appris sert.
+	# Chaque chapitre a ses fady, toujours les mêmes : sa graine est écrite dans Campaign.
 	var chapter: Dictionary = Campaign.current()
-	var run_seed: int = chapter["seed"]
+	var chapter_seed: int = chapter["seed"]
 	Campaign.begin_chapter()
-	Run.start(REGION, run_seed)
-	print("%s lancé dans %s, graine %d, tentative %d" % [chapter["title"], REGION, run_seed, Campaign.attempts])
+	Chapter.start(REGION, chapter_seed)
+	print("%s lancé dans %s, graine %d, visite %d" % [chapter["title"], REGION, chapter_seed, Campaign.visits])
 	_last_tier = TodyManager.tier_of(REGION)
-	# Le tody est conservé d'une partie à l'autre : le monde garde, dès le départ, l'ambiance
+	# Le tody est conservé d'un chapitre à l'autre : le monde garde, dès le départ, l'ambiance
 	# de son palier. Sans transition : il était déjà ainsi.
 	_effects.show_tier(_last_tier, true)
 	# On arrive du noir (écran titre ou nouvelle partie) : le monde se dévoile.
@@ -64,9 +63,10 @@ func _ready() -> void:
 	_hud.act_menu.closed.connect(_on_screen_closed)
 	_hud.notebook_panel.closed.connect(_on_screen_closed)
 	_hud.judgement_panel.closed.connect(_on_screen_closed)
+	_hud.judgement_panel.accused.connect(_on_accused)
 	_hud.help_panel.closed.connect(_on_help_closed)
-	_hud.run_end_panel.retry_requested.connect(_on_retry_requested)
-	_hud.run_end_panel.title_screen_requested.connect(_go_to_title_screen)
+	_hud.verdict_panel.continue_requested.connect(_on_verdict_closed)
+	_hud.verdict_panel.title_screen_requested.connect(_go_to_title_screen)
 	_hud.pause_menu.closed.connect(_on_screen_closed)
 	_hud.pause_menu.help_requested.connect(_on_pause_help_requested)
 	_hud.pause_menu.notebook_requested.connect(_on_pause_notebook_requested)
@@ -79,7 +79,7 @@ func _ready() -> void:
 	# Un indice relevé change le panneau « Ton but » (compteur, prochaine étape).
 	EventBus.clue_found.connect(_on_clue_found)
 	EventBus.breath_lost.connect(_on_breath_lost)
-	EventBus.run_ended.connect(_on_run_ended)
+	EventBus.judgement_given.connect(_on_judgement_given)
 	# Un groupe réunit des nœuds dispersés dans la scène : ici, tous les objets du monde.
 	# bind() ajoute l'objet à l'appel, pour savoir LEQUEL a été utilisé.
 	for object: WorldObject in get_tree().get_nodes_in_group(WorldObject.GROUP):
@@ -139,7 +139,7 @@ func _on_pause_notebook_requested() -> void:
 	_hud.notebook_panel.open()
 
 
-## Retour à l'écran titre (menu pause ou fin de chapitre). Le carnet et la progression sont
+## Retour à l'écran titre (menu pause ou verdict des razana). Le carnet et la progression sont
 ## déjà sauvegardés ; le chapitre en cours reprendra au premier jour.
 func _go_to_title_screen() -> void:
 	get_tree().paused = false
@@ -211,7 +211,7 @@ func _follow_tier() -> String:
 	return GameText.WORLD_CALMS % TodyRules.tier_name(tier)
 
 
-## Place les indices des fady tirés pour cette partie : les indices écrits, rangés endroit
+## Place les indices des fady tirés pour ce chapitre : les indices écrits, rangés endroit
 ## par endroit, et les objets-indices du décor, qui n'apparaissent que pour un fady actif.
 func _place_clues() -> void:
 	var active_fady: Array[FadyDefinition] = FadyEngine.active_fady
@@ -244,19 +244,21 @@ func _on_ombiasy_interacted(_by: Player) -> void:
 	_hud.sikidy_panel.open()
 
 
-## Le joueur se présente de lui-même au jugement : il peut encore repartir.
+## Le joueur se présente devant l'Arbre des razana, quand il se sent prêt. L'Arbre n'écoute
+## qu'une parole par jour ; une fois les razana apaisés, il n'y a plus rien à nommer.
 func _on_guardian_interacted(_by: Player) -> void:
-	_player.frozen = true
-	_hud.judgement_panel.open(false)
+	if Campaign.is_completed(Campaign.chapter):
+		_hud.notify(GameText.TREE_AT_PEACE)
+	elif not ChapterManager.can_be_judged(_clock.day):
+		_hud.notify(GameText.TREE_HEARD_TODAY)
+	else:
+		_player.frozen = true
+		_hud.judgement_panel.open()
 
 
-## Le temps est écoulé : l'Arbre des razana convoque le joueur, prêt ou pas.
-func _summon_to_judgement() -> void:
-	_clock.stop()
-	_close_screens()
-	_player.frozen = true
-	_hud.notify(GameText.SUMMONED)
-	_hud.judgement_panel.open(true)
+## Le joueur a prononcé son jugement : les razana jugent ce jour-là.
+func _on_accused(accusations: Array[Accusation]) -> void:
+	ChapterManager.judge(accusations, _clock.day)
 
 
 ## Ferme l'écran ouvert, s'il y en a un (le joueur reprend la main ; on le refige ensuite).
@@ -266,33 +268,34 @@ func _close_screens() -> void:
 			screen.call(&"close")
 
 
+## Un fady brisé par ignorance a coûté un souffle. Au dernier, le héros s'évanouit.
 func _on_breath_lost(remaining: int) -> void:
-	# À zéro, c'est l'écran de fin qui parle.
+	# En différé : le fady brisé finit d'abord d'être traité, et son message (émis juste
+	# après) s'affiche au-dessus.
 	if remaining == 0:
+		_player.combat.faint.call_deferred()
 		return
 	var text := GameText.BREATH_LAST if remaining == 1 else GameText.BREATH_LEFT % remaining
-	# En différé : ce message s'affiche SOUS celui du fady brisé, émis juste après.
 	_hud.notify.call_deferred(text)
 
 
-## Le chapitre est terminé (jugement rendu ou souffle éteint) : le temps s'arrête, le
-## joueur est figé, et l'écran de fin donne le bilan. Tous les fady nommés : le chapitre
-## est réussi, la campagne le retient.
-func _on_run_ended(result: RunResult) -> void:
-	_clock.stop()
+## Les razana ont rendu leur jugement : le temps se suspend, le joueur est figé, et le
+## verdict donne le bilan. Tous les fady nommés : le chapitre est terminé, la campagne le
+## retient. Sinon, rien n'est perdu : le joueur reprendra l'enquête.
+func _on_judgement_given(report: JudgementReport) -> void:
+	_clock.set_paused(true)
 	_close_screens()
 	_player.frozen = true
 	_refresh_status()
-	if result.ending == RunRules.Ending.ALL_NAMED:
+	if report.ending == ChapterRules.Ending.ALL_NAMED:
 		Campaign.complete_chapter()
-	_hud.run_end_panel.open(result, _clock.day)
+	_hud.verdict_panel.open(report)
 
 
-## Réessayer (ou rejouer) le chapitre : on recharge la carte, dont le _ready() relance le
-## chapitre avec la même graine : les mêmes fady. Le savoir et le tody, sauvegardés,
-## survivent au rechargement.
-func _on_retry_requested() -> void:
-	get_tree().reload_current_scene()
+## Le verdict refermé : le temps reprend, le joueur aussi.
+func _on_verdict_closed() -> void:
+	_clock.set_paused(false)
+	_on_screen_closed()
 
 
 ## La famille, au village : on peut parler à chacun (FamilyTalk). Le retrouver l'ajoute à
@@ -345,11 +348,12 @@ func _on_enemy_noticed() -> void:
 	_hud.notify(GameText.COMBAT_HINT)
 
 
-## À bout de souffle, le héros s'évanouit : l'écran devient noir, et il se réveille sur la
-## natte de Bebe Soa, soigné. Perdre un combat ne fait jamais recommencer le chapitre
-## (conception RPG, section 4). Ce qu'on y perd (un peu d'argent, de hasina, la journée qui
-## avance) viendra avec la fin du roguelike.
+## À bout de souffle (un coup de trop, un fady brisé de trop), le héros s'évanouit : l'écran
+## devient noir, et il se réveille le lendemain matin sur la natte de Bebe Soa, soigné. Il y
+## a laissé un peu d'argent et de hasina, mais jamais ce qu'il a appris : on ne recommence
+## jamais le chapitre (conception RPG, section 4).
 func _on_hero_fainted() -> void:
+	_close_screens()
 	_player.frozen = true
 	_hud.notify(GameText.FAINTED)
 	await get_tree().create_timer(FAINT_DELAY).timeout
@@ -358,11 +362,12 @@ func _on_hero_fainted() -> void:
 	_player.global_position = grandma.global_position + WAKE_OFFSET
 	(_player.get_node(^"Camera") as Camera2D).reset_smoothing()
 	_player.combat.revive()
-	RunManager.restore_breath()
+	var loss: ChapterRules.FaintLoss = ChapterManager.wake_up()
+	_clock.skip_to_dawn()
 	_refresh_status()
 	_effects.fade_from(Color.BLACK, ARRIVAL_FADE)
 	_player.frozen = false
-	_hud.notify(GameText.WOKE_UP)
+	_hud.notify(GameText.woke_up(loss.money, loss.hasina))
 
 
 func _on_relative_found(key: String) -> void:
@@ -397,13 +402,8 @@ func _on_fady_broken(fady: FadyDefinition, _action: PlayerAction, deliberate: bo
 
 func _on_phase_changed(is_night: bool) -> void:
 	Music.set_night(is_night)
-	if not is_night and _clock.day > RunRules.RUN_DAYS:
-		_summon_to_judgement()
-		return
 	if is_night:
 		_hud.notify(GameText.NIGHT_FALLS)
-		if _clock.day == RunRules.RUN_DAYS:
-			_hud.notify(GameText.LAST_NIGHT)
 	else:
 		_hud.notify(GameText.SACRED_DAY_BREAKS if _clock.is_sacred_day else GameText.DAY_BREAKS)
 	_refresh_status()
@@ -417,9 +417,8 @@ func _on_player_changed(_value: Variant) -> void:
 ## Prend une « photo » de l'état du joueur et la donne au HUD.
 func _refresh_status() -> void:
 	var status := HudStatus.new()
-	status.breath = RunManager.breath
-	status.max_breath = RunRules.STARTING_BREATH
-	status.run_days = RunRules.RUN_DAYS
+	status.breath = ChapterManager.breath
+	status.max_breath = ChapterRules.MAX_BREATH
 	status.hasina = TodyManager.hasina
 	status.tody = TodyManager.tody_of(REGION)
 	status.tier_name = TodyRules.tier_name(TodyRules.tier_for(status.tody))
@@ -450,7 +449,4 @@ func _fill_goal(status: HudStatus) -> void:
 	progress.hypotheses = status.hypotheses
 	progress.known = status.known
 	progress.fady_count = status.fady_count
-	progress.day = status.day
-	progress.run_days = status.run_days
-	progress.is_night = status.is_night
 	status.next_step = Guidance.next_step(progress)

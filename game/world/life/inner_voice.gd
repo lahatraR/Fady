@@ -5,7 +5,7 @@ extends Node
 ## pensées s'affichent dans une bulle au-dessus de sa tête (Player.think). On ne fait pas
 ## que diriger ses gestes : on entre dans sa tête.
 ##
-## Chaque pensée n'est dite qu'une fois par partie, sauf le choc d'un fady brisé. Les plus
+## Chaque pensée n'est dite qu'une fois par visite du chapitre, sauf le choc d'un fady brisé. Les plus
 ## importantes passent devant les autres. Quand il reste immobile un moment, un souvenir de
 ## son grand-père lui revient. Les textes sont dans GameText.THOUGHTS et GameText.MEMORIES.
 
@@ -22,7 +22,7 @@ const IDLE_MEMORY_AFTER := 14.0
 ## L'horloge du monde, pour la nuit et les nouveaux jours. Se branche dans l'Inspecteur.
 @export var clock: WorldClock
 
-## Les pensées déjà dites dans cette partie.
+## Les pensées déjà dites pendant cette visite du chapitre.
 var _said: Array[StringName] = []
 ## L'importance de la pensée affichée en ce moment.
 var _priority := Priority.MEMORY
@@ -42,7 +42,7 @@ func _ready() -> void:
 	get_tree().create_timer(ARRIVAL_DELAY, false).timeout.connect(think_once.bind(&"arrival"))
 
 
-## Dit une pensée de GameText.THOUGHTS, si elle n'a pas encore été dite dans cette partie.
+## Dit une pensée de GameText.THOUGHTS, si elle n'a pas encore été dite dans ce chapitre.
 func think_once(key: StringName, priority: Priority = Priority.NORMAL) -> void:
 	if _said.has(key):
 		return
@@ -50,7 +50,7 @@ func think_once(key: StringName, priority: Priority = Priority.NORMAL) -> void:
 		_said.append(key)
 
 
-## Vrai si cette pensée a déjà été dite dans cette partie.
+## Vrai si cette pensée a déjà été dite dans ce chapitre.
 func has_said(key: StringName) -> bool:
 	return _said.has(key)
 
@@ -108,7 +108,5 @@ func _on_breath_lost(remaining: int) -> void:
 func _on_phase_changed(is_night: bool) -> void:
 	if is_night:
 		think_once(&"night")
-	elif clock.day == RunRules.RUN_DAYS:
-		think_once(&"last_day")
-	elif clock.day > 1 and clock.day < RunRules.RUN_DAYS:
+	elif clock.day > 1:
 		think_once(&"dawn")

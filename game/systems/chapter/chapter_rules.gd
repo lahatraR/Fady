@@ -1,20 +1,20 @@
-class_name RunRules
+class_name ChapterRules
 extends RefCounted
-## Les règles de fin de partie (GDD, section 4, étape 6 : « mort ou victoire »).
+## Les règles d'un chapitre (conception RPG, section 4) : le souffle, l'évanouissement, et le
+## jugement des razana.
 ##
-## Le prototype n'a pas de combat : le gardien de la région devient une épreuve de
-## DÉDUCTION, le « jugement des razana ». Le joueur y désigne les fady qui pèsent sur la
-## forêt ; il gagne s'il les nomme tous. La « mort » est l'épuisement de son souffle (aina) :
-## chaque fady brisé par ignorance lui en coûte un.
+## FADY n'est plus un roguelike : un chapitre ne se perd pas. À bout de souffle, le héros
+## s'évanouit et se réveille chez Bebe Soa, un peu plus pauvre. Devant l'Arbre des razana, il
+## nomme les fady de la forêt quand il se sent prêt ; s'il en manque, il peut revenir un autre
+## jour. Le chapitre est terminé quand tous ses fady sont nommés.
 ##
 ## Comme TodyRules : uniquement des réglages et des calculs, sans état. On les teste et on
-## les équilibre sans lancer de partie.
+## les équilibre sans lancer le jeu.
 
-## Comment une partie s'est terminée. Nouveaux cas toujours ajoutés à la fin.
+## Ce que le jugement a donné. Nouveaux cas toujours ajoutés à la fin.
 enum Ending {
-	ALL_NAMED, ## Victoire : tous les fady de la forêt ont été nommés au jugement.
-	SOME_HIDDEN, ## Le jugement a eu lieu, mais des fady restent dans l'ombre.
-	BREATH_LOST, ## Le souffle s'est éteint avant le jugement.
+	ALL_NAMED, ## Tous les fady de la forêt ont été nommés : le chapitre est terminé.
+	SOME_HIDDEN, ## Des fady restent dans l'ombre : les razana attendront.
 }
 
 ## Le verdict sur une accusation du jugement.
@@ -24,19 +24,42 @@ enum Verdict {
 	WRONG, ## Aucun fady actif ne correspond : fausse accusation.
 }
 
-## Souffles au début de chaque partie.
-const STARTING_BREATH := 3
-## Durée d'une partie, en jours. Au lever du jour suivant, le gardien convoque le joueur.
-const RUN_DAYS := 3
+## Ce que coûte un évanouissement (voir faint_loss).
+class FaintLoss:
+	extends RefCounted
+	## L'argent perdu, en ariary.
+	var money := 0
+	## Le hasina perdu.
+	var hasina := 0
+
+
+## Les souffles du héros, quand il est en pleine forme.
+const MAX_BREATH := 5
 ## Tody ajouté par fausse accusation : accuser la forêt d'un interdit qu'elle n'a pas
 ## offense les ancêtres. Assez cher pour qu'on ne coche pas tout « au cas où ».
 const FALSE_ACCUSATION_TODY := 3
+## À bout de souffle, le héros perd cette part de son argent (un dixième)...
+const FAINT_MONEY_SHARE := 0.1
+## ... arrondie à la centaine d'ariary inférieure (on ne perd pas de petite monnaie)...
+const FAINT_MONEY_ROUNDING := 100
+## ... et ce hasina (ou ce qui lui en reste, s'il en a moins).
+const FAINT_HASINA := 2
 
 
 ## Souffle perdu en brisant un fady. Seule l'ignorance coûte du souffle : briser un fady
 ## qu'on connaît est un choix (il coûte du tody), pas une erreur.
 static func breath_cost(deliberate: bool) -> int:
 	return 0 if deliberate else 1
+
+
+## Ce que perd le héros qui s'évanouit, selon ce qu'il a sur lui. Il garde tout ce qu'il a
+## appris : on ne perd jamais de savoir.
+static func faint_loss(money: int, hasina: int) -> FaintLoss:
+	var loss := FaintLoss.new()
+	var share := int(floor(money * FAINT_MONEY_SHARE))
+	loss.money = share - share % FAINT_MONEY_ROUNDING
+	loss.hasina = mini(FAINT_HASINA, maxi(hasina, 0))
+	return loss
 
 
 ## Le nombre de noms que le gardien attend : autant que de fady actifs. Le joueur l'apprend

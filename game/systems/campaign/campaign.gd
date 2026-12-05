@@ -3,12 +3,11 @@ extends Node
 ##
 ## FADY n'est pas un roguelike. L'histoire avance chapitre par chapitre, et chaque chapitre
 ## a ses fady à lui, toujours les mêmes : sa graine est écrite ici, une fois pour toutes, au
-## lieu d'être tirée au hasard à chaque lancement. Un chapitre raté se rejoue donc à
-## l'identique, avec en plus tout ce que le joueur a appris (le carnet garde les fady
-## confirmés et les soupçons) : on réessaie un chapitre, on ne recommence pas tout.
+## lieu d'être tirée au hasard à chaque lancement. Un chapitre ne se perd pas : on y revient
+## (Continuer) avec tout ce qu'on a appris, jusqu'à nommer tous ses fady.
 ##
 ## Ce système ne connaît que la progression (quel chapitre, commencé ou pas, terminé ou pas).
-## Les règles de la partie restent dans RunManager, le savoir dans Notebook.
+## Les règles du chapitre restent dans ChapterManager, le savoir dans Notebook.
 
 ## Un chapitre vient d'être terminé (fady tous nommés).
 signal chapter_completed(index: int)
@@ -51,8 +50,9 @@ var discovered_regions: Array[String] = []
 var family_found: Array[String] = []
 ## L'argent du héros, en ariary (il en change à l'aéroport, puis paie le voyage).
 var money := 0
-## Combien de fois le chapitre en cours a été tenté (1 à la première fois).
-var attempts := 0
+## Combien de fois le joueur est entré dans le chapitre en cours (1 à la première fois) : le
+## Conteur raconte tout la première fois, puis seulement un rappel.
+var visits := 0
 ## Les chapitres terminés (leurs indices).
 var completed: Array[int] = []
 ## Vrai quand la partie a été lancée depuis l'écran titre, comme le ferait un joueur : le
@@ -81,7 +81,7 @@ func has_progress() -> bool:
 func new_campaign() -> void:
 	chapter = 0
 	completed.clear()
-	attempts = 0
+	visits = 0
 	started = true
 	prologue_done = false
 	discovered_regions.clear()
@@ -138,22 +138,23 @@ func spend(amount: int) -> bool:
 	return true
 
 
-## Le chapitre en cours commence (ou recommence) : une tentative de plus.
+## Le joueur entre dans le chapitre en cours (la première fois, ou en revenant) : une visite
+## de plus.
 func begin_chapter() -> void:
 	started = true
-	attempts += 1
+	visits += 1
 	_save()
 
 
-## Le chapitre en cours est réussi. Il reste le chapitre en cours tant qu'il n'y a pas de
-## chapitre suivant : le joueur peut le rejouer.
+## Le chapitre en cours est terminé (tous ses fady nommés). Il reste le chapitre en cours tant
+## qu'il n'y a pas de chapitre suivant : le joueur peut continuer d'y explorer.
 func complete_chapter() -> void:
 	if not completed.has(chapter):
 		completed.append(chapter)
 	chapter_completed.emit(chapter)
 	if chapter + 1 < CHAPTERS.size():
 		chapter += 1
-		attempts = 0
+		visits = 0
 	_save()
 
 
@@ -166,7 +167,8 @@ func _load() -> void:
 	var data: Dictionary = SaveManager.get_section(SAVE_SECTION)
 	chapter = clampi(int(data.get("chapter", 0)), 0, CHAPTERS.size() - 1)
 	started = data.get("started", _played_before_campaign()) == true
-	attempts = maxi(int(data.get("attempts", 0)), 0)
+	# « attempts » : le nom d'avant (quand on réessayait un chapitre perdu).
+	visits = maxi(int(data.get("visits", data.get("attempts", 0))), 0)
 	completed.clear()
 	for index: Variant in data.get("completed", []):
 		completed.append(int(index))
@@ -195,7 +197,7 @@ func _save() -> void:
 	SaveManager.set_section(SAVE_SECTION, {
 		"chapter": chapter,
 		"started": started,
-		"attempts": attempts,
+		"visits": visits,
 		"completed": completed,
 		"prologue_done": prologue_done,
 		"regions": discovered_regions,

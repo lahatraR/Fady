@@ -18,7 +18,7 @@ enum Answer {
 	UNKNOWN, ## Inconnu : colonne brouillée par le tody. Jamais fausse, seulement illisible.
 }
 
-## Graines au début de chaque partie (en attendant la récolte pendant l'exploration).
+## Graines au début de chaque chapitre (en attendant la récolte pendant l'exploration).
 const STARTING_SEEDS := 12
 ## Prix de la première consultation, puis hausse à chaque consultation suivante : 2, 3, 4...
 const BASE_COST := 2
@@ -28,7 +28,7 @@ const COST_STEP := 1
 const BLUR_CHANCE_BY_TIER: Array[float] = [0.0, 0.0, 0.25, 0.5, 0.75]
 
 
-## Prix d'une consultation, sachant combien ont déjà été faites dans la partie.
+## Prix d'une consultation, sachant combien ont déjà été faites dans le chapitre.
 static func cost_of(consultations_done: int) -> int:
 	return BASE_COST + consultations_done * COST_STEP
 

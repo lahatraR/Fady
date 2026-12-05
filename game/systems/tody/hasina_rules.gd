@@ -3,9 +3,9 @@ extends RefCounted
 ## Ce que le hasina permet d'obtenir, et à quel prix (GDD, section 7). Uniquement des calculs,
 ## aucun état, comme TodyRules : on équilibre l'économie en changeant les valeurs d'ici.
 ##
-## Le hasina se gagne en brisant des fady et ne survit pas à la partie : il faut le dépenser.
+## Le hasina se gagne en brisant des fady et ne survit pas au chapitre : il faut le dépenser.
 ## Chaque dépense est un choix entre le pouvoir tout de suite (graines, souffle) et la paix
-## avec les ancêtres pour les parties suivantes (offrande, qui fait baisser le tody).
+## avec les ancêtres pour les chapitres suivants (offrande, qui fait baisser le tody).
 ##
 ## Ce sont des valeurs de départ : les tests avec des joueurs diront s'il faut les changer.
 
@@ -36,7 +36,7 @@ static func can_afford(hasina: int, price: int) -> bool:
 
 ## Un souffle ne s'achète que s'il en manque un.
 static func can_restore_breath(breath: int, hasina: int) -> bool:
-	return breath < RunRules.STARTING_BREATH and can_afford(hasina, BREATH_PRICE)
+	return breath < ChapterRules.MAX_BREATH and can_afford(hasina, BREATH_PRICE)
 
 
 ## La réponse des razana à une offrande, selon le hasina du joueur et le tody de la région.

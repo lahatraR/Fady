@@ -6,20 +6,20 @@ extends Node
 ## Le sikidy ne ment jamais : c'est la condition pour que la déduction reste juste.
 ##
 ## Les règles (prix, brouillage, réponses) sont dans SikidyRules. Ici, on tient l'état
-## de la partie : graines restantes et nombre de consultations.
+## du chapitre : graines restantes et nombre de consultations.
 
-## Graines restantes pour cette partie.
+## Graines restantes pour ce chapitre.
 var seeds := 0
-## Consultations déjà faites dans cette partie : le prix monte à chaque fois.
+## Consultations déjà faites dans ce chapitre : le prix monte à chaque fois.
 var consultations_done := 0
-## Générateur aléatoire du brouillage, propre au sikidy (voir start_run).
+## Générateur aléatoire du brouillage, propre au sikidy (voir start_chapter).
 var _rng: RandomNumberGenerator
 
 
-## Prépare le sikidy pour une nouvelle partie.
+## Prépare le sikidy pour un chapitre qui commence.
 ## rng : un générateur réservé au sikidy, pour que le brouillage ne décale pas les autres
-## tirages de la partie (et inversement).
-func start_run(rng: RandomNumberGenerator) -> void:
+## tirages du chapitre (et inversement).
+func start_chapter(rng: RandomNumberGenerator) -> void:
 	_rng = rng
 	seeds = SikidyRules.STARTING_SEEDS
 	consultations_done = 0

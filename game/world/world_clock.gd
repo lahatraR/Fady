@@ -2,6 +2,10 @@ class_name WorldClock
 extends Node
 ## L'horloge du monde : alterne le jour et la nuit, compte les jours, et assombrit l'écran
 ## la nuit. Certains jours du calendrier sont des jours fady.
+##
+## Les jours ne sont pas un compte à rebours : le chapitre dure le temps qu'il faut. Ils font
+## vivre le monde (la nuit, certains gestes deviennent fady) et rythment le jugement (l'Arbre
+## des razana n'écoute qu'une parole par jour).
 
 ## Le jour vient de laisser place à la nuit, ou l'inverse.
 signal phase_changed(is_night: bool)
@@ -11,8 +15,7 @@ const NIGHT_COLOR := Color(0.35, 0.4, 0.65)
 ## Durée du fondu entre le jour et la nuit, en secondes.
 const FADE_DURATION := 2.0
 
-## Durées en secondes. Réglables dans l'Inspecteur.
-## Une partie dure RunRules.RUN_DAYS jours : 3 x (2 min + 1 min) = environ 9 minutes.
+## Durées en secondes. Réglables dans l'Inspecteur. Un jour et sa nuit : 3 minutes.
 @export var day_duration := 120.0
 @export var night_duration := 60.0
 ## Un jour sur combien est un jour fady (3 = le 3e, le 6e, le 9e jour...).
@@ -40,9 +43,23 @@ func _ready() -> void:
 	_start_phase()
 
 
-## Arrête le temps : à la fin de la partie, la nuit ne tombe plus.
-func stop() -> void:
-	_timer.stop()
+## Suspend le temps (paused vrai), ou le laisse reprendre là où il s'était arrêté. Devant
+## le verdict des razana, la nuit ne tombe pas.
+func set_paused(paused: bool) -> void:
+	_timer.paused = paused
+
+
+## Vrai quand le temps est suspendu.
+func is_paused() -> bool:
+	return _timer.paused
+
+
+## Le héros a dormi (évanoui, veillé par Bebe Soa) : le jour suivant se lève.
+func skip_to_dawn() -> void:
+	is_night = false
+	day += 1
+	_start_phase()
+	phase_changed.emit(is_night)
 
 
 func _on_timer_timeout() -> void:

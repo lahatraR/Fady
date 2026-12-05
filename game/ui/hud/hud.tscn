@@ -12,7 +12,7 @@
 [ext_resource type="Texture2D" path="res://art/icons/icon_honey.png" id="10_icon_honey"]
 [ext_resource type="Texture2D" path="res://art/icons/icon_breath.png" id="11_icon_breath"]
 [ext_resource type="PackedScene" path="res://ui/judgement/judgement_panel.tscn" id="12_judgement"]
-[ext_resource type="PackedScene" path="res://ui/run_end/run_end_panel.tscn" id="13_run_end"]
+[ext_resource type="PackedScene" path="res://ui/verdict/verdict_panel.tscn" id="13_verdict"]
 [ext_resource type="PackedScene" path="res://ui/help/help_panel.tscn" id="14_help"]
 [ext_resource type="PackedScene" path="res://ui/narrator/narrator.tscn" id="15_narrator"]
 [ext_resource type="PackedScene" path="res://ui/pause/pause_menu.tscn" id="16_pause"]
@@ -196,12 +196,6 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 18
 autowrap_mode = 3
 
-[node name="GoalDays" type="Label" parent="Goal/Layout"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 17
-autowrap_mode = 3
-
 [node name="GoalNotebook" type="Label" parent="Goal/Layout"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -228,7 +222,7 @@ unique_name_in_owner = true
 [node name="JudgementPanel" parent="." instance=ExtResource("12_judgement")]
 unique_name_in_owner = true
 
-[node name="RunEndPanel" parent="." instance=ExtResource("13_run_end")]
+[node name="VerdictPanel" parent="." instance=ExtResource("13_verdict")]
 unique_name_in_owner = true
 
 [node name="Dialogue" parent="." instance=ExtResource("17_dialogue")]

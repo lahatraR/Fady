@@ -3,7 +3,7 @@ extends PanelContainer
 ## L'écran de l'ombiasy : le sikidy (le joueur choisit un élément par colonne, paie et lit
 ## la réponse), et les échanges de hasina contre des graines ou un souffle.
 ##
-## Cet écran ne contient AUCUNE règle : il demande au Sikidy et au RunManager (autoloads) et
+## Cet écran ne contient AUCUNE règle : il demande au Sikidy et au ChapterManager (autoloads) et
 ## affiche ce qu'ils répondent. On pourra donc changer les règles sans toucher à l'écran, et
 ## refaire l'écran sans toucher aux règles.
 
@@ -80,7 +80,7 @@ func _on_buy_seeds_pressed() -> void:
 
 
 func _on_buy_breath_pressed() -> void:
-	if RunManager.buy_breath():
+	if ChapterManager.buy_breath():
 		Sfx.play(&"breath_restored")
 		_refresh()
 		exchanged.emit()
@@ -117,11 +117,11 @@ func _refresh() -> void:
 ## Les échanges : un bouton grisé dit qu'il manque du hasina, ou que le souffle est complet.
 func _refresh_trade() -> void:
 	var hasina: int = TodyManager.hasina
-	var breath: int = RunManager.breath
+	var breath: int = ChapterManager.breath
 	_hasina_label.text = GameText.OMBIASY_HASINA % hasina
 	_buy_seeds_button.text = GameText.BUY_SEEDS % [HasinaRules.SEED_BUNDLE_SIZE, HasinaRules.SEED_BUNDLE_PRICE]
 	_buy_seeds_button.disabled = not HasinaRules.can_afford(hasina, HasinaRules.SEED_BUNDLE_PRICE)
-	if breath >= RunRules.STARTING_BREATH:
+	if breath >= ChapterRules.MAX_BREATH:
 		_buy_breath_button.text = GameText.BREATH_FULL
 	else:
 		_buy_breath_button.text = GameText.BUY_BREATH % HasinaRules.BREATH_PRICE

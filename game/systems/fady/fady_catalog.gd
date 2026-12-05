@@ -3,7 +3,7 @@ extends RefCounted
 ## Le catalogue de tous les fady possibles, chargé depuis un fichier JSON.
 ##
 ## Il sait charger, valider, retrouver et tirer des fady.
-## Il ne sait rien d'une partie en cours : ça, c'est le rôle du FadyEngine.
+## Il ne sait rien d'un chapitre en cours : ça, c'est le rôle du FadyEngine.
 
 ## Version du format du fichier. Elle augmente quand la structure du JSON change,
 ## pour reconnaître (et plus tard convertir) les anciens fichiers.
@@ -54,7 +54,7 @@ func eligible_for_region(region: StringName) -> Array[FadyDefinition]:
 
 ## Tire au hasard `count` fady différents parmi ceux de la région, selon leur draw_weight.
 ## S'il y en a moins que demandé, on les renvoie tous.
-## rng : le générateur de la partie. Même graine = même tirage.
+## rng : le générateur du chapitre. Même graine = même tirage.
 func draw(region: StringName, count: int, rng: RandomNumberGenerator) -> Array[FadyDefinition]:
 	var pool := eligible_for_region(region)
 	var drawn: Array[FadyDefinition] = []

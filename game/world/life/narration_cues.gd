@@ -3,11 +3,10 @@ extends Node
 ## Les moments où le Conteur prend la parole pendant un chapitre.
 ##
 ## - L'arrivée : le carton du chapitre, et les règles « au nombre de trois » (version courte
-##   quand on réessaie le chapitre).
+##   quand on revient dans le chapitre).
 ## - Les premières fois : premier indice, premier fady brisé, première nuit. Dites une seule
 ##   fois pour tout le profil (retenues dans la sauvegarde) : ce sont des leçons, pas des
 ##   rappels.
-## - Le dernier jour : à chaque tentative, parce que c'est le moment de choisir.
 ##
 ## Le Conteur ne coupe jamais la parole : une réplique attend que le joueur ait refermé
 ## l'écran ouvert (menu d'actes, carnet...), puis encore un instant, pour qu'il voie d'abord
@@ -65,8 +64,8 @@ func _process(delta: float) -> void:
 
 func _tell_arrival() -> void:
 	var chapter: Dictionary = Campaign.current()
-	var first_time: bool = Campaign.attempts <= 1 and not Campaign.is_completed(Campaign.chapter)
-	var lines: Array[String] = GameText.TALE_CHAPTER_START if first_time else GameText.TALE_CHAPTER_RETRY
+	var first_time: bool = Campaign.visits <= 1 and not Campaign.is_completed(Campaign.chapter)
+	var lines: Array[String] = GameText.TALE_CHAPTER_START if first_time else GameText.TALE_CHAPTER_RESUME
 	var cue := _queue_lines(_fill(lines), ARRIVAL_DELAY)
 	cue.title = chapter["title"]
 	cue.subtitle = chapter["name"]
@@ -83,8 +82,6 @@ func _on_fady_broken(_fady: FadyDefinition, _action: PlayerAction, deliberate: b
 func _on_phase_changed(is_night: bool) -> void:
 	if is_night:
 		_tell_once("first_night", GameText.TALE_FIRST_NIGHT)
-	elif clock.day == RunRules.RUN_DAYS:
-		_queue_lines(GameText.TALE_LAST_DAY, EVENT_DELAY)
 
 
 ## Une « première fois » : racontée une seule fois pour tout le profil.
@@ -106,7 +103,7 @@ func _queue_lines(lines: Array[String], delay: float) -> Cue:
 
 ## Les nombres du chapitre dans le texte : {fady} fady à trouver, {breath} souffles.
 func _fill(lines: Array[String]) -> Array[String]:
-	var values := {"fady": FadyEngine.active_fady.size(), "breath": RunRules.STARTING_BREATH}
+	var values := {"fady": FadyEngine.active_fady.size(), "breath": ChapterRules.MAX_BREATH}
 	var filled: Array[String] = []
 	for line: String in lines:
 		filled.append(line.format(values))

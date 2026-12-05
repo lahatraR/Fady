@@ -28,7 +28,7 @@ const ITEM_ICONS := {
 @onready var act_menu: ActMenu = %ActMenu
 @onready var notebook_panel: NotebookPanel = %NotebookPanel
 @onready var judgement_panel: JudgementPanel = %JudgementPanel
-@onready var run_end_panel: RunEndPanel = %RunEndPanel
+@onready var verdict_panel: VerdictPanel = %VerdictPanel
 @onready var help_panel: HelpPanel = %HelpPanel
 @onready var narrator: Narrator = %Narrator
 @onready var pause_menu: PauseMenu = %PauseMenu
@@ -52,7 +52,6 @@ const ITEM_ICONS := {
 @onready var _goal: Control = %Goal
 @onready var _goal_title: Label = %GoalTitle
 @onready var _goal_main: Label = %GoalMain
-@onready var _goal_days: Label = %GoalDays
 @onready var _goal_notebook: Label = %GoalNotebook
 @onready var _goal_next: Label = %GoalNext
 
@@ -84,7 +83,7 @@ func show_status(status: HudStatus) -> void:
 	_tody_value.text = "%d · %s" % [status.tody, status.tier_name]
 	_seeds_value.text = str(status.seeds)
 	_phase_icon.texture = PHASE_ICONS[status.is_night]
-	var day_text := GameText.DAY_NUMBER % [status.day, status.run_days]
+	var day_text := GameText.DAY_NUMBER % status.day
 	if status.is_sacred_day:
 		day_text += GameText.SACRED_DAY_TAG
 	_day_value.text = "%s · %s" % [day_text, GameText.PHASE_NIGHT if status.is_night else GameText.PHASE_DAY]
@@ -114,22 +113,10 @@ func notify(text: String) -> void:
 	_notice_tween.tween_property(_notice, "modulate:a", 0.0, NOTICE_FADE)
 
 
-## Le panneau « Ton but » : quoi faire, avant quand, où en est le carnet, et la prochaine
-## étape. Le joueur ne se demande jamais ce qu'il doit faire.
+## Le panneau « Ton but » : quoi faire, où en est le carnet, et la prochaine étape. Le joueur
+## ne se demande jamais ce qu'il doit faire (et rien ne le presse).
 func _show_goal(status: HudStatus) -> void:
 	_goal_main.text = GameText.GOAL_MAIN % status.fady_count
-	var last_day := status.day >= status.run_days
-	if last_day and status.is_night:
-		_goal_days.text = GameText.GOAL_LAST_NIGHT
-	elif last_day:
-		_goal_days.text = GameText.GOAL_LAST_DAY
-	else:
-		_goal_days.text = GameText.GOAL_DAYS_LEFT % [status.run_days + 1, Guidance.days_left(status.day, status.run_days)]
-	# Le dernier jour, l'échéance passe au rouge fady.
-	if last_day:
-		_goal_days.add_theme_color_override("font_color", Palette.FADY_RED)
-	else:
-		_goal_days.remove_theme_color_override("font_color")
 	_goal_notebook.text = GameText.GOAL_NOTEBOOK % [status.clues, status.hypotheses, status.known]
 	_goal_next.text = GameText.GOAL_NEXT % GameText.NEXT_STEPS[status.next_step]
 	if status.next_step != _shown_step:
@@ -148,7 +135,7 @@ func _set_cinematic(on: bool) -> void:
 
 ## Vrai si un écran du HUD est ouvert (le Conteur ne doit pas lui couper la parole).
 func has_open_screen() -> bool:
-	for screen: Control in [sikidy_panel, act_menu, notebook_panel, judgement_panel, run_end_panel, help_panel, pause_menu,
+	for screen: Control in [sikidy_panel, act_menu, notebook_panel, judgement_panel, verdict_panel, help_panel, pause_menu,
 			family_panel, dialogue]:
 		if screen.visible:
 			return true

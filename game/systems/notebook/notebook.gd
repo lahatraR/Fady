@@ -4,8 +4,8 @@ extends Node
 ## Il retient quatre choses :
 ## - les fady CONFIRMÉS (brisés, et plus tard révélés par un PNJ) : savoir permanent ;
 ## - les HYPOTHÈSES du joueur (« peut-être : siffler + la nuit ») : conservées aussi ;
-## - le JOURNAL du sikidy et les INDICES relevés pendant la partie en cours : effacés à
-##   chaque nouvelle partie, car les fady tirés changent.
+## - le JOURNAL du sikidy et les INDICES relevés pendant le chapitre en cours : effacés à
+##   chaque nouveau chapitre, car ses fady sont autres.
 ##
 ## L'écran du carnet (NotebookPanel) ne fait qu'afficher ce que contient ce système.
 
@@ -13,9 +13,9 @@ const SAVE_SECTION := "notebook"
 
 ## Les hypothèses notées par le joueur, dans l'ordre où il les a écrites.
 var hypotheses: Array[FadyPattern] = []
-## Les consultations du sikidy de la partie en cours.
+## Les consultations du sikidy du chapitre en cours.
 var readings: Array[SikidyReading] = []
-## Les indices relevés pendant la partie en cours, sans doublon, dans l'ordre de découverte.
+## Les indices relevés pendant le chapitre en cours, sans doublon, dans l'ordre de découverte.
 var clues_found: Array[String] = []
 
 ## Les fady confirmés. Seules les clés comptent : c'est la façon habituelle
@@ -31,9 +31,9 @@ func _ready() -> void:
 	EventBus.profile_reset.connect(_load)
 
 
-## Nouvelle partie : le journal du sikidy et les indices repartent de zéro.
+## Un chapitre commence : le journal du sikidy et les indices repartent de zéro.
 ## Le savoir (fady confirmés, hypothèses), lui, reste.
-func start_run() -> void:
+func start_chapter() -> void:
 	readings.clear()
 	clues_found.clear()
 

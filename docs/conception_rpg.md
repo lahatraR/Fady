@@ -84,6 +84,14 @@ les ignorer rend faible** : c'est la règle de l'enquête, de l'histoire et du c
 hasina, et la journée avance. Il garde tout ce qu'il a appris. On ne recommence jamais le chapitre
 depuis le début.
 
+Réglages actuels (étape 4, dans `ChapterRules`) : l'évanouissement coûte un dixième de l'argent
+(arrondi à la centaine) et 2 hasina, et le héros se réveille le lendemain matin. Briser un fady sans
+le savoir coûte aussi un souffle.
+
+Au jugement, s'il manque des fady, rien n'est perdu : les razana attendront, et le joueur reprend
+l'enquête. L'Arbre des razana n'écoute qu'une parole par jour, pour qu'on ne puisse pas deviner les
+fady en accusant au hasard encore et encore. Les fausses accusations coûtent toujours du tody.
+
 ### Les deux autres combats, plus tard
 
 - **La joute de kabary** : un duel de paroles devant le village. On répond avec le bon ohabolana
@@ -156,13 +164,15 @@ Les lots 1 à 7 sont utilisés. Chaque nouveau lot est commandé à Claude Desig
 
 ## 8. L'ordre de travail
 
-1. Valider ce document.
-2. Envoyer le prompt du lot 8 à Claude Design (`docs/prompt_lot8_combat.md`).
+1. Valider ce document. *(fait)*
+2. Envoyer le prompt du lot 8 à Claude Design (`docs/prompt_lot8_combat.md`). *(fait)*
 3. En attendant les dessins, construire le combat avec des images provisoires : un seul ennemi dans
    la forêt, réglé jusqu'à ce qu'il soit agréable à jouer (réactivité, recul, petits effets).
+   *(fait ; le sanglier du lot 8b a remplacé l'ennemi provisoire)*
 4. Retirer les restes du roguelike : renommer « run », le souffle et l'évanouissement de la
-   section 4, la fin du chapitre sans compte à rebours punitif.
-5. Le journal de quêtes, la quête principale du chapitre 1, les quêtes de famille.
+   section 4, la fin du chapitre sans compte à rebours punitif. *(fait)*
+5. Le journal de quêtes, la quête principale du chapitre 1, les quêtes de famille. Avec elles, la
+   sauvegarde du chapitre en cours (aujourd'hui, Quitter puis Continuer le reprend au jour 1).
 6. Intégrer le lot 8, puis commander le lot 9.
 
 ## 9. À faire relire par des Malgaches
@@ -175,8 +185,7 @@ Les lots 1 à 7 sont utilisés. Chaque nouveau lot est commandé à Claude Desig
 
 ## 10. Questions encore ouvertes
 
-- **Le temps** : aujourd'hui le chapitre a un compte à rebours (jugement à l'aube du jour 4). Je
-  propose de garder les jours et les nuits pour faire vivre l'histoire, sans perdre le chapitre
-  quand le temps est écoulé.
+- ~~**Le temps**~~ : réglé à l'étape 4. Les jours et les nuits continuent, sans compte à rebours :
+  le joueur se présente devant l'Arbre quand il se sent prêt.
 - **Les compagnons** : Toky ou Mamy qui combattent à nos côtés, dès le chapitre 1 ou plus tard ?
   Je propose plus tard : un compagnon guidé par l'ordinateur demande beaucoup de réglages.

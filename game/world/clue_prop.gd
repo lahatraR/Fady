@@ -4,7 +4,7 @@ extends Sprite2D
 ## du bois sacré, un pot de miel sur la berge, des fruits au pied de l'arbre du lémurien...
 ##
 ## C'est un indice visible, sans un mot. Comme pour les indices écrits, un fady qui n'est pas
-## tiré ne laisse aucune trace. C'est la carte qui décide, en début de partie, ce qui s'affiche.
+## tiré ne laisse aucune trace. C'est la carte qui décide, en début de chapitre, ce qui s'affiche.
 
 const GROUP := &"clue_props"
 
@@ -15,10 +15,10 @@ const GROUP := &"clue_props"
 func _ready() -> void:
 	add_to_group(GROUP)
 	PixelArt.setup_sprite(self, texture)
-	# Caché par défaut : il ne doit jamais apparaître avant que la partie soit tirée.
+	# Caché par défaut : il ne doit jamais apparaître avant que les fady du chapitre soient tirés.
 	hide()
 
 
-## Montre l'objet si son fady fait partie des fady de la partie.
+## Montre l'objet si son fady fait partie des fady du chapitre.
 func reveal_if_active(active_fady_ids: Array[StringName]) -> void:
 	visible = active_fady_ids.has(fady_id)

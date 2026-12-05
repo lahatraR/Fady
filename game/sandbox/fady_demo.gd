@@ -38,7 +38,7 @@ func _ready() -> void:
 	EventBus.fady_broken.connect(_on_fady_broken)
 	_sikidy_panel.closed.connect(_print_state)
 	_choices = _build_choices()
-	Run.start(REGION, SEED)
+	Chapter.start(REGION, SEED)
 	_print_menu()
 
 

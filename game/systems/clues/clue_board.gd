@@ -1,6 +1,6 @@
 class_name ClueBoard
 extends RefCounted
-## Les indices de la partie en cours (le « ClueSystem » du GDD, section 15).
+## Les indices du chapitre en cours (le « ClueSystem » du GDD, section 15).
 ##
 ## Pour chaque endroit du monde, il garde les indices laissés par les fady ACTIFS.
 ## Un fady qui n'a pas été tiré ne laisse aucune trace : la présence d'un indice est donc

@@ -42,8 +42,8 @@ const SOUNDS := {
 	&"whistle": {"files": ["generated/whistle_1", "generated/whistle_2", "generated/whistle_3"], "volume_db": -14.0, "pitch": 1.0},
 	&"offering": {"files": ["generated/clue_chime"], "volume_db": -8.0, "pitch": 1.0},
 	&"breath_restored": {"files": ["generated/clue_chime"], "volume_db": -10.0, "pitch": 1.0},
-	&"run_won": {"files": ["generated/clue_chime"], "volume_db": -6.0, "pitch": 1.0},
-	&"run_lost": {"files": ["generated/world_swell"], "volume_db": -4.0, "pitch": 1.0},
+	&"judgement_won": {"files": ["generated/clue_chime"], "volume_db": -6.0, "pitch": 1.0},
+	&"judgement_lost": {"files": ["generated/world_swell"], "volume_db": -4.0, "pitch": 1.0},
 	# Le combat (sons provisoires, synthétisés par tools/music/generate_music.py --only combat).
 	&"swing": {"files": ["generated/swing_1", "generated/swing_2", "generated/swing_3"], "volume_db": -10.0, "pitch": 1.08},
 	&"hit": {"files": ["generated/hit_1", "generated/hit_2", "generated/hit_3"], "volume_db": -5.0, "pitch": 1.06},
@@ -85,7 +85,7 @@ func _ready() -> void:
 	EventBus.fady_broken.connect(_on_fady_broken)
 	EventBus.clue_found.connect(_on_clue_found)
 	EventBus.sikidy_consulted.connect(_on_sikidy_consulted)
-	EventBus.run_ended.connect(_on_run_ended)
+	EventBus.judgement_given.connect(_on_judgement_given)
 	# Chaque bouton du jeu, présent ou futur, fait un petit clic quand on l'appuie.
 	get_tree().node_added.connect(_on_node_added)
 
@@ -124,8 +124,10 @@ func _on_sikidy_consulted(_reading: SikidyReading) -> void:
 	play(&"seeds")
 
 
-func _on_run_ended(result: RunResult) -> void:
-	play(&"run_won" if result.ending == RunRules.Ending.ALL_NAMED else &"run_lost")
+## Le carillon quand les razana sont apaisés ; une montée sourde quand des fady restent dans
+## l'ombre.
+func _on_judgement_given(report: JudgementReport) -> void:
+	play(&"judgement_won" if report.ending == ChapterRules.Ending.ALL_NAMED else &"judgement_lost")
 
 
 func _on_node_added(node: Node) -> void:

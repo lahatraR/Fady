@@ -293,10 +293,10 @@ func _on_hurt(hit: Hit) -> void:
 	HitStop.freeze(get_tree(), CombatRules.HIT_STOP_HURT)
 	Impact.spawn(_world(), hit.position, Impact.Kind.HEAVY, hit.direction)
 	Sfx.play(&"hurt")
-	var remaining: int = RunManager.take_hit(hit.damage)
+	var remaining: int = ChapterManager.take_hit(hit.damage)
 	hurt.emit(hit)
 	if remaining <= 0:
-		_faint()
+		faint()
 		return
 	_enter(State.HURT)
 	_figure.act(&"idle", Figure.facing_of(-hit.direction))
@@ -317,7 +317,12 @@ func _block(hit: Hit) -> void:
 	guarded.emit(hit)
 
 
-func _faint() -> void:
+## Le héros s'évanouit, à bout de souffle (un coup de trop, ou un fady brisé de trop). La carte
+## le ramène ensuite chez Bebe Soa, et revive() le relève.
+func faint() -> void:
+	if state == State.FAINTED:
+		return
+	_end_swing()
 	_enter(State.FAINTED)
 	_set_invincible(0.0, false)
 	_body.invincible = true

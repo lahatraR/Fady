@@ -3,10 +3,12 @@ extends PanelContainer
 ## L'écran du jugement des razana : le joueur coche, parmi ce que contient son carnet, les
 ## fady qu'il affirme peser sur la forêt, puis prononce son jugement.
 ##
-## Comme les autres écrans, il ne contient aucune règle : il montre le carnet (Notebook),
-## et confie les accusations au RunManager, qui juge et annonce la fin de la partie.
+## Comme les autres écrans, il ne contient aucune règle : il montre le carnet (Notebook), et
+## annonce les accusations choisies (accused). La carte les confie au ChapterManager, qui juge.
 
-## Émis quand le joueur repart sans juger (possible seulement s'il n'est pas convoqué).
+## Le joueur a prononcé son jugement : ces accusations, dans l'ordre de l'écran.
+signal accused(accusations: Array[Accusation])
+## Émis quand le joueur repart sans juger.
 signal closed
 
 @onready var _intro: Label = %Intro
@@ -21,8 +23,6 @@ var _boxes: Array[CheckBox] = []
 var _accusations: Array[Accusation] = []
 ## Le nombre de noms que l'Arbre des razana attend.
 var _slots := 0
-## Convoqué à la fin du temps : le joueur ne peut plus repartir sans juger.
-var _summoned := false
 
 
 func _ready() -> void:
@@ -32,23 +32,16 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if visible and not _summoned and event.is_action_pressed(&"ui_cancel"):
+	if visible and event.is_action_pressed(&"ui_cancel"):
 		close()
 		get_viewport().set_input_as_handled()
 
 
-## Ouvre le jugement. summoned : le temps est écoulé, le joueur est convoqué.
-func open(summoned: bool) -> void:
-	_summoned = summoned
+## Ouvre le jugement. Le joueur peut toujours repartir sans juger (« Plus tard », Échap).
+func open() -> void:
 	var active_fady: Array[FadyDefinition] = FadyEngine.active_fady
-	_slots = RunRules.accusation_slots(active_fady)
-	_intro.text = GameText.JUDGEMENT_INTRO % [_slots, RunRules.FALSE_ACCUSATION_TODY]
-	# Un dernier rappel : le hasina gardé est perdu. Sans convocation, il est encore temps
-	# de repartir le dépenser (ombiasy, tombeau).
-	var hasina: int = TodyManager.hasina
-	if hasina > 0:
-		_intro.text += "\n" + GameText.JUDGEMENT_HASINA % hasina
-	_later_button.visible = not summoned
+	_slots = ChapterRules.accusation_slots(active_fady)
+	_intro.text = GameText.JUDGEMENT_INTRO % [_slots, ChapterRules.FALSE_ACCUSATION_TODY]
 	_build_choices()
 	_refresh_counter()
 	show()
@@ -121,9 +114,9 @@ func _refresh_counter() -> void:
 func _on_judge_pressed() -> void:
 	var accusations := chosen_accusations()
 	hide()
-	# Le RunManager juge et annonce la fin de la partie (EventBus.run_ended) : c'est la
-	# carte qui affichera l'écran de fin. Pas de signal « closed » : on ne reprend pas la main.
-	RunManager.judge(accusations)
+	# La carte fait juger (ChapterManager), puis montre le verdict. Pas de signal « closed » :
+	# le joueur ne reprend la main qu'en quittant le verdict.
+	accused.emit(accusations)
 
 
 ## Vide une liste (même méthode que le carnet).

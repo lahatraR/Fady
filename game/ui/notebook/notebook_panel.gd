@@ -1,7 +1,7 @@
 class_name NotebookPanel
 extends PanelContainer
 ## L'écran du carnet (GDD, section 6) : les fady confirmés, les hypothèses du joueur, les
-## indices relevés et les réponses du sikidy de la partie.
+## indices relevés et les réponses du sikidy du chapitre.
 ##
 ## Comme l'écran du sikidy, il ne contient aucune règle : le savoir est dans le Notebook
 ## (autoload). L'écran affiche, et transmet ce que le joueur note ou efface.

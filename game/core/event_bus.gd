@@ -35,15 +35,17 @@ signal profile_reset()
 signal sikidy_consulted(reading: SikidyReading)
 
 ## Le joueur vient de relever un indice dans le monde.
-## Émis par la carte. Écouté par le Notebook, qui garde les indices de la partie.
+## Émis par la carte. Écouté par le Notebook, qui garde les indices du chapitre.
 signal clue_found(text: String)
 
 ## Le joueur vient de perdre un souffle (un fady brisé par ignorance).
-## Émis par le RunManager. Écouté par la carte, qui prévient le joueur.
+## Émis par le ChapterManager. Écouté par la carte, qui prévient le joueur (et, à zéro, fait
+## s'évanouir le héros), et par la voix intérieure.
 signal breath_lost(remaining: int)
 
-## La partie est terminée : jugement rendu, ou souffle éteint.
-## Émis par le RunManager. Écouté par la carte (écran de fin) et les bruitages.
-signal run_ended(result: RunResult)
+## Les razana ont rendu leur jugement : tous les fady nommés (le chapitre est terminé), ou
+## pas encore.
+## Émis par le ChapterManager. Écouté par la carte (écran du verdict) et les bruitages.
+signal judgement_given(report: JudgementReport)
 
 @warning_ignore_restore("unused_signal")

@@ -1,8 +1,8 @@
 extends Node
 ## Hasina et tody (autoload « TodyManager »), GDD section 7.
 ##
-## - Le hasina est le pouvoir du joueur PENDANT une partie. Il repart de zéro à chaque partie.
-## - Le tody est la dette envers les ancêtres : une jauge par région, conservée d'une partie
+## - Le hasina est le pouvoir du joueur PENDANT un chapitre. Il repart de zéro à chaque chapitre.
+## - Le tody est la dette envers les ancêtres : une jauge par région, conservée d'un chapitre
 ##   à l'autre. C'est la mémoire du monde.
 ##
 ## Le hasina se dépense : graines et souffle chez l'ombiasy, offrandes au tombeau.
@@ -12,15 +12,15 @@ extends Node
 
 const SAVE_SECTION := "tody"
 
-## Hasina de la partie en cours (jamais sauvegardé).
+## Hasina du chapitre en cours (jamais sauvegardé).
 var hasina := 0
-## Hasina gagné depuis le début de la partie, dépenses comprises (pour le bilan).
+## Hasina gagné depuis le début du chapitre, dépenses comprises (pour le bilan).
 var hasina_earned := 0
-## Région de la partie en cours : c'est elle qui reçoit le tody des transgressions.
+## Région du chapitre en cours : c'est elle qui reçoit le tody des transgressions.
 var current_region: StringName
 var _tody_by_region: Dictionary[StringName, int] = {}
-## Les fady déjà brisés dans cette partie : les briser encore ne rapporte plus de hasina.
-var _broken_this_run: Array[StringName] = []
+## Les fady déjà brisés dans ce chapitre : les briser encore ne rapporte plus de hasina.
+var _broken_this_chapter: Array[StringName] = []
 
 
 func _ready() -> void:
@@ -29,12 +29,12 @@ func _ready() -> void:
 	EventBus.profile_reset.connect(_load)
 
 
-## Commence une partie dans cette région. Le hasina repart de zéro, le tody reste.
-func start_run(region: StringName) -> void:
+## Commence un chapitre dans cette région. Le hasina repart de zéro, le tody reste.
+func start_chapter(region: StringName) -> void:
 	current_region = region
 	hasina = 0
 	hasina_earned = 0
-	_broken_this_run.clear()
+	_broken_this_chapter.clear()
 
 
 func tody_of(region: StringName) -> int:
@@ -69,7 +69,7 @@ func spend_hasina(price: int) -> bool:
 	return true
 
 
-## Dépose une offrande aux razana pour la région de la partie : si elle est acceptée, le
+## Dépose une offrande aux razana pour la région du chapitre : si elle est acceptée, le
 ## hasina est payé et le tody baisse. Renvoie la réponse des razana.
 func make_offering() -> HasinaRules.Offering:
 	var tody := tody_of(current_region)
@@ -82,12 +82,12 @@ func make_offering() -> HasinaRules.Offering:
 
 
 func _on_fady_broken(fady: FadyDefinition, _action: PlayerAction, deliberate: bool) -> void:
-	assert(not current_region.is_empty(), "TodyManager.start_run() doit être appelé en début de partie")
-	var gain := TodyRules.hasina_gain(fady, deliberate, _broken_this_run.has(fady.id))
+	assert(not current_region.is_empty(), "TodyManager.start_chapter() doit être appelé en début de chapitre")
+	var gain := TodyRules.hasina_gain(fady, deliberate, _broken_this_chapter.has(fady.id))
 	hasina += gain
 	hasina_earned += gain
-	if not _broken_this_run.has(fady.id):
-		_broken_this_run.append(fady.id)
+	if not _broken_this_chapter.has(fady.id):
+		_broken_this_chapter.append(fady.id)
 	_tody_by_region[current_region] = tody_of(current_region) + TodyRules.tody_gain(fady, deliberate)
 	_save()
 

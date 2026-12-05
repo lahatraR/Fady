@@ -1,7 +1,7 @@
 class_name SikidyReading
 extends RefCounted
 ## Une consultation du sikidy : la question posée et la réponse de chaque colonne.
-## Le carnet en garde la liste pendant la partie.
+## Le carnet en garde la liste pendant le chapitre.
 
 var question: FadyPattern
 ## Une réponse par colonne, dans l'ordre de SikidyRules.Column.
