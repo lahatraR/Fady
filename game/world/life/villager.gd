@@ -4,7 +4,10 @@ extends Area2D
 ## qui approche, lui parle, et s'écrie quand un fady est brisé sous ses yeux.
 ##
 ## On n'agit pas sur lui (pas de touche E) : il est là pour que le village soit habité, et
-## pour les retrouvailles. Quand le héros approche, son nom s'affiche au-dessus de lui.
+## pour les retrouvailles. Quand le héros approche, son nom s'affiche au-dessus de lui : un
+## seul nom à la fois, celui à qui E parlera, sinon celui du plus proche.
+##
+## Il a des pieds solides : le héros ne passe pas à travers lui (voir Wanderer.feet).
 ##
 ## Tout se règle sur ce nœud, dans l'Inspecteur : il transmet les réglages à ses enfants
 ## (son corps animé, sa façon de flâner, sa voix).
@@ -41,6 +44,15 @@ extends Area2D
 
 ## Au-dessus de la tête : la pointe de sa bulle.
 const VOICE_HEIGHT := 92.0
+## Ses pieds, en pixels à l'écran : comme ceux du héros (16 × 10), un peu plus larges, pour
+## qu'on ne se colle pas aux gens.
+const FEET := Vector2(18, 10)
+
+## Les habitants qui ont le héros tout près : un seul d'entre eux montre son nom.
+static var _near: Array[Villager] = []
+
+## Le héros, quand il est tout près (sinon null).
+var _player: Player
 
 @onready var _name_label: Label = $Name
 
@@ -58,12 +70,14 @@ func _enter_tree() -> void:
 	wander.rest_action = rest_action
 	wander.walk_action = walk_action
 	wander.greet_gesture = greet_gesture
+	wander.feet = FEET
 
 
 func _ready() -> void:
 	_name_label.text = display_name if relation.is_empty() else "%s · %s" % [display_name, relation]
 	_name_label.z_index = Interactable.LABEL_Z_INDEX
 	_name_label.hide()
+	set_physics_process(false)
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 	if voice.is_empty():
@@ -83,11 +97,67 @@ func current_text() -> String:
 	return "" if talker == null or not talker.is_speaking() else talker.current_text()
 
 
+## L'habitant dont le nom s'affiche, parmi ceux qui ont le héros tout près : celui à qui E
+## parlera, sinon le plus proche. Aucun si E vise autre chose (l'ombiasy, un objet) : c'est
+## son nom à lui qui s'affiche.
+static func named_near(player: Player) -> Villager:
+	var focus := player.focused_interactable()
+	if focus != null:
+		var speaker := focus.get_parent() as Villager
+		return speaker if _near.has(speaker) else null
+	var nearest: Villager = null
+	var best := INF
+	for villager: Villager in _near:
+		var distance := villager.global_position.distance_squared_to(player.global_position)
+		if distance < best:
+			best = distance
+			nearest = villager
+	return nearest
+
+
+## Montre le nom du bon habitant (et cache les autres), parmi ceux qui ont le héros tout près.
+static func _refresh_names(player: Player) -> void:
+	var named := named_near(player)
+	for villager: Villager in _near:
+		villager._name_label.visible = villager == named
+
+
+## Les habitants bougent : le plus proche peut changer d'un instant à l'autre.
+func _physics_process(_delta: float) -> void:
+	_name_label.visible = _player != null and Villager.named_near(_player) == self
+
+
+func _exit_tree() -> void:
+	_near.erase(self)
+
+
 func _on_body_entered(body: Node2D) -> void:
-	if body is Player:
-		_name_label.show()
+	var player := body as Player
+	if player == null:
+		return
+	_player = player
+	if not _near.has(self):
+		_near.append(self)
+	if not player.focus_changed.is_connected(_on_focus_changed):
+		player.focus_changed.connect(_on_focus_changed)
+	set_physics_process(true)
+	Villager._refresh_names(player)
 
 
 func _on_body_exited(body: Node2D) -> void:
-	if body is Player:
-		_name_label.hide()
+	var player := body as Player
+	if player == null:
+		return
+	_player = null
+	_near.erase(self)
+	_name_label.hide()
+	if player.focus_changed.is_connected(_on_focus_changed):
+		player.focus_changed.disconnect(_on_focus_changed)
+	set_physics_process(false)
+	Villager._refresh_names(player)
+
+
+## Le héros a choisi quelqu'un d'autre à qui parler : le nom suit tout de suite.
+func _on_focus_changed(_focus: Interactable) -> void:
+	if _player != null:
+		Villager._refresh_names(_player)

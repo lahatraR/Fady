@@ -121,6 +121,8 @@ guard={
 
 [layer_names]
 
+2d_physics/layer_1="monde"
+2d_physics/layer_2="habitants"
 2d_physics/layer_6="coups"
 
 [physics]

@@ -24,6 +24,16 @@ extends Node2D
 ## La direction où il regarde au départ.
 @export var facing := &"down"
 
+## Ses pieds, en pixels à l'écran, selon l'animal (le début de son nom dans animals.json) :
+## le héros ne passe pas à travers un zébu, ni même à travers une poule.
+const FEET_BY_KIND := {
+	"zebu": Vector2(36, 10),
+	"dog": Vector2(16, 6),
+	"cat": Vector2(12, 6),
+	"chicken": Vector2(8, 4),
+	"duck": Vector2(10, 5),
+}
+
 
 ## Passe AVANT le _ready des enfants : son corps et sa façon de flâner sont réglés quand ils
 ## démarrent.
@@ -38,3 +48,6 @@ func _enter_tree() -> void:
 	wander.pause = pause
 	wander.rest_action = rest_action
 	wander.walk_action = walk_action
+	for kind: String in FEET_BY_KIND:
+		if animal.begins_with(kind):
+			wander.feet = FEET_BY_KIND[kind]

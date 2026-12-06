@@ -5,8 +5,9 @@ extends Area2D
 ## L'objet ne sait pas ce que l'interaction déclenche : il émet le signal « interacted », et
 ## c'est la scène qui l'utilise qui décide (ouvrir le sikidy, proposer des actes...).
 ##
-## Son nom et le message « E » n'apparaissent que quand le joueur est à portée : le monde
-## reste lisible, et ce sont les dessins qui parlent.
+## Son nom et le message « E » n'apparaissent que quand le héros l'a choisi : à portée, et le
+## plus proche de ce qu'il regarde (voir Player._choose_interactable). Plusieurs objets à
+## portée, un seul message : le monde reste lisible, et ce sont les dessins qui parlent.
 
 ## Le joueur a appuyé sur E à portée de cet objet.
 signal interacted(player: Player)
@@ -29,6 +30,8 @@ const LABEL_Z_INDEX := 10
 
 ## Le joueur actuellement à portée, ou null.
 var _player_in_range: Player
+## Vrai quand le héros l'a choisi (la touche E agira sur lui) : son message s'affiche.
+var focused := false
 
 
 func _ready() -> void:
@@ -54,13 +57,24 @@ func interact(player: Player) -> void:
 	interacted.emit(player)
 
 
+## Appelé par le héros : il l'a choisi (ou ne l'a plus choisi) pour la touche E.
+func set_focused(value: bool) -> void:
+	focused = value
+	_show_labels(value)
+
+
+## Le point de l'objet le plus proche de from, pour mesurer s'il est le plus proche du héros.
+## Par défaut, ses pieds ; un grand objet renvoie le bord de son empreinte (voir WorldObject).
+func focus_point(_from: Vector2) -> Vector2:
+	return global_position
+
+
 func _on_body_entered(body: Node2D) -> void:
 	var player := body as Player
 	if player == null:
 		return
 	_player_in_range = player
 	player.set_interactable(self)
-	_show_labels(true)
 
 
 func _on_body_exited(body: Node2D) -> void:
@@ -69,6 +83,7 @@ func _on_body_exited(body: Node2D) -> void:
 		return
 	_player_in_range = null
 	player.clear_interactable(self)
+	focused = false
 	_show_labels(false)
 
 

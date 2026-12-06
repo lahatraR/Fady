@@ -1,0 +1,145 @@
+# FADY — Plan d'amélioration (monde cohérent, gameplay précis, décors travaillés)
+
+Écrit le 7 décembre 2026, après une lecture complète du code et des captures du jeu. Le but :
+garder tout ce qui fonctionne, et corriger ce qui fait « jeu pas fini » : les collisions, le
+choix de l'interaction, les décors trop géométriques, les missions.
+
+## 1. Comment le jeu est construit (ce qu'il faut connaître avant de toucher)
+
+| Système | Où | Comment il marche aujourd'hui |
+|---|---|---|
+| Déplacement du héros | `actors/player/player.gd` | Un `CharacterBody2D`, des pieds de 16 × 10 px. Il accélère en 0,09 s, freine en 0,12 s, et glisse le long des obstacles (`move_and_slide`). Les scènes le mènent sans collision (`walk_to`). |
+| Collisions du décor | `world/decor.gd` | Chaque décor est un `StaticBody2D` avec un seul rectangle à sa base, « l'empreinte au sol ». Les grands arbres deviennent transparents quand le héros passe derrière. |
+| Habitants, animaux | `world/life/villager.gd`, `animal.gd`, `wanderer.gd` | Une zone (`Area2D`) qui voit le héros arriver, un corps animé (`Figure`), et une promenade au hasard autour de leur place. Aucun corps physique. |
+| Interactions (touche E) | `world/interactable.gd` | Une zone ronde (56 à 70 px) qui montre son message quand le héros y entre, et se signale au héros. |
+| Rendu et profondeur | `World` trié par Y, `PixelArt` | Tout est posé par les pieds et trié par profondeur ; les textes passent devant (z 10), les effets aussi (z 20). |
+| Missions | `systems/quest/`, `world/life/family_talk.gd`, `world/prologue/` | Le prologue est une suite de tableaux (l'appel, l'avion, Ivato, Tana, la gare, la route, l'arrivée, la veillée...). Au village, parler à un parent fait avancer le journal des quêtes. |
+
+## 2. Les problèmes réels, et leur cause
+
+1. **On ne parle pas au bon personnage.** Le héros ne retient qu'**un seul** objet à portée :
+   le **dernier** dans lequel il est entré. Quand deux parents sont proches, E parle à celui-là,
+   même s'il est derrière le héros. Pire : en sortant de la zone de l'un, le héros « oublie »
+   aussi l'autre, toujours à portée. Il faut ressortir et revenir.
+2. **Les messages se chevauchent.** Chaque zone affiche son « E : Parler » dès que le héros y
+   entre : deux parents proches, deux messages l'un sur l'autre. Chaque habitant affiche aussi son
+   nom à 70 px : dans la cour, quatre noms se superposent.
+3. **On traverse les maisons.** L'empreinte au sol de la maison familiale fait 20 px de profondeur
+   pour un dessin de 146 px de haut. Le héros entre dans la maison par les côtés et s'y promène,
+   caché ou par-dessus selon l'endroit. Même chose pour l'épicerie, la maison en briques et le
+   grenier.
+4. **On traverse les habitants et les animaux, et eux traversent tout.** Ils n'ont pas de corps
+   physique. Leur promenade va tout droit vers un point au hasard : à travers le puits, la
+   cuisine, les arbres, les murs.
+5. **Les décors sont des formes géométriques.** Les dessins du lot 5 montrent les maisons **de
+   face seulement** : un rectangle de mur et une bande de toit. Il n'y a ni profondeur, ni pente
+   de toit visible, ni ombre portée. Les chemins sont des traits de couleur, et la cour une tache
+   beige aux bords lisses.
+6. **Le prologue et les missions** fonctionnent, mais les indications manquent souvent (où
+   aller, qui voir), et certaines transitions s'enchaînent sans laisser le temps de regarder. À
+   vérifier tableau par tableau, en jouant.
+
+## 3. Ce qui marche, et qu'il ne faut pas casser
+
+Le combat (lots 8a et 8b), le moteur des fady et du tody, le carnet, le sikidy, le jugement,
+le journal des quêtes, la sauvegarde du chapitre, le jour et la nuit, la carte peinte du lot 10a,
+les lumières de la nuit, la fluidité de l'étape 7, et toute l'histoire du prologue. 1151
+vérifications automatiques les gardent ; chaque étape ci-dessous les relance toutes.
+
+## 4. Le plan, par priorité
+
+### Priorité 1 : un monde solide et des interactions précises (du code, sans nouveaux dessins)
+
+1. **Une seule interaction à la fois, la bonne.** Le héros garde la liste de tout ce qui est à
+   portée et choisit : le plus proche, **en tenant compte de là où il regarde** (ce qui est devant
+   lui passe avant ce qui est derrière). Le choix ne saute pas d'un personnage à l'autre pour un
+   pixel. **Un seul message « E »** à l'écran : celui de l'objet choisi.
+2. **Un seul nom d'habitant** : celui à qui l'on va parler, ou le plus proche.
+3. **Des habitants et des animaux solides** : une petite empreinte à leurs pieds. Le héros ne
+   passe plus à travers eux. Les scènes du prologue, qui mènent le héros sans collision, ne
+   peuvent pas être bloquées.
+4. **Des promenades qui respectent le monde** : un habitant ne choisit un point que si le chemin
+   jusqu'à lui est libre (maisons, puits, arbres, autres habitants), et s'arrête s'il est gêné.
+5. **Des bâtiments à leur vraie taille au sol** : chaque maison bloque tout son plan au sol, pas
+   seulement le bas du mur. Quand le héros passe derrière, la maison devient transparente, comme
+   les grands arbres, pour qu'on ne le perde jamais de vue.
+6. **Pas de blocage aux angles** : au coin d'un obstacle, le héros est guidé de quelques pixels
+   pour le contourner, au lieu de buter dessus.
+
+### Priorité 2 : un village dessiné comme un vrai village
+
+Redessiner, en vue de trois quarts et en pixel art :
+- la maison familiale, l'épicerie, la maison en briques, le grenier, la cuisine dehors, le puits
+  et le tombeau ;
+- des toits avec leur pente et leur profondeur, des portes, des fenêtres et des volets, une
+  varangue, un soubassement, et des ombres portées ;
+- l'empreinte au sol de chaque bâtiment, dessinée en même temps que lui ;
+- de vrais chemins de terre : bords irréguliers, ornières, herbe au milieu, quelques pierres
+  près du village ;
+- la cour en terre battue, avec des traces de pas et de balai.
+
+### Priorité 3 : le prologue et les missions
+
+Rejouer chaque tableau avec des captures, puis améliorer :
+- les transitions (le temps de regarder avant de couper) ;
+- les déclencheurs (des zones, pas des points exacts) ;
+- les indications : l'objectif à l'écran et un repère discret vers la personne à voir ;
+- la présentation des dialogues ;
+- les gestes des personnages pendant les scènes.
+
+### Priorité 4 : la lumière et la vie (suite du lot 10b)
+
+Les heures du jour par tables de couleurs, les fenêtres éclairées, les oiseaux et leur ombre,
+le linge qui sèche, les herbes qui s'écartent, les ronds dans l'eau.
+
+### Priorité 5 : des mouvements plus doux (lot 10c)
+
+La marche du héros en 8 images, la respiration au repos, le regard autour de lui, le départ et
+l'arrêt.
+
+## 5. Comment chaque étape est vérifiée
+
+- Toutes les vérifications automatiques, relancées à chaque étape.
+- De nouvelles vérifications pour les collisions :
+  - pour chaque bâtiment, le héros ne peut pas entrer dans son plan au sol ;
+  - les habitants ne traversent ni les murs ni le héros.
+- De nouvelles vérifications pour les interactions : deux parents côte à côte, E parle à celui
+  qu'on regarde, et un seul message s'affiche.
+- Des captures en jeu, regardées de près, avant d'installer quoi que ce soit dans le vrai projet.
+
+## 6. Ce qui est fait
+
+*(mis à jour à chaque étape)*
+
+### 7 décembre 2026 : la priorité 1, et la maison de famille
+
+**Le choix de l'interaction**
+- Le héros garde tout ce qui est à sa portée et choisit lui-même (`Player._choose_interactable`) :
+  le plus proche, ce qui est devant lui passant avant ce qui est derrière. Le choix garde
+  12 px d'avance, pour ne pas sauter d'une personne à l'autre.
+- **Un seul message « E »** à l'écran, celui du choix.
+- **Un seul nom d'habitant**, celui à qui E parlera (sinon le plus proche).
+- Sortir de la portée de l'un ne fait plus oublier l'autre.
+
+**Un monde solide**
+- **Les habitants et les animaux ont des pieds solides.** Ils sont sur un calque à eux
+  (« habitants », calque 2), que le héros heurte et que les zones de détection ignorent.
+- **Leurs promenades** ne choisissent qu'un chemin libre, et s'arrêtent si quelque chose se met
+  en travers. Ils ne traversent plus le puits, les maisons, les arbres ni le héros.
+- **L'ombiasy, l'ancien et le cousin** ont aussi des pieds.
+- **Les bâtiments bloquent tout leur plan au sol**, pas seulement le bas du mur.
+- **Le tombeau, la pierre des esprits, la ruche et l'orée du bois sacré sont solides**, et on
+  agit sur eux depuis n'importe quel côté : leur portée fait le tour de leur empreinte.
+
+**Le rendu et le déplacement**
+- **La transparence est précise** : un grand arbre ou une maison ne s'efface que si un point du
+  corps du héros est vraiment caché par ses pixels.
+- **Aux angles**, le héros glisse de quelques pixels pour contourner, au lieu de buter.
+
+**Le dessin**
+- La maison de famille est redessinée en volume (lot 10d, voir
+  `Design/FADY_lot10d_village/LISEZMOI.md`).
+
+**Les vérifications**
+- Un nouveau test : deux parents côte à côte, la maison par les quatre côtés et par l'angle,
+  Bebe Soa de face et de biais, le zébu, une promenade vers le puits, le tombeau de côté.

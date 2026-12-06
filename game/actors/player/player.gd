@@ -15,6 +15,8 @@ signal shoes_changed(wearing: bool)
 signal item_changed(item: StringName)
 ## Le héros est arrivé là où une scène le menait (walk_to).
 signal arrived
+## L'interaction choisie (touche E) a changé (null : plus rien à portée).
+signal focus_changed(interactable: Interactable)
 
 ## Le groupe du joueur : les habitants et les animaux le retrouvent ainsi, sans lien à régler.
 const GROUP := &"player"
@@ -51,6 +53,16 @@ const WATER_GROUP := &"water"
 ## De combien de pixels du dessin le héros s'enfonce dans l'eau : ses jambes sont courtes
 ## (6 pixels), 2 pixels suffisent à cacher les pieds, l'eau aux chevilles.
 const WADE_DEPTH := 2
+## Le choix de l'interaction (touche E) quand plusieurs sont à portée : la plus proche, mais ce
+## qui est devant le héros passe avant ce qui est derrière lui (devant, la distance compte pour
+## moitié ; derrière, pour une fois et demie).
+const FACING_WEIGHT := 0.5
+## L'avance, en pixels, de l'interaction déjà choisie : le choix ne saute pas d'un personnage à
+## l'autre pour un pixel de différence.
+const FOCUS_STICK := 12.0
+## Au coin d'un obstacle, de combien de pixels au plus le héros est guidé pour le contourner,
+## au lieu de buter sur l'angle.
+const CORNER_SLIP := 8
 
 ## L'horloge du monde, pour savoir s'il fait nuit et si c'est un jour fady.
 ## Se branche dans l'Inspecteur.
@@ -72,7 +84,9 @@ var carried_item: StringName:
 ## Vrai pendant qu'un écran est ouvert (sikidy, menu d'actes) : le joueur ne bouge plus.
 var frozen := false
 
-## L'objet à portée avec lequel le joueur peut interagir (touche E), ou null.
+## Tout ce qui est à portée (touche E). Le héros en choisit un : _interactable.
+var _in_reach: Array[Interactable] = []
+## L'interaction choisie, celle de la touche E (la seule dont le message s'affiche), ou null.
 var _interactable: Interactable
 ## Temps restant pendant lequel revenir vers le lieu saint quitté compte comme se retourner.
 var _sacred_exit_time_left := 0.0
@@ -111,6 +125,8 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	# Le sifflement en cours se termine même si le joueur est figé par un écran.
 	_whistle_time_left = maxf(_whistle_time_left - delta, 0.0)
+	# Le héros et les habitants bougent : la bonne interaction peut changer à chaque instant.
+	_choose_interactable()
 	if _guided:
 		_walk_velocity = Vector2.ZERO
 		_walk_guided(delta)
@@ -127,6 +143,8 @@ func _physics_process(delta: float) -> void:
 	velocity = combat.motion(_walk_velocity, delta)
 	# move_and_slide déplace le corps et le fait glisser le long des murs au lieu de s'y bloquer.
 	move_and_slide()
+	if not combat.is_busy():
+		_slip_around_corner(direction, delta)
 	_set_wading(_feet_in_water())
 	if not combat.is_busy():
 		_animate(direction)
@@ -138,6 +156,27 @@ func _physics_process(delta: float) -> void:
 func _steer(wanted: Vector2, delta: float) -> Vector2:
 	var rate := SPEED / (START_TIME if wanted != Vector2.ZERO else STOP_TIME)
 	return _walk_velocity.move_toward(wanted, rate * delta)
+
+
+## Au coin d'un obstacle, en marchant droit dessus : si le passage est libre quelques pixels à
+## côté, le héros y glisse. Sans ça, il bute sur l'angle pour un pixel et doit reculer.
+func _slip_around_corner(direction: Vector2, delta: float) -> void:
+	if get_slide_collision_count() == 0 or direction == Vector2.ZERO:
+		return
+	# En diagonale, move_and_slide le fait déjà glisser le long de l'obstacle.
+	if absf(direction.x) > 0.01 and absf(direction.y) > 0.01:
+		return
+	var ahead := direction * SPEED * 0.5 * delta
+	if not test_move(global_transform, ahead):
+		return
+	var side := Vector2(-direction.y, direction.x)
+	for shift: int in range(1, CORNER_SLIP + 1):
+		for towards: float in [1.0, -1.0]:
+			var aside := side * float(shift) * towards
+			if test_move(global_transform, aside) or test_move(global_transform.translated(aside), ahead):
+				continue
+			move_and_collide(side * towards * minf(SPEED * 0.6 * delta, float(shift)))
+			return
 
 
 ## Une scène mène le héros jusqu'à ce point (le prologue, pour les retrouvailles) : il y va
@@ -320,13 +359,59 @@ func act(
 
 ## Appelé par un Interactable quand le joueur entre dans sa portée.
 func set_interactable(interactable: Interactable) -> void:
-	_interactable = interactable
+	if not _in_reach.has(interactable):
+		_in_reach.append(interactable)
+	_choose_interactable()
 
 
-## Appelé par un Interactable quand le joueur sort de sa portée.
+## Appelé par un Interactable quand le joueur sort de sa portée (les autres restent à portée).
 func clear_interactable(interactable: Interactable) -> void:
+	_in_reach.erase(interactable)
 	if _interactable == interactable:
 		_interactable = null
+		if is_instance_valid(interactable):
+			interactable.set_focused(false)
+		focus_changed.emit(null)
+	_choose_interactable()
+
+
+## L'interaction choisie en ce moment (celle de la touche E), ou null.
+func focused_interactable() -> Interactable:
+	return _interactable if is_instance_valid(_interactable) else null
+
+
+## Le « coût » d'une interaction : sa distance au héros, plus courte si elle est devant lui,
+## plus longue si elle est derrière. La moins chère est choisie.
+func interaction_cost(interactable: Interactable) -> float:
+	var offset := interactable.focus_point(global_position) - global_position
+	var distance := offset.length()
+	if distance < 1.0:
+		return 0.0
+	return distance * (1.0 - FACING_WEIGHT * facing_vector().dot(offset / distance))
+
+
+## Choisit, parmi tout ce qui est à portée, ce avec quoi E agira. Un seul message « E »
+## s'affiche : le sien. Deux parents côte à côte : E parle à celui qu'on regarde.
+func _choose_interactable() -> void:
+	var best: Interactable = null
+	var best_cost := INF
+	for candidate: Interactable in _in_reach:
+		if not is_instance_valid(candidate):
+			continue
+		var cost := interaction_cost(candidate)
+		if candidate == _interactable:
+			cost -= FOCUS_STICK
+		if cost < best_cost:
+			best = candidate
+			best_cost = cost
+	if best == _interactable:
+		return
+	if is_instance_valid(_interactable):
+		_interactable.set_focused(false)
+	_interactable = best
+	if best != null:
+		best.set_focused(true)
+	focus_changed.emit(best)
 
 
 ## Appelé par une zone sacrée quand le joueur en sort.

@@ -27,6 +27,15 @@ const GROUP := &"world_objects"
 @export var color := Color.WHITE
 ## Les choix proposés au joueur.
 @export var options: Array[ActOption] = []
+## L'empreinte au sol d'un objet solide (tombeau, autel...), en pixels du DESSIN comme pour un
+## décor : le héros ne le traverse pas, et peut agir dessus depuis n'importe quel côté.
+## (0, 0) : on passe à travers (une touffe de fougères, la rizière).
+@export var footprint := Vector2.ZERO
+
+## Pour un objet solide, jusqu'où (pixels) autour de son empreinte on peut agir dessus.
+const REACH_MARGIN := 36.0
+## Les pieds d'une personne (l'ancien, le cousin) : comme ceux des habitants.
+const PERSON_FEET := Vector2(18, 10)
 
 @onready var _body: ColorRect = $Body
 @onready var _sprite: Sprite2D = $Sprite
@@ -40,6 +49,9 @@ const GROUP := &"world_objects"
 func _enter_tree() -> void:
 	if not character.is_empty():
 		($Figure as Figure).character = character
+		var wander := get_node_or_null(^"Wander") as Wanderer
+		if wander != null:
+			wander.feet = PERSON_FEET
 
 
 func _ready() -> void:
@@ -47,6 +59,8 @@ func _ready() -> void:
 	super()
 	add_to_group(GROUP)
 	_name_label.text = display_name
+	if footprint != Vector2.ZERO:
+		_make_solid()
 	if part_of_scenery:
 		_body.hide()
 		_sprite.hide()
@@ -66,6 +80,35 @@ func _ready() -> void:
 	PixelArt.setup_sprite(_sprite, texture)
 	_body.hide()
 	_place_name_above(PixelArt.height_above_feet(PixelArt.SCALE, texture))
+
+
+## Un objet solide : un obstacle sur son empreinte, et une portée qui en fait le tour (un
+## rectangle autour de l'empreinte au lieu d'un cercle autour de ses pieds).
+func _make_solid() -> void:
+	var size := footprint * PixelArt.SCALE
+	var shape := RectangleShape2D.new()
+	shape.size = size
+	var solid := StaticBody2D.new()
+	solid.name = "Solid"
+	var collision := CollisionShape2D.new()
+	collision.shape = shape
+	collision.position = Vector2(0.0, -size.y / 2.0)
+	solid.add_child(collision)
+	add_child(solid)
+	var reach := RectangleShape2D.new()
+	reach.size = size + Vector2.ONE * REACH_MARGIN * 2.0
+	var reach_shape := $Reach as CollisionShape2D
+	reach_shape.shape = reach
+	reach_shape.position = collision.position
+
+
+## Le point de l'objet le plus proche de from : le bord de son empreinte s'il est solide.
+func focus_point(from: Vector2) -> Vector2:
+	if footprint == Vector2.ZERO:
+		return global_position
+	var size := footprint * PixelArt.SCALE
+	var area := Rect2(global_position - Vector2(size.x / 2.0, size.y), size)
+	return Vector2(clampf(from.x, area.position.x, area.end.x), clampf(from.y, area.position.y, area.end.y))
 
 
 ## Le nom passe au-dessus de la tête du dessin, qui est plus haut que le carré.

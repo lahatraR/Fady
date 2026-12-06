@@ -65,6 +65,9 @@
 [sub_resource type="CircleShape2D" id="CircleShape2D_ombiasy"]
 radius = 70.0
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ombiasy_feet"]
+size = Vector2(18, 10)
+
 [sub_resource type="CircleShape2D" id="CircleShape2D_guardian"]
 radius = 60.0
 
@@ -333,6 +336,12 @@ horizontal_alignment = 1
 [node name="Shape" type="CollisionShape2D" parent="World/Ombiasy"]
 shape = SubResource("CircleShape2D_ombiasy")
 
+[node name="Feet" type="StaticBody2D" parent="World/Ombiasy"]
+
+[node name="Shape" type="CollisionShape2D" parent="World/Ombiasy/Feet"]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_ombiasy_feet")
+
 [node name="Guardian" type="Area2D" parent="World" node_paths=PackedStringArray("prompt_label", "name_label")]
 unique_name_in_owner = true
 position = Vector2(1300, 470)
@@ -374,6 +383,7 @@ position = Vector2(470, 170)
 subject = &"tomb"
 display_name = "Tombeau"
 texture = ExtResource("t_tomb_on_hill")
+footprint = Vector2(56, 16)
 color = Color(0.75, 0.75, 0.75, 1)
 options = Array[ExtResource("8_act_option")]([SubResource("ActOption_tomb_observe"), SubResource("ActOption_tomb_point"), SubResource("ActOption_tomb_touch"), SubResource("ActOption_tomb_offer")])
 
@@ -415,6 +425,7 @@ position = Vector2(780, 640)
 subject = &"honey"
 display_name = "Ruche"
 texture = ExtResource("t_hive")
+footprint = Vector2(8, 4)
 color = Color(0.95, 0.75, 0.2, 1)
 options = Array[ExtResource("8_act_option")]([SubResource("ActOption_hive_take"), SubResource("ActOption_hive_eat"), SubResource("ActOption_hive_put_back")])
 
@@ -423,6 +434,7 @@ position = Vector2(1300, 640)
 subject = &"altar"
 display_name = "Pierre des esprits"
 texture = ExtResource("t_altar")
+footprint = Vector2(16, 6)
 color = Color(0.5, 0.5, 0.6, 1)
 options = Array[ExtResource("8_act_option")]([SubResource("ActOption_altar_observe"), SubResource("ActOption_altar_say"), SubResource("ActOption_altar_touch")])
 
@@ -430,6 +442,7 @@ options = Array[ExtResource("8_act_option")]([SubResource("ActOption_altar_obser
 position = Vector2(1110, 790)
 display_name = "Orée du bois sacré"
 texture = ExtResource("veg_tree_rainforest_mid_b")
+footprint = Vector2(10, 4)
 color = Color(0.45, 0.55, 0.45, 1)
 options = Array[ExtResource("8_act_option")]([SubResource("ActOption_edge_observe")])
 
@@ -503,17 +516,19 @@ y_sort_enabled = true
 [node name="FamilyHouse" parent="World/Decor" instance=ExtResource("9_decor")]
 position = Vector2(170, 230)
 texture = ExtResource("t_family_house")
-footprint = Vector2(124, 10)
+footprint = Vector2(124, 24)
+fades_behind = true
 
 [node name="Granary" parent="World/Decor" instance=ExtResource("9_decor")]
 position = Vector2(350, 215)
 texture = ExtResource("t_granary")
-footprint = Vector2(20, 6)
+footprint = Vector2(24, 12)
+fades_behind = true
 
 [node name="OutdoorKitchen" parent="World/Decor" instance=ExtResource("9_decor")]
 position = Vector2(90, 330)
 texture = ExtResource("t_outdoor_kitchen")
-footprint = Vector2(46, 8)
+footprint = Vector2(48, 10)
 
 [node name="Well" parent="World/Decor" instance=ExtResource("9_decor")]
 position = Vector2(450, 330)
@@ -533,12 +548,14 @@ footprint = Vector2(0, 0)
 [node name="Grocery" parent="World/Decor" instance=ExtResource("9_decor")]
 position = Vector2(460, 470)
 texture = ExtResource("t_grocery")
-footprint = Vector2(52, 8)
+footprint = Vector2(53, 20)
+fades_behind = true
 
 [node name="BrickHouse" parent="World/Decor" instance=ExtResource("9_decor")]
 position = Vector2(470, 990)
 texture = ExtResource("t_brick_house")
-footprint = Vector2(60, 10)
+footprint = Vector2(61, 30)
+fades_behind = true
 
 [node name="RavinalaA" parent="World/Decor" instance=ExtResource("9_decor")]
 sways_in_wind = true
@@ -961,7 +978,7 @@ texture = ExtResource("halo")
 texture_scale = 2.0
 
 [node name="HouseDoor" type="PointLight2D" parent="NightLights"]
-position = Vector2(170, 226)
+position = Vector2(170, 198)
 color = Color(1, 0.8, 0.52, 1)
 energy = 0.55
 texture = ExtResource("halo")

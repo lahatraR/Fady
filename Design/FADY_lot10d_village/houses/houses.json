@@ -1,0 +1,18 @@
+{
+  "footprints": {
+    "prop_family_house": {
+      "footprint": [
+        124,
+        24
+      ],
+      "size": [
+        158,
+        61
+      ]
+    }
+  },
+  "new_colors": {
+    "tole_clair": "#768A9C",
+    "tole_ombre": "#384258"
+  }
+}
