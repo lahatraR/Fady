@@ -34,6 +34,20 @@ const SHOES_ICONS := {
 const ITEM_ICONS := {
 	&"honey": preload("res://art/icons/icon_honey.png"),
 }
+## Le souffle (lot 8a) : une perle pleine, une perle éteinte, et la perle qui se brise.
+const BREATH_FULL := preload("res://ui/fady/combat/breath_full.png")
+const BREATH_EMPTY := preload("res://ui/fady/combat/breath_empty.png")
+const BREATH_BREAK := preload("res://ui/fady/combat/breath_break.png")
+const BREATH_BREAK_FRAMES := 4
+const BREATH_BREAK_TIME := 0.4
+## La jauge du hasina est pleine à 10 (de quoi racheter deux souffles chez l'ombiasy) ; au-delà,
+## elle reste pleine et le nombre à côté dit le reste.
+const HASINA_GAUGE_FULL := 10.0
+## Le tody : sa jauge est pleine au dernier palier ; elle passe au rouge fady à la colère.
+const TODY_FILL := preload("res://ui/fady/combat/tody_fill.png")
+const TODY_FILL_WRATH := preload("res://ui/fady/combat/tody_fill_wrath.png")
+## Les pictos des fady (lot 8a) : fady_<picto>.png, et fady_<picto>_broken.png.
+const FADY_PICTOS := "res://ui/fady/combat/fady_%s%s.png"
 
 @onready var sikidy_panel: SikidyPanel = %SikidyPanel
 @onready var act_menu: ActMenu = %ActMenu
@@ -47,7 +61,12 @@ const ITEM_ICONS := {
 @onready var family_panel: FamilyPanel = %FamilyPanel
 @onready var journal_panel: JournalPanel = %JournalPanel
 @onready var _notice: Label = %Notice
-@onready var _breath_value: Label = %BreathValue
+@onready var boss_bar: BossBar = %BossBar
+@onready var _breath_row: HBoxContainer = %BreathRow
+@onready var _hasina_gauge: Gauge = %HasinaGauge
+@onready var _tody_gauge: Gauge = %TodyGauge
+@onready var _fady_row: Control = %FadyRow
+@onready var _fady_pictos: HBoxContainer = %Pictos
 @onready var _hasina_value: Label = %HasinaValue
 @onready var _tody_value: Label = %TodyValue
 @onready var _seeds_value: Label = %SeedsValue
@@ -75,11 +94,20 @@ var _notices: Array[Array] = []
 ## Le temps de jeu écoulé (il s'arrête avec la pause) : les messages et l'aide le suivent.
 var _clock := 0.0
 var _controls_help_faded := false
+## Les perles du souffle, et combien sont pleines à l'écran (-1 : pas encore affichées).
+var _pearls: Array[TextureRect] = []
+var _shown_breath := -1
+var _pulse: Tween
+## Les pictos de fady à l'écran (on ne les refait que s'ils changent).
+var _shown_marks: Array[Dictionary] = []
 
 
 func _ready() -> void:
 	_goal_title.text = GameText.GOAL_TITLE
 	_controls_help.text = GameText.HUD_KEYS
+	(_fady_row.get_node(^"Title") as Label).text = GameText.FADY_ROW_TITLE
+	_hasina_gauge.max_value = HASINA_GAUGE_FULL
+	_tody_gauge.max_value = TodyRules.TIER_THRESHOLDS[TodyRules.Tier.CURSED]
 	# Le Conteur prend tout l'écran : la barre d'état, le but et les messages s'effacent.
 	narrator.started.connect(_set_cinematic.bind(true))
 	narrator.finished.connect(_set_cinematic.bind(false))
@@ -88,14 +116,15 @@ func _ready() -> void:
 ## Met la barre d'état à jour à partir d'une photo de l'état du joueur.
 func show_status(status: HudStatus) -> void:
 	_show_goal(status)
-	_breath_value.text = "%d/%d" % [status.breath, status.max_breath]
-	# Au dernier souffle, la valeur passe au rouge fady : le danger se voit d'un coup d'œil.
-	if status.breath <= 1:
-		_breath_value.add_theme_color_override("font_color", Palette.FADY_RED)
-	else:
-		_breath_value.remove_theme_color_override("font_color")
+	# La première fois, tout est posé d'un coup ; ensuite, ça bouge doucement.
+	var first := _shown_breath < 0
+	_show_breath(status.breath, status.max_breath)
+	_show_gauge(_hasina_gauge, status.hasina, first)
 	_hasina_value.text = str(status.hasina)
+	_tody_gauge.fill_texture = TODY_FILL_WRATH if status.tier >= TodyRules.Tier.WRATH else TODY_FILL
+	_show_gauge(_tody_gauge, status.tody, first)
 	_tody_value.text = "%d · %s" % [status.tody, status.tier_name]
+	_show_fady_marks(status.fady_marks)
 	_seeds_value.text = str(status.seeds)
 	_phase_icon.texture = PHASE_ICONS[status.is_night]
 	var day_text := GameText.DAY_NUMBER % status.day
@@ -113,6 +142,82 @@ func show_status(status: HudStatus) -> void:
 				GameText.SUBJECTS.get(status.carried_item, String(status.carried_item)))
 		# Une majuscule au début seulement (« Riz dans une feuille »).
 		_item_value.text = item_name.left(1).to_upper() + item_name.substr(1)
+
+
+## Combien de perles de souffle sont pleines à l'écran (pour les tests).
+func shown_breath() -> int:
+	return _shown_breath
+
+
+## Les perles du souffle : une par souffle en pleine forme. Une perle perdue se brise ; une
+## perle retrouvée se rallume.
+func _show_breath(breath: int, max_breath: int) -> void:
+	while _pearls.size() < max_breath:
+		var pearl := TextureRect.new()
+		pearl.texture = BREATH_FULL
+		pearl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pearl.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_breath_row.add_child(pearl)
+		_pearls.append(pearl)
+	for i: int in _pearls.size():
+		var pearl := _pearls[i]
+		pearl.visible = i < max_breath
+		var full := i < breath
+		if _shown_breath >= 0 and not full and i < _shown_breath:
+			_break_pearl(pearl)
+		elif full or _shown_breath < 0:
+			pearl.texture = BREATH_FULL if full else BREATH_EMPTY
+	# Au dernier souffle, la dernière perle bat doucement : le danger se voit d'un coup d'œil.
+	if breath != _shown_breath:
+		if _pulse != null:
+			_pulse.kill()
+		for pearl: TextureRect in _pearls:
+			pearl.modulate = Color.WHITE
+		if breath == 1:
+			_pulse = create_tween().set_loops(3)
+			_pulse.tween_property(_pearls[0], "modulate", Color(1.6, 1.6, 1.6), 0.35)
+			_pulse.tween_property(_pearls[0], "modulate", Color.WHITE, 0.35)
+	_shown_breath = breath
+
+
+func _break_pearl(pearl: TextureRect) -> void:
+	var tween := create_tween()
+	for k: int in BREATH_BREAK_FRAMES:
+		var image := AtlasTexture.new()
+		image.atlas = BREATH_BREAK
+		var cell := BREATH_BREAK.get_height()
+		image.region = Rect2(k * cell, 0, cell, cell)
+		tween.tween_callback(pearl.set.bind("texture", image))
+		tween.tween_interval(BREATH_BREAK_TIME / BREATH_BREAK_FRAMES)
+	tween.tween_callback(pearl.set.bind("texture", BREATH_EMPTY))
+
+
+## Une jauge : la première fois, posée d'un coup ; ensuite, elle glisse vers sa valeur.
+func _show_gauge(gauge: Gauge, value: float, first: bool) -> void:
+	if first:
+		gauge.set_instantly(value)
+	elif gauge.value != value:
+		gauge.value = value
+
+
+## Les fady connus dans ce lieu : un picto chacun (rouge et fêlé s'il vient d'être brisé), son
+## texte au survol.
+func _show_fady_marks(marks: Array[Dictionary]) -> void:
+	if marks == _shown_marks:
+		return
+	_shown_marks = marks.duplicate(true)
+	_fady_row.visible = not marks.is_empty()
+	for child: Node in _fady_pictos.get_children():
+		child.queue_free()
+	for mark: Dictionary in marks:
+		var path := FADY_PICTOS % [mark["picto"], "_broken" if mark["broken"] else ""]
+		if not ResourceLoader.exists(path):
+			continue
+		var picto := TextureRect.new()
+		picto.texture = load(path)
+		picto.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		picto.tooltip_text = mark["text"]
+		_fady_pictos.add_child(picto)
 
 
 ## Affiche un message le temps de le lire, puis le fait disparaître en fondu. Un nouveau

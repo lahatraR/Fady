@@ -8,9 +8,10 @@ extends Node2D
 ## image, comment bouger (motion) : pendant un coup, une esquive ou un recul, c'est le combat
 ## qui décide.
 ##
-## Images provisoires : le lot 8a apportera les planches de combat (attack_1, dodge, guard...).
-## En attendant, le héros garde les animations du lot 3, et le bâton est dessiné par le code
-## (SwingTrail pendant les coups, _draw() en garde).
+## Les gestes viennent des planches de combat du lot 8a (attack_1 à 3, dodge, guard,
+## guard_hit, hurt, faint), où le bâton est dessiné dans la main. Un héros sans ces planches
+## garde les animations du lot 3, et le bâton est alors dessiné par le code (SwingTrail
+## pendant les coups, _draw() en garde).
 ##
 ## Tous les réglages (durées, vitesses, reculs) sont dans CombatRules.
 
@@ -62,6 +63,10 @@ var _knockback := Vector2.ZERO
 var _invincible_left := 0.0
 ## Vrai quand cette invincibilité vient d'un coup reçu : le héros clignote.
 var _blinking := false
+## Le temps qui reste au héros bâton en main depuis son dernier geste de combat.
+var _alert_left := 0.0
+## Le temps qui reste à la garde pour encaisser un coup (guard_hit), avant de reprendre « guard ».
+var _guard_hit_left := 0.0
 
 @onready var _player: Player = get_parent()
 @onready var _figure: Figure = _player.get_node(^"Figure")
@@ -74,6 +79,23 @@ var _blinking := false
 func _ready() -> void:
 	_body.hurt.connect(_on_hurt)
 	_stick.landed.connect(_on_stick_landed)
+
+
+## Vrai si le héros a ses planches de combat (lot 8a) : le bâton est alors dans le dessin.
+func has_combat_art() -> bool:
+	return _figure.sprite_frames != null and _figure.sprite_frames.has_animation(&"attack_1_down")
+
+
+## Vrai quand le héros tient son bâton : un adversaire est proche, ou il vient de se battre.
+## Loin de tout danger, il marche les mains libres (le village reste paisible).
+func is_alert() -> bool:
+	if state != State.FREE or _alert_left > 0.0:
+		return true
+	for enemy: Node in get_tree().get_nodes_in_group(CombatRules.ENEMY_GROUP):
+		var foe := enemy as Node2D
+		if foe != null and foe.is_visible_in_tree() and foe.global_position.distance_to(_player.global_position) < CombatRules.ALERT_RADIUS:
+			return true
+	return false
 
 
 ## Vrai quand le combat décide des gestes du héros (le joueur ne l'anime plus lui-même).
@@ -115,8 +137,13 @@ func dodge(direction: Vector2) -> void:
 	_enter(State.DODGE)
 	_set_invincible(CombatRules.DODGE_INVINCIBLE, false)
 	_afterimage_left = 0.0
-	_figure.speed_scale = 2.0
-	_figure.act(&"run", Figure.facing_of(_dodge_direction))
+	if has_combat_art():
+		# Le pas d'esquive dure exactement le temps de l'esquive.
+		_figure.speed_scale = _length_of(&"dodge_down") / CombatRules.DODGE_TIME
+		_figure.act(&"dodge", Figure.facing_of(_dodge_direction))
+	else:
+		_figure.speed_scale = 2.0
+		_figure.act(&"run", Figure.facing_of(_dodge_direction))
 	Sfx.play(&"dodge")
 	Impact.spawn(_world(), _player.global_position, Impact.Kind.DUST)
 
@@ -151,6 +178,8 @@ func motion(wanted: Vector2, delta: float) -> Vector2:
 
 func _physics_process(delta: float) -> void:
 	_state_time += delta
+	_alert_left = maxf(_alert_left - delta, 0.0)
+	_guard_hit_left = maxf(_guard_hit_left - delta, 0.0)
 	_dodge_cooldown = maxf(_dodge_cooldown - delta, 0.0)
 	_combo_rest = maxf(_combo_rest - delta, 0.0)
 	_update_invincibility(delta)
@@ -180,8 +209,19 @@ func _start_swing(index: int, direction: Vector2) -> void:
 	_stick.position = direction * CombatRules.SWING_REACH
 	_enter(State.ATTACK)
 	_player.look(direction)
-	# Le 2e coup est un revers : il balaie dans l'autre sens.
-	_trail.swing(direction, CombatRules.SWING_ARC[index], _swing_end(), index != 1)
+	if has_combat_art():
+		_figure.speed_scale = 1.0
+		_figure.act(StringName("attack_%d" % (index + 1)), Figure.facing_of(direction))
+		# Rejouer le même coup (un enchaînement recommencé) : depuis la première image.
+		_figure.frame = 0
+	# Le bâton et sa traînée sont dans les planches du héros quand il les a (on le sait
+	# seulement une fois sa tenue choisie). Sinon, le croissant est dessiné ici ; le 2e coup est
+	# un revers : il balaie dans l'autre sens.
+	_trail.draws_stick = not has_combat_art()
+	if has_combat_art():
+		_trail.swing_drawn(_figure, StringName("attack_%d" % (index + 1)), Figure.facing_of(direction))
+	else:
+		_trail.swing(direction, CombatRules.SWING_ARC[index], _swing_end(), index != 1)
 	Sfx.play(&"swing")
 
 
@@ -268,8 +308,13 @@ func _update_guard() -> void:
 		_enter(State.FREE)
 	if state == State.GUARD:
 		# Il recule ou avance sans se retourner : il garde l'adversaire en face.
-		var moving := _player.velocity.length() > 1.0
-		_figure.act(&"walk" if moving else &"idle", Figure.facing_of(_guard_direction))
+		var facing := Figure.facing_of(_guard_direction)
+		if has_combat_art():
+			if _guard_hit_left <= 0.0:
+				_figure.act(&"guard", facing)
+		else:
+			var moving := _player.velocity.length() > 1.0
+			_figure.act(&"walk" if moving else &"idle", facing)
 
 
 ## Vrai si le coup vient de face (dans l'angle couvert par la garde).
@@ -299,7 +344,7 @@ func _on_hurt(hit: Hit) -> void:
 		faint()
 		return
 	_enter(State.HURT)
-	_figure.act(&"idle", Figure.facing_of(-hit.direction))
+	_figure.act(&"hurt" if has_combat_art() else &"idle", Figure.facing_of(-hit.direction))
 
 
 ## La garde arrête le coup. Levée au bon moment, c'est une parade parfaite : l'attaquant est
@@ -314,6 +359,10 @@ func _block(hit: Hit) -> void:
 		_knockback = hit.direction * hit.knockback * CombatRules.GUARD_PUSH
 		Sfx.play(&"guard")
 	Impact.spawn(_world(), hit.position, Impact.Kind.PARRY if hit.parried else Impact.Kind.GUARD, -hit.direction)
+	if has_combat_art():
+		_guard_hit_left = _length_of(&"guard_hit_down")
+		_figure.act(&"guard_hit", Figure.facing_of(_guard_direction))
+		_figure.frame = 0
 	guarded.emit(hit)
 
 
@@ -326,8 +375,12 @@ func faint() -> void:
 	_enter(State.FAINTED)
 	_set_invincible(0.0, false)
 	_body.invincible = true
-	# Image provisoire : assis, endormi (le lot 8a apportera « faint »).
-	_figure.act(&"sleep_sit", &"down")
+	_figure.speed_scale = 1.0
+	if has_combat_art():
+		# À genoux, puis assis, le bâton tombé à côté de lui (l'animation s'arrête assise).
+		_figure.act(&"faint", _figure.facing)
+	else:
+		_figure.act(&"sleep_sit", &"down")
 	_stars.show()
 	fainted.emit()
 
@@ -357,6 +410,8 @@ func _update_invincibility(delta: float) -> void:
 func _enter(new_state: State) -> void:
 	if state == State.DODGE and new_state != State.DODGE:
 		_figure.speed_scale = 1.0
+	if new_state != State.FREE and new_state != State.FAINTED:
+		_alert_left = CombatRules.ALERT_TIME
 	state = new_state
 	_state_time = 0.0
 	queue_redraw()
@@ -367,9 +422,17 @@ func _world() -> Node:
 	return _player.get_parent()
 
 
-## En garde : le bâton tenu en travers, devant le héros (image provisoire, lot 8a : guard).
+## La durée d'une animation du héros, en secondes (ses images divisées par sa cadence).
+func _length_of(animation_name: StringName) -> float:
+	var frames := _figure.sprite_frames
+	if frames == null or not frames.has_animation(animation_name):
+		return 0.0
+	return frames.get_frame_count(animation_name) / maxf(frames.get_animation_speed(animation_name), 1.0)
+
+
+## En garde, sans planche de combat : le bâton tenu en travers, devant le héros.
 func _draw() -> void:
-	if state != State.GUARD:
+	if state != State.GUARD or has_combat_art():
 		return
 	var across := _guard_direction.orthogonal() * 14.0
 	var center := _guard_direction * 10.0

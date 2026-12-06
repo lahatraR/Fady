@@ -68,6 +68,8 @@ func _appease() -> void:
 	velocity = Vector2.ZERO
 	_body.invincible = true
 	_play(&"appeased", Vector2.ZERO)
+	# La brume qui se dissipe et les papillons qui s'envolent (lot 8a), sur sa propre fin.
+	Effect.spawn(get_parent(), global_position, &"appease")
 	Sfx.play(&"breath_restored")
 	appeased.emit()
 	ended.emit(&"appeased")

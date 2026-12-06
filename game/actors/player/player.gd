@@ -30,6 +30,8 @@ const STOP_TIME := 0.12
 const WALK_NATURAL_SPEED := 146.0
 ## En dessous de cette vitesse (quand il finit de s'arrêter), il ne marche plus : il respire.
 const IDLE_BELOW := 20.0
+## La vitesse à laquelle les pieds de « combat_run » (lot 8a) ne glissent pas.
+const COMBAT_RUN_NATURAL_SPEED := 190.0
 ## Les images de la marche où un pied touche le sol : un bruit de pas à chacune.
 const STEP_FRAMES: Array[int] = [0, 3]
 ## Quand une scène le mène quelque part (walk_to), il va d'un pas tranquille.
@@ -189,21 +191,26 @@ func _walk_guided(delta: float) -> void:
 ## Marche dans la direction du mouvement, ou reste immobile (il respire) en gardant la
 ## direction où il regardait. La marche est jouée à la vitesse du pas : plus lente au départ
 ## et à l'arrêt, pour que les pieds ne glissent jamais.
+##
+## Près d'un adversaire (ou juste après s'être battu), il tient son bâton : en garde à l'arrêt,
+## et il court bâton en main (lot 8a).
 func _animate(direction: Vector2) -> void:
 	var speed := _walk_velocity.length()
+	var armed := combat.is_alert() and combat.has_combat_art()
 	if direction == Vector2.ZERO and speed < IDLE_BELOW:
 		_figure.speed_scale = 1.0
-		_figure.act(&"idle")
+		_figure.act(&"combat_idle" if armed else &"idle")
 		return
 	var heading := direction if direction != Vector2.ZERO else _walk_velocity
 	_facing = heading
-	_figure.speed_scale = maxf(speed, IDLE_BELOW * 2.0) / WALK_NATURAL_SPEED
-	_figure.act(&"walk", Figure.facing_of(heading))
+	var natural := COMBAT_RUN_NATURAL_SPEED if armed else WALK_NATURAL_SPEED
+	_figure.speed_scale = maxf(speed, IDLE_BELOW * 2.0) / natural
+	_figure.act(&"combat_run" if armed else &"walk", Figure.facing_of(heading))
 
 
 ## Le bruit des pas suit l'image : il sonne quand le pied dessiné touche le sol.
 func _on_figure_frame_changed() -> void:
-	if _figure.action == &"walk" and STEP_FRAMES.has(_figure.frame):
+	if (_figure.action == &"walk" or _figure.action == &"combat_run") and STEP_FRAMES.has(_figure.frame):
 		_step_down()
 
 

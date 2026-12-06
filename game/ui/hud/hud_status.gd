@@ -10,7 +10,8 @@ var breath := ChapterRules.MAX_BREATH
 var max_breath := ChapterRules.MAX_BREATH
 var hasina := 0
 var tody := 0
-## Le nom du palier de tody (« En paix », « Murmures »...).
+## Le palier de tody (TodyRules.Tier), et son nom (« En paix », « Murmures »...).
+var tier := TodyRules.Tier.AT_PEACE
 var tier_name := ""
 var seeds := 0
 var day := 1
@@ -32,3 +33,5 @@ var hypotheses := 0
 var known := 0
 ## La prochaine étape conseillée (voir Guidance).
 var next_step := Guidance.Step.EXPLORE
+## Les fady connus actifs ici, à montrer en pictos : {picto, broken (brisé aujourd'hui), text}.
+var fady_marks: Array[Dictionary] = []

@@ -264,6 +264,13 @@ const CONFIRM_LEAVE_QUIT := "Quitter le jeu"
 
 ## Le panneau « Ton but », toujours visible en haut à droite pendant le chapitre.
 const GOAL_TITLE := "Ton but"
+## La rangée de pictos sous la barre d'état : les fady que le joueur connaît.
+const FADY_ROW_TITLE := "Fady connus"
+## Les grands adversaires : leur nom sur la plaque de leur barre, en bas de l'écran.
+const BOSS_NAMES := {
+	"lalomena": "Le lalomena",
+	"songomby": "Le songomby",
+}
 const GOAL_MAIN := "Nommer les %d fady de la forêt devant l'Arbre des razana."
 const GOAL_NOTEBOOK := "Carnet : %d indices · %d soupçons · %d fady connus"
 const GOAL_NEXT := "▸ %s"

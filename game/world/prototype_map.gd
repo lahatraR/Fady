@@ -18,6 +18,8 @@ const TITLE_SCENE := "res://ui/title/title_screen.tscn"
 const WORLD_OBJECT_SCENE := preload("res://world/world_object.tscn")
 ## L'étal de l'épicier, devant son épicerie.
 const STALL_POSITION := Vector2(482, 506)
+## Le temps que la lumière du hasina reste autour du héros quand il en gagne.
+const HASINA_GLOW_TIME := 1.8
 
 var _last_tier: TodyRules.Tier
 ## L'objet du monde dont le menu d'actes est ouvert, ou null.
@@ -38,6 +40,11 @@ var _foes_introduced: Array[String] = []
 var _spirits_explained := false
 ## Vrai quand le joueur a appris que le kalanoro se cache dans un buisson.
 var _hiding_explained := false
+## Le hasina affiché la dernière fois (-1 : rien encore) : quand il monte, sa lumière entoure
+## le héros.
+var _shown_hasina := -1
+## Les fady brisés depuis l'aube : leur picto reste rouge et fêlé jusqu'au jour suivant.
+var _broken_today: Array[StringName] = []
 
 @onready var _player: Player = %Player
 @onready var _clock: WorldClock = %WorldClock
@@ -223,6 +230,9 @@ func _make_offering() -> String:
 			return GameText.OFFERING_NOT_ENOUGH % [HasinaRules.OFFERING_PRICE, hasina_before]
 	Sfx.play(&"offering")
 	_effects.flash(Palette.OCHRE, 0.15)
+	# L'offrande acceptée : une lueur douce et un filet de fumée, là où elle est posée.
+	var spot := _player.global_position if _current_object == null else _current_object.global_position
+	Effect.spawn(_player.get_parent(), spot, &"offering_glow")
 	var relief: int = tody_before - TodyManager.tody_of(REGION)
 	var text := GameText.OFFERING_ACCEPTED % [HasinaRules.OFFERING_PRICE, relief]
 	var tier_text := _follow_tier()
@@ -433,6 +443,10 @@ func _on_foe_spawned(foe: Foe) -> void:
 		kalanoro.missed.connect(_hud.notify.bind(GameText.KALANORO_MISSED))
 	elif foe is Songomby:
 		(foe as Songomby).enraged.connect(_on_songomby_enraged)
+	# Un grand adversaire : sa barre, son nom, en bas de l'écran.
+	var boss_name: String = GameText.BOSS_NAMES.get(foe.model, "")
+	if not boss_name.is_empty() and foe is Fighter:
+		_hud.boss_bar.track(foe as Fighter, boss_name)
 
 
 ## La première fois qu'on croise chaque adversaire : ce qu'il faut savoir pour l'affronter.
@@ -593,9 +607,12 @@ func _on_fady_broken(fady: FadyDefinition, _action: PlayerAction, deliberate: bo
 	var tier_text := _follow_tier()
 	if not tier_text.is_empty():
 		message += "\n" + tier_text
-	# Le choc de la transgression : un éclair rouge fady et l'écran qui tremble.
+	# Le choc de la transgression : un éclair rouge fady sur le héros, l'écran qui tremble.
 	_effects.flash(Palette.FADY_RED)
 	_effects.shake()
+	Effect.spawn(_player.get_parent(), _player.global_position, &"fady_broken")
+	if not _broken_today.has(fady.id):
+		_broken_today.append(fady.id)
 	_hud.notify(message)
 	_refresh_status()
 
@@ -604,6 +621,10 @@ func _on_phase_changed(is_night: bool) -> void:
 	# Le chapitre retient le jour et la phase : il reprendra là, si le joueur quitte.
 	ChapterManager.note_time(_clock.day, is_night)
 	Music.set_night(is_night)
+	if not is_night:
+		# Un jour nouveau : les fady brisés hier ne sont plus marqués.
+		_broken_today.clear()
+		_refresh_status()
 	if is_night:
 		_hud.notify(GameText.NIGHT_FALLS)
 	else:
@@ -623,7 +644,8 @@ func _refresh_status() -> void:
 	status.max_breath = ChapterRules.MAX_BREATH
 	status.hasina = TodyManager.hasina
 	status.tody = TodyManager.tody_of(REGION)
-	status.tier_name = TodyRules.tier_name(TodyRules.tier_for(status.tody))
+	status.tier = TodyRules.tier_for(status.tody)
+	status.tier_name = TodyRules.tier_name(status.tier)
 	status.seeds = Sikidy.seeds
 	status.day = _clock.day
 	status.is_sacred_day = _clock.is_sacred_day
@@ -631,7 +653,23 @@ func _refresh_status() -> void:
 	status.wearing_shoes = _player.wearing_shoes
 	status.carried_item = _player.carried_item
 	_fill_goal(status)
+	_fill_fady_marks(status)
 	_hud.show_status(status)
+	# Le hasina monte : sa lumière ocre entoure le héros un instant.
+	if _shown_hasina >= 0 and status.hasina > _shown_hasina:
+		Effect.attach(_player, &"hasina_rise", HASINA_GLOW_TIME)
+	_shown_hasina = status.hasina
+
+
+## Les fady que le joueur connaît (son carnet) parmi ceux du chapitre : leur picto, rouge et
+## fêlé s'il en a brisé un depuis l'aube, et leur texte au survol.
+func _fill_fady_marks(status: HudStatus) -> void:
+	var active: Array[FadyDefinition] = FadyEngine.active_fady
+	for fady: FadyDefinition in active:
+		if fady.picto.is_empty() or not Notebook.is_confirmed(fady.id):
+			continue
+		status.fady_marks.append({"picto": fady.picto, "broken": _broken_today.has(fady.id),
+				"text": fady.description})
 
 
 ## Le but : l'étape en cours de la quête principale du chapitre. Pendant l'enquête, aussi le

@@ -112,9 +112,14 @@ la fois. Le hasina « se gagne en respectant les fady et en aidant les gens » :
 empêcher un pillage rapportent ; faire fuir une bête rapporte moins que l'apaiser. Tous les
 réglages sont dans `CombatRules` et `HasinaRules`.
 
-Pas encore fait : le héros dessiné en combat, les effets et l'interface de combat (le lot 8a), et
-les fady qui changent le combat (l'ennemi plus fort quand le tody monte, un fady respecté qui
-donne un avantage), à part la seconde phase du songomby.
+Le lot 8a est intégré : le héros dessiné en combat, les effets (éclats, poussière, traînée du
+bâton, fady brisé, offrande acceptée, esprit apaisé, lumière du hasina, ombres du tody) et
+l'interface (5 perles de souffle, jauges du hasina et du tody en bois sculpté, barre du boss,
+pictos des fady connus, touches dessinées dans les invites).
+
+Pas encore fait : les fady qui changent le combat (l'ennemi plus fort quand le tody monte, un
+fady respecté qui donne un avantage), à part la seconde phase du songomby ; le kabary en combat
+et le sikidy qui révèle une faiblesse (leurs effets sont déjà dessinés).
 
 ### Perdre
 
@@ -245,12 +250,12 @@ Les lots 1 à 7 sont utilisés. Chaque nouveau lot est commandé à Claude Desig
 5. Le journal de quêtes, la quête principale du chapitre 1, les quêtes de famille. Avec elles, la
    sauvegarde du chapitre en cours. *(fait ; voir la section 6)*
 6. Intégrer le lot 8, puis commander le lot 9. *(lot 8b intégré : voir « Les lieux de combat »
-   dans la section 4 ; le lot 8a reste à intégrer ; le prompt du lot 9 est écrit)*
+   dans la section 4 ; lot 8a intégré, voir l'étape 8 ; le prompt du lot 9 est écrit)*
 7. La fluidité côté jeu (section 11), sans attendre de nouveaux dessins. *(fait : image fluide,
    héros qui accélère et freine, caméra avec avance, jours de 6 minutes, messages en file)*
 8. Les dessins sont désormais faits en interne (plus de Claude Design) : le lot 10a (la carte
-   peinte et sa végétation) *(fait)*, puis le lot 8a (le héros en combat *(fait : ses
-   planches, voir `Design/FADY_lot8a_combat/LISEZMOI.md`)*, les effets, l'interface), le lot
+   peinte et sa végétation) *(fait)*, puis le lot 8a (le héros en combat, les effets,
+   l'interface) *(fait : voir `Design/FADY_lot8a_combat/LISEZMOI.md`)*, le lot
    10b (les lumières de la nuit, les ombres des nuages, les feuilles, la vapeur *(fait)* ; les
    heures du jour par tables de couleurs, les fenêtres éclairées, les oiseaux), le lot 9.
 

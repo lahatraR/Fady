@@ -99,6 +99,27 @@ func _process(_delta: float) -> void:
 	_update_tint()
 
 
+## Combien il fait nuit, d'après la teinte du monde : 0 en plein jour, 1 en pleine nuit, entre
+## les deux au crépuscule et à l'aube (les lampes s'allument un peu dès l'heure dorée, les
+## ombres des nuages s'effacent avec le soir).
+func darkness() -> float:
+	if tint == null:
+		return 1.0 if is_night else 0.0
+	return darkness_of(tint.color)
+
+
+## Combien une teinte du monde est sombre : 0 pour celle du jour, 1 pour celle de la nuit.
+static func darkness_of(color: Color) -> float:
+	var day := _brightness(DAY_COLOR)
+	var night := _brightness(NIGHT_COLOR)
+	return clampf((day - _brightness(color)) / (day - night), 0.0, 1.0)
+
+
+## La clarté perçue d'une couleur (le vert compte plus que le bleu pour l'œil).
+static func _brightness(color: Color) -> float:
+	return 0.3 * color.r + 0.59 * color.g + 0.11 * color.b
+
+
 ## La couleur du monde suit l'heure, sans à-coup : au début d'une phase, elle quitte en douceur
 ## la lumière d'avant ; à la fin, elle prend déjà celle qui vient (l'heure dorée avant la nuit,
 ## l'aube avant le jour).

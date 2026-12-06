@@ -271,7 +271,8 @@ static func facing_of(direction: Vector2) -> StringName:
 
 
 ## Les animations d'un personnage : la planche du lot 3 s'il en a une, sinon ses quatre
-## dessins fixes du lot 1.
+## dessins fixes du lot 1. Le héros a en plus ses planches de combat (lot 8a,
+## « <clé>_combat.json ») : elles s'ajoutent à ses animations.
 static func character_frames(key: String) -> SpriteFrames:
 	var path := _path_for(key, true)
 	if not _frames_cache.has(path):
@@ -279,7 +280,18 @@ static func character_frames(key: String) -> SpriteFrames:
 		var json_path := CHARACTERS_DIR % [key, key.get_file() + "_animations.json"]
 		if FileAccess.file_exists(json_path):
 			var atlas: Texture2D = load(CHARACTERS_DIR % [key, key.get_file() + "_atlas.png"])
-			_store(path, atlas, _read_json(json_path))
+			var data := _read_json(json_path)
+			var extra_atlases := {}
+			var combat_path := CHARACTERS_DIR % [key, key.get_file() + "_combat.json"]
+			if FileAccess.file_exists(combat_path):
+				var combat := _read_json(combat_path)
+				var animations: Dictionary = (data.get("animations", {}) as Dictionary).duplicate()
+				animations.merge(combat.get("animations", {}) as Dictionary)
+				data["animations"] = animations
+				var sheets: Dictionary = combat.get("atlases", {})
+				for sheet: String in sheets:
+					extra_atlases[sheet] = load(CHARACTERS_DIR % [key, String(sheets[sheet])])
+			_store(path, atlas, data, extra_atlases)
 		else:
 			_store_still(path, key)
 	return _frames_cache[path]

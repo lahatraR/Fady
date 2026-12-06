@@ -28,6 +28,9 @@ var tody_weight: int
 var draw_weight: float
 ## Les indices que ce fady laisse dans le monde quand il est actif (facultatif).
 var clues: Array[FadyClue] = []
+## Son picto dans la barre d'état, une fois connu (lot 8a : ui/fady/combat/fady_<picto>.png).
+## Facultatif : sans picto, il n'y apparaît pas.
+var picto: StringName
 
 
 ## Construit un fady depuis son objet JSON. Les problèmes sont notés dans le lecteur :
@@ -44,6 +47,7 @@ static func from_reader(reader: DataReader) -> FadyDefinition:
 	fady.hasina_reward = reader.get_int("hasina_reward")
 	fady.tody_weight = reader.get_int("tody_weight")
 	fady.draw_weight = reader.get_float("draw_weight")
+	fady.picto = reader.get_string_name("picto", false)
 	# Facultatif : un fady sans indice reste valide (il ne se trahit que par le sikidy).
 	for clue_reader: DataReader in reader.get_object_list("clues", false):
 		fady.clues.append(FadyClue.from_reader(clue_reader))

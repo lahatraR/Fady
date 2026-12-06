@@ -150,6 +150,8 @@ func _on_offer(player: Player) -> void:
 	var item := player.carried_item
 	player.carried_item = &""
 	Sfx.play(&"offering")
+	# L'offrande acceptée : une lueur douce, un filet de fumée.
+	Effect.spawn(get_parent(), global_position, &"offering_glow")
 	_remove_offer_spot()
 	_enter(State.GONE)
 	offered.emit(item)

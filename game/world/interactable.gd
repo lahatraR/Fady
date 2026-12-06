@@ -16,12 +16,12 @@ signal interacted(player: Player)
 const LABEL_Z_INDEX := 10
 
 ## Texte affiché quand le joueur est à portée. Peut changer en cours de partie : le
-## message suit.
+## message suit. « E : ... » : la touche est dessinée devant l'action (voir KeyHint).
 @export var prompt := "E : interagir":
 	set(value):
 		prompt = value
-		if prompt_label != null:
-			prompt_label.text = value
+		if prompt_label != null and prompt_label.is_inside_tree():
+			KeyHint.show_on(prompt_label, value)
 ## Le Label qui affiche ce texte (facultatif). Se branche dans l'Inspecteur.
 @export var prompt_label: Label
 ## Le Label du nom de l'objet (facultatif), visible lui aussi seulement à portée.
@@ -35,7 +35,7 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 	if prompt_label != null:
-		prompt_label.text = prompt
+		KeyHint.show_on(prompt_label, prompt)
 	for label: Label in [prompt_label, name_label]:
 		if label != null:
 			label.z_index = LABEL_Z_INDEX

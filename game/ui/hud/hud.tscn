@@ -10,7 +10,6 @@
 [ext_resource type="Texture2D" path="res://art/icons/icon_day.png" id="8_icon_day"]
 [ext_resource type="Texture2D" path="res://art/icons/icon_shoes.png" id="9_icon_shoes"]
 [ext_resource type="Texture2D" path="res://art/icons/icon_honey.png" id="10_icon_honey"]
-[ext_resource type="Texture2D" path="res://art/icons/icon_breath.png" id="11_icon_breath"]
 [ext_resource type="PackedScene" path="res://ui/judgement/judgement_panel.tscn" id="12_judgement"]
 [ext_resource type="PackedScene" path="res://ui/verdict/verdict_panel.tscn" id="13_verdict"]
 [ext_resource type="PackedScene" path="res://ui/help/help_panel.tscn" id="14_help"]
@@ -19,6 +18,12 @@
 [ext_resource type="PackedScene" path="res://ui/dialogue/dialogue_panel.tscn" id="17_dialogue"]
 [ext_resource type="PackedScene" path="res://ui/family/family_panel.tscn" id="18_family"]
 [ext_resource type="PackedScene" path="res://ui/journal/journal_panel.tscn" id="19_journal"]
+[ext_resource type="Script" path="res://ui/hud/gauge.gd" id="20_gauge"]
+[ext_resource type="Texture2D" path="res://ui/fady/combat/bar_frame.png" id="21_bar_frame"]
+[ext_resource type="Texture2D" path="res://ui/fady/combat/bar_back.png" id="22_bar_back"]
+[ext_resource type="Texture2D" path="res://ui/fady/combat/hasina_fill.png" id="23_hasina_fill"]
+[ext_resource type="Texture2D" path="res://ui/fady/combat/tody_fill.png" id="24_tody_fill"]
+[ext_resource type="Script" path="res://ui/hud/boss_bar.gd" id="25_boss_bar"]
 
 [node name="Hud" type="CanvasLayer"]
 layer = 3
@@ -31,118 +36,180 @@ offset_right = 52.0
 offset_bottom = 46.0
 theme_type_variation = &"HudBar"
 
-[node name="Items" type="HBoxContainer" parent="StatusBar"]
+[node name="Lines" type="VBoxContainer" parent="StatusBar"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Vitals" type="HBoxContainer" parent="StatusBar/Lines"]
 layout_mode = 2
 theme_override_constants/separation = 18
 
-[node name="BreathGroup" type="HBoxContainer" parent="StatusBar/Items"]
+[node name="BreathGroup" type="HBoxContainer" parent="StatusBar/Lines/Vitals"]
 layout_mode = 2
-tooltip_text = "Souffle : chaque fady brisé par ignorance en coûte un. À zéro, la partie s'arrête."
+tooltip_text = "Souffle : chaque fady brisé par ignorance en coûte un. À zéro, tu t'évanouis."
 
-[node name="Icon" type="TextureRect" parent="StatusBar/Items/BreathGroup"]
-layout_mode = 2
-texture = ExtResource("11_icon_breath")
-stretch_mode = 5
-
-[node name="BreathValue" type="Label" parent="StatusBar/Items/BreathGroup"]
+[node name="BreathRow" type="HBoxContainer" parent="StatusBar/Lines/Vitals/BreathGroup"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "3/3"
+mouse_filter = 2
+theme_override_constants/separation = 2
 
-[node name="HasinaGroup" type="HBoxContainer" parent="StatusBar/Items"]
+[node name="HasinaGroup" type="HBoxContainer" parent="StatusBar/Lines/Vitals"]
 layout_mode = 2
 tooltip_text = "Hasina : ton pouvoir pendant la partie"
 
-[node name="Icon" type="TextureRect" parent="StatusBar/Items/HasinaGroup"]
+[node name="Icon" type="TextureRect" parent="StatusBar/Lines/Vitals/HasinaGroup"]
 layout_mode = 2
+mouse_filter = 2
 texture = ExtResource("5_icon_hasina")
 stretch_mode = 5
 
-[node name="HasinaValue" type="Label" parent="StatusBar/Items/HasinaGroup"]
+[node name="HasinaGauge" type="Control" parent="StatusBar/Lines/Vitals/HasinaGroup"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 16)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("20_gauge")
+frame_texture = ExtResource("21_bar_frame")
+back_texture = ExtResource("22_bar_back")
+fill_texture = ExtResource("23_hasina_fill")
+
+[node name="HasinaValue" type="Label" parent="StatusBar/Lines/Vitals/HasinaGroup"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "0"
 
-[node name="TodyGroup" type="HBoxContainer" parent="StatusBar/Items"]
+[node name="TodyGroup" type="HBoxContainer" parent="StatusBar/Lines/Vitals"]
 layout_mode = 2
 tooltip_text = "Tody : ta dette envers les ancêtres, et son palier"
 
-[node name="Icon" type="TextureRect" parent="StatusBar/Items/TodyGroup"]
+[node name="Icon" type="TextureRect" parent="StatusBar/Lines/Vitals/TodyGroup"]
 layout_mode = 2
+mouse_filter = 2
 texture = ExtResource("6_icon_tody")
 stretch_mode = 5
 
-[node name="TodyValue" type="Label" parent="StatusBar/Items/TodyGroup"]
+[node name="TodyGauge" type="Control" parent="StatusBar/Lines/Vitals/TodyGroup"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 16)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("20_gauge")
+frame_texture = ExtResource("21_bar_frame")
+back_texture = ExtResource("22_bar_back")
+fill_texture = ExtResource("24_tody_fill")
+max_value = 50.0
+
+[node name="TodyValue" type="Label" parent="StatusBar/Lines/Vitals/TodyGroup"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "0 · En paix"
 
-[node name="SeedsGroup" type="HBoxContainer" parent="StatusBar/Items"]
+[node name="World" type="HBoxContainer" parent="StatusBar/Lines"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="SeedsGroup" type="HBoxContainer" parent="StatusBar/Lines/World"]
 layout_mode = 2
 tooltip_text = "Graines : pour consulter le sikidy"
 
-[node name="Icon" type="TextureRect" parent="StatusBar/Items/SeedsGroup"]
+[node name="Icon" type="TextureRect" parent="StatusBar/Lines/World/SeedsGroup"]
 layout_mode = 2
 texture = ExtResource("7_icon_seeds")
 stretch_mode = 5
 
-[node name="SeedsValue" type="Label" parent="StatusBar/Items/SeedsGroup"]
+[node name="SeedsValue" type="Label" parent="StatusBar/Lines/World/SeedsGroup"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "12"
 
-[node name="DayGroup" type="HBoxContainer" parent="StatusBar/Items"]
+[node name="DayGroup" type="HBoxContainer" parent="StatusBar/Lines/World"]
 layout_mode = 2
 
-[node name="PhaseIcon" type="TextureRect" parent="StatusBar/Items/DayGroup"]
+[node name="PhaseIcon" type="TextureRect" parent="StatusBar/Lines/World/DayGroup"]
 unique_name_in_owner = true
 layout_mode = 2
 texture = ExtResource("8_icon_day")
 stretch_mode = 5
 
-[node name="DayValue" type="Label" parent="StatusBar/Items/DayGroup"]
+[node name="DayValue" type="Label" parent="StatusBar/Lines/World/DayGroup"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Jour 1 · Jour"
 
-[node name="ShoesGroup" type="HBoxContainer" parent="StatusBar/Items"]
+[node name="ShoesGroup" type="HBoxContainer" parent="StatusBar/Lines/World"]
 layout_mode = 2
 
-[node name="ShoesIcon" type="TextureRect" parent="StatusBar/Items/ShoesGroup"]
+[node name="ShoesIcon" type="TextureRect" parent="StatusBar/Lines/World/ShoesGroup"]
 unique_name_in_owner = true
 layout_mode = 2
 texture = ExtResource("9_icon_shoes")
 stretch_mode = 5
 
-[node name="ShoesValue" type="Label" parent="StatusBar/Items/ShoesGroup"]
+[node name="ShoesValue" type="Label" parent="StatusBar/Lines/World/ShoesGroup"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Chaussé"
 
-[node name="ItemGroup" type="HBoxContainer" parent="StatusBar/Items"]
+[node name="ItemGroup" type="HBoxContainer" parent="StatusBar/Lines/World"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="ItemIcon" type="TextureRect" parent="StatusBar/Items/ItemGroup"]
+[node name="ItemIcon" type="TextureRect" parent="StatusBar/Lines/World/ItemGroup"]
 unique_name_in_owner = true
 layout_mode = 2
 texture = ExtResource("10_icon_honey")
 stretch_mode = 5
 
-[node name="ItemValue" type="Label" parent="StatusBar/Items/ItemGroup"]
+[node name="ItemValue" type="Label" parent="StatusBar/Lines/World/ItemGroup"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Miel"
+
+[node name="FadyRow" type="HBoxContainer" parent="StatusBar/Lines"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="StatusBar/Lines/FadyRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.81, 0.78, 0.73, 1)
+theme_override_font_sizes/font_size = 16
+text = "Fady connus"
+
+[node name="Pictos" type="HBoxContainer" parent="StatusBar/Lines/FadyRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="BossBar" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -240.0
+offset_top = -150.0
+offset_right = 240.0
+offset_bottom = -84.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("25_boss_bar")
 
 [node name="Notice" type="Label" parent="."]
 unique_name_in_owner = true
 anchors_preset = 10
 anchor_right = 1.0
 offset_left = 40.0
-offset_top = 70.0
+offset_top = 104.0
 offset_right = -396.0
-offset_bottom = 150.0
+offset_bottom = 184.0
 grow_horizontal = 2
 theme_override_colors/font_outline_color = Color(0.165, 0.102, 0.078, 1)
 theme_override_constants/outline_size = 8

@@ -1,0 +1,218 @@
+{
+ "display_scale": 2,
+ "effects": {
+  "hit_spark": {
+   "cell": [
+    24,
+    24
+   ],
+   "anchor": [
+    12,
+    12
+   ],
+   "fps": 20,
+   "loop": false,
+   "label": "Un coup qui porte : une étoile crème, puis la poussière",
+   "frames": 4,
+   "file": "fx_hit_spark.png"
+  },
+  "guard_spark": {
+   "cell": [
+    24,
+    24
+   ],
+   "anchor": [
+    12,
+    12
+   ],
+   "fps": 20,
+   "loop": false,
+   "label": "Une parade : un trait blanc, un éventail d'étincelles ocre",
+   "frames": 4,
+   "file": "fx_guard_spark.png"
+  },
+  "dust_step": {
+   "cell": [
+    24,
+    16
+   ],
+   "anchor": [
+    12,
+    13
+   ],
+   "fps": 14,
+   "loop": false,
+   "label": "La poussière d'une esquive, d'un sabot, d'une charge",
+   "frames": 5,
+   "file": "fx_dust_step.png"
+  },
+  "hasina_rise": {
+   "cell": [
+    32,
+    48
+   ],
+   "anchor": [
+    16,
+    44
+   ],
+   "fps": 10,
+   "loop": true,
+   "label": "Le hasina : la lumière ocre qui monte autour du héros",
+   "frames": 6,
+   "file": "fx_hasina_rise.png"
+  },
+  "kabary_wave": {
+   "cell": [
+    48,
+    32
+   ],
+   "anchor": [
+    24,
+    16
+   ],
+   "fps": 10,
+   "loop": false,
+   "label": "Le kabary : les ondes de la parole",
+   "frames": 6,
+   "file": "fx_kabary_wave.png"
+  },
+  "offering_glow": {
+   "cell": [
+    32,
+    32
+   ],
+   "anchor": [
+    16,
+    26
+   ],
+   "fps": 8,
+   "loop": false,
+   "label": "L'offrande acceptée : une lueur douce, un filet de fumée",
+   "frames": 6,
+   "file": "fx_offering_glow.png"
+  },
+  "appease": {
+   "cell": [
+    48,
+    48
+   ],
+   "anchor": [
+    24,
+    40
+   ],
+   "fps": 8,
+   "loop": false,
+   "label": "Un esprit apaisé : une brume qui se dissipe, des papillons qui s'envolent",
+   "frames": 8,
+   "file": "fx_appease.png"
+  },
+  "fady_broken": {
+   "cell": [
+    48,
+    48
+   ],
+   "anchor": [
+    24,
+    40
+   ],
+   "fps": 12,
+   "loop": false,
+   "label": "Un fady brisé : un éclair, un cercle rouge fady",
+   "frames": 6,
+   "file": "fx_fady_broken.png"
+  },
+  "tody_shadow": {
+   "cell": [
+    64,
+    16
+   ],
+   "anchor": [
+    0,
+    16
+   ],
+   "fps": 6,
+   "loop": true,
+   "tile_x": true,
+   "label": "La colère du monde : des ombres qui rampent au sol (à répéter en X)",
+   "frames": 6,
+   "file": "fx_tody_shadow.png"
+  },
+  "sikidy_reveal": {
+   "cell": [
+    32,
+    24
+   ],
+   "anchor": [
+    16,
+    22
+   ],
+   "fps": 10,
+   "loop": false,
+   "label": "Le sikidy révèle : des graines qui s'alignent en figure",
+   "frames": 8,
+   "file": "fx_sikidy_reveal.png"
+  },
+  "faint_stars": {
+   "cell": [
+    24,
+    12
+   ],
+   "anchor": [
+    12,
+    6
+   ],
+   "fps": 8,
+   "loop": true,
+   "label": "Sonné : trois petites étoiles qui tournent",
+   "frames": 4,
+   "file": "fx_faint_stars.png"
+  }
+ },
+ "swing_trail": {
+  "cell": [
+   64,
+   64
+  ],
+  "anchor": [
+   32,
+   45
+  ],
+  "animations": {
+   "attack_1": {
+    "frames": 4,
+    "fps": 14,
+    "loop": false,
+    "rows": {
+     "down": 0,
+     "left": 1,
+     "right": 2,
+     "up": 3
+    }
+   },
+   "attack_2": {
+    "frames": 4,
+    "fps": 14,
+    "loop": false,
+    "rows": {
+     "down": 4,
+     "left": 5,
+     "right": 6,
+     "up": 7
+    }
+   },
+   "attack_3": {
+    "frames": 6,
+    "fps": 12,
+    "loop": false,
+    "rows": {
+     "down": 8,
+     "left": 9,
+     "right": 10,
+     "up": 11
+    }
+   }
+  },
+  "label": "La traînée du bâton : une par coup et par direction (même case que les coups du héros)",
+  "file": "fx_swing_trail.png"
+ }
+}

@@ -53,6 +53,14 @@ const SWING_RADIUS := 24.0
 ## Après le 3e coup, un court repos avant de pouvoir recommencer.
 const COMBO_REST := 0.2
 
+# --- Le bâton en main -----------------------------------------------------------------------
+
+## Le héros sort son bâton (il se met en garde, court bâton en main) quand un adversaire est
+## à moins de ... pixels. Loin de tout danger, il marche les mains libres.
+const ALERT_RADIUS := 240.0
+## Et il le garde en main ... secondes après son dernier geste de combat.
+const ALERT_TIME := 2.5
+
 # --- L'esquive ------------------------------------------------------------------------------
 
 ## La vitesse de l'esquive au départ ; elle ralentit jusqu'à la fin.

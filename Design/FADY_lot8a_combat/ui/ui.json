@@ -1,0 +1,419 @@
+{
+ "scale": 2,
+ "images": {
+  "breath_break": {
+   "frames": 4,
+   "fps": 10,
+   "cell": [
+    24,
+    24
+   ],
+   "size": [
+    96,
+    24
+   ]
+  },
+  "bar_frame": {
+   "nine_slice": [
+    8,
+    6,
+    8,
+    4
+   ],
+   "size": [
+    48,
+    16
+   ]
+  },
+  "bar_back": {
+   "nine_slice": [
+    8,
+    6,
+    8,
+    4
+   ],
+   "size": [
+    48,
+    16
+   ]
+  },
+  "hasina_fill": {
+   "nine_slice": [
+    8,
+    6,
+    8,
+    4
+   ],
+   "size": [
+    48,
+    16
+   ]
+  },
+  "tody_fill": {
+   "nine_slice": [
+    8,
+    6,
+    8,
+    4
+   ],
+   "size": [
+    48,
+    16
+   ]
+  },
+  "tody_fill_wrath": {
+   "nine_slice": [
+    8,
+    6,
+    8,
+    4
+   ],
+   "size": [
+    48,
+    16
+   ]
+  },
+  "boss_bar_frame": {
+   "nine_slice": [
+    10,
+    6,
+    10,
+    6
+   ],
+   "size": [
+    64,
+    20
+   ]
+  },
+  "boss_bar_back": {
+   "nine_slice": [
+    10,
+    6,
+    10,
+    6
+   ],
+   "size": [
+    64,
+    20
+   ]
+  },
+  "boss_bar_fill": {
+   "nine_slice": [
+    10,
+    6,
+    10,
+    6
+   ],
+   "size": [
+    64,
+    20
+   ]
+  },
+  "boss_plate": {
+   "nine_slice": [
+    10,
+    8,
+    10,
+    8
+   ],
+   "size": [
+    48,
+    24
+   ]
+  },
+  "key_frame": {
+   "nine_slice": [
+    6,
+    4,
+    6,
+    8
+   ],
+   "size": [
+    20,
+    22
+   ]
+  },
+  "breath_full": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "breath_empty": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "fady_shoe": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "fady_shoe_broken": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "fady_tomb": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "fady_tomb_broken": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "fady_note": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "fady_note_broken": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "fady_moon": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "fady_moon_broken": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "fady_pointing": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "fady_pointing_broken": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "fady_zebu": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "fady_zebu_broken": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "fady_boar": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "fady_boar_broken": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "fady_sacred_tree": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "fady_sacred_tree_broken": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "fady_water": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "fady_water_broken": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "fady_dig": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "fady_dig_broken": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "fady_left_hand": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "fady_left_hand_broken": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "fady_lemur": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "fady_lemur_broken": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "fady_word": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "fady_word_broken": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "fady_turn_back": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "fady_turn_back_broken": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "fady_elder": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "fady_elder_broken": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "mouse_left": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "mouse_right": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "item_meal": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "item_herbs": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "item_staff_plain": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "item_staff_carved": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "item_staff_hardwood": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "item_lamba_white": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "item_lamba_striped": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "item_lamba_indigo": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "item_sandals": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "item_barefoot": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "foe_spirit": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "foe_creature": {
+   "size": [
+    24,
+    24
+   ]
+  },
+  "foe_human": {
+   "size": [
+    24,
+    24
+   ]
+  }
+ }
+}

@@ -3,6 +3,7 @@
 	"fady": [
 		{
 			"id": "no_pointing_at_tombs",
+			"picto": "pointing",
 			"description": "Ne pas pointer du doigt vers un tombeau",
 			"family": "PLACE",
 			"regions": ["highlands", "east_forest"],
@@ -17,6 +18,7 @@
 		},
 		{
 			"id": "no_shoes_in_sacred_wood",
+			"picto": "shoe",
 			"description": "Ne pas entrer chaussé dans le bois sacré",
 			"family": "PLACE",
 			"regions": ["east_forest", "tsingy"],
@@ -31,6 +33,7 @@
 		},
 		{
 			"id": "no_digging_on_sacred_day",
+			"picto": "dig",
 			"description": "Ne pas travailler la terre un jour fady",
 			"family": "TIME",
 			"regions": ["highlands", "west_coast", "east_forest"],
@@ -45,6 +48,7 @@
 		},
 		{
 			"id": "no_whistling_at_night",
+			"picto": "note",
 			"description": "Ne pas siffler la nuit",
 			"family": "TIME",
 			"regions": ["east_forest", "west_coast"],
@@ -59,6 +63,7 @@
 		},
 		{
 			"id": "no_crossing_river_with_honey",
+			"picto": "water",
 			"description": "Ne pas traverser la rivière en portant du miel (aliment provisoire, à valider en relecture culturelle)",
 			"family": "FOOD_AND_OBJECTS",
 			"regions": ["west_coast", "east_forest"],
@@ -73,6 +78,7 @@
 		},
 		{
 			"id": "no_giving_with_left_hand",
+			"picto": "left_hand",
 			"description": "Ne pas offrir un objet de la main gauche",
 			"family": "FOOD_AND_OBJECTS",
 			"regions": ["tsingy", "west_coast", "east_forest"],
@@ -87,6 +93,7 @@
 		},
 		{
 			"id": "no_killing_lemurs",
+			"picto": "lemur",
 			"description": "Ne pas tuer le lémurien",
 			"family": "LIVING",
 			"regions": ["east_forest"],
@@ -101,6 +108,7 @@
 		},
 		{
 			"id": "no_naming_spirits",
+			"picto": "word",
 			"description": "Ne pas prononcer le nom d'un esprit",
 			"family": "LIVING",
 			"regions": ["east_forest", "tsingy"],
@@ -115,6 +123,7 @@
 		},
 		{
 			"id": "no_turning_back_from_sacred_place",
+			"picto": "turn_back",
 			"description": "Ne pas se retourner en sortant d'un lieu saint",
 			"family": "WORDS_AND_GESTURES",
 			"regions": ["east_forest", "highlands"],
@@ -129,6 +138,7 @@
 		},
 		{
 			"id": "no_interrupting_elders",
+			"picto": "elder",
 			"description": "Ne pas couper la parole à un ancien",
 			"family": "WORDS_AND_GESTURES",
 			"regions": ["east_forest", "highlands"],
