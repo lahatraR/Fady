@@ -283,7 +283,7 @@ func _covers(hit: Hit) -> bool:
 func _on_hurt(hit: Hit) -> void:
 	if state == State.FAINTED:
 		return
-	if state == State.GUARD and _covers(hit):
+	if state == State.GUARD and not hit.unblockable and _covers(hit):
 		_block(hit)
 		return
 	_end_swing()

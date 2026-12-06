@@ -33,6 +33,8 @@ extends Resource
 @export var requires_item: StringName
 ## Le joueur pose l'objet qu'il porte.
 @export var consumes_item := false
+## Ce que coûte le choix, en ariary (un achat). Il n'apparaît que si le joueur peut payer.
+@export var price := 0
 ## Le joueur dépose une offrande aux razana : il paie du hasina et le tody de la région baisse
 ## (prix dans HasinaRules). C'est la carte qui s'en charge, et le message vient de sa réponse.
 @export var is_offering := false

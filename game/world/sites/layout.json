@@ -1,0 +1,43 @@
+{
+	"_note": "Les lieux de combat du lot 8b, montés dans la carte. Coordonnées en pixels du monde, depuis le coin haut-gauche du lieu (1152 × 648). Chaque décor : sa sorte (un dessin de props/, ou « crop » : un morceau du calque du milieu), ses pieds, et s'il arrête les corps (block : largeur et hauteur de la zone, posée sur ses pieds). walk : le bord de ce qui se parcourt. arrive : où l'on arrive ; exit : le passage pour repartir.",
+	"sacred_grove": {
+		"name": "Clairière du bois sacré",
+		"walk_ellipse": [580, 418, 318, 200],
+		"arrive": [580, 556],
+		"exit": [580, 600],
+		"props": [
+			{"kind": "crop", "rect": [470, 76, 226, 236], "feet": [583, 298], "block": [74, 22], "what": "sacred_tree"},
+			{"kind": "tall_grass", "feet": [262, 318]},
+			{"kind": "rock_small", "feet": [360, 336], "block": [26, 12]},
+			{"kind": "bush", "feet": [860, 416]},
+			{"kind": "bush", "feet": [302, 456]},
+			{"kind": "log_fallen", "feet": [464, 496], "block": [96, 14]},
+			{"kind": "tall_grass", "feet": [922, 518]},
+			{"kind": "rock_big", "feet": [800, 556], "block": [56, 18]},
+			{"kind": "bush", "feet": [400, 576]},
+			{"kind": "tall_grass", "feet": [722, 598]}
+		]
+	},
+	"riverbank": {
+		"name": "Berge de la rivière",
+		"walk_polygon": [[8, 380], [48, 400], [96, 420], [144, 438], [192, 454], [240, 470], [288, 484], [336, 492], [384, 498], [432, 500], [480, 500], [528, 498], [576, 492], [624, 484], [672, 474], [720, 464], [768, 452], [816, 442], [864, 432], [912, 422], [960, 416], [1008, 412], [1056, 408], [1104, 410], [1144, 416], [1144, 628], [8, 628]],
+		"arrive": [110, 560],
+		"exit": [60, 600],
+		"props": [
+			{"kind": "reeds", "feet": [182, 320]},
+			{"kind": "reeds", "feet": [604, 354]},
+			{"kind": "reeds", "feet": [1000, 278]},
+			{"kind": "rock_small", "feet": [940, 266]},
+			{"kind": "reeds", "feet": [1042, 408]},
+			{"kind": "reeds", "feet": [82, 414]},
+			{"kind": "rock_big", "feet": [760, 448], "block": [56, 18]},
+			{"kind": "reeds", "feet": [662, 476]},
+			{"kind": "crop", "rect": [230, 436, 100, 22], "feet": [280, 458], "block": [96, 16], "what": "pirogue"},
+			{"kind": "reeds", "feet": [462, 500]},
+			{"kind": "bush", "feet": [120, 576]},
+			{"kind": "log_fallen", "feet": [904, 576], "block": [96, 14]},
+			{"kind": "raider_ropes", "feet": [604, 580]},
+			{"kind": "raider_tools", "feet": [524, 598]}
+		]
+	}
+}

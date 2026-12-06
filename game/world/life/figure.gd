@@ -28,6 +28,9 @@ extends AnimatedSprite2D
 ## images au lieu de relire dix fois le fichier.
 static var _frames_cache: Dictionary[String, SpriteFrames] = {}
 static var _anchor_cache: Dictionary[String, Vector2] = {}
+## Les pieds de certaines animations, quand leur case n'a pas la taille des autres (le pilleur
+## frappe dans une case de 64 × 64) : par planche, puis par animation (« attack_left »).
+static var _animation_anchors: Dictionary[String, Dictionary] = {}
 static var _animals: Dictionary = {}
 
 ## Les pixels du dessin sont affichés en carrés de 2 × 2, comme tout le jeu.
@@ -63,6 +66,9 @@ var _gesture_tween: Tween
 ## De combien de pixels du dessin la figure est enfoncée dans l'eau (0 : sur la terre ferme).
 var _sunk := 0
 var _anchor := Vector2.ZERO
+## Les pieds de la planche, et la planche elle-même (sa clé dans le cache).
+var _model_anchor := Vector2.ZERO
+var _model_path := ""
 ## Les images de son modèle, pour y revenir après un geste à deux.
 var _model_frames: SpriteFrames
 ## Vrai pendant un geste à deux (perform) : les autres animations attendent la fin.
@@ -107,7 +113,9 @@ func _use_model(frames: SpriteFrames, path: String) -> void:
 	sprite_frames = frames
 	_model_frames = frames
 	_performing = false
-	_anchor = _anchor_cache.get(path, Vector2.ZERO)
+	_model_path = path
+	_model_anchor = _anchor_cache.get(path, Vector2.ZERO)
+	_anchor = _model_anchor
 	_place_feet()
 	act(action, facing)
 
@@ -281,7 +289,7 @@ static func character_frames(key: String) -> SpriteFrames:
 static func foe_frames(key: String) -> SpriteFrames:
 	var path := FOE_PREFIX + key
 	if not _frames_cache.has(path):
-		_store(path, FoeSheet.atlas(key), FoeSheet.data(key))
+		_store(path, FoeSheet.atlas(key), FoeSheet.data(key), FoeSheet.extra_atlases(key))
 	return _frames_cache[path]
 
 
@@ -313,6 +321,17 @@ func _play(new_action: StringName, new_facing: StringName) -> void:
 	facing = new_facing
 	if animation != animation_name or not is_playing():
 		play(animation_name)
+	_fit_anchor(animation_name)
+
+
+## Une animation dont la case n'a pas la taille des autres a ses propres pieds : on les pose
+## sur l'origine, pour que la figure ne saute pas en changeant d'animation.
+func _fit_anchor(animation_name: StringName) -> void:
+	var anchors: Dictionary = _animation_anchors.get(_model_path, {})
+	var anchor: Vector2 = anchors.get(animation_name, _model_anchor)
+	if anchor != _anchor:
+		_anchor = anchor
+		_place_feet()
 
 
 ## Les pieds (l'ancre) sur l'origine du nœud ; dans l'eau, le corps descend de _sunk pixels.
@@ -334,29 +353,47 @@ static func _path_for(key: String, is_character: bool) -> String:
 
 
 ## Découpe la planche en animations, une par action et par direction.
-static func _store(path: String, atlas: Texture2D, data: Dictionary) -> void:
+##
+## Une animation peut avoir sa propre taille de case et ses propres pieds (« cell »,
+## « anchor »), et être rangée sur une autre planche (« atlas » : une clé de extra_atlases ;
+## « main », ou rien, c'est la planche principale).
+static func _store(path: String, atlas: Texture2D, data: Dictionary, extra_atlases: Dictionary = {}) -> void:
 	var frames := SpriteFrames.new()
 	frames.remove_animation(&"default")
-	var cell_size: Array = data.get("cell", [32, 32])
-	var cell := Vector2(float(cell_size[0]), float(cell_size[1]))
-	var anchor: Array = data.get("anchor", [cell.x / 2.0, cell.y])
-	_anchor_cache[path] = Vector2(float(anchor[0]), float(anchor[1]))
 	var animations: Dictionary = data.get("animations", {})
+	var model_cell := _vector(data.get("cell", [32, 32]))
+	# Sans pieds communs, ceux de la première animation (« idle »).
+	var first: Dictionary = animations.values()[0] if not animations.is_empty() else {}
+	var model_anchor := _vector(data.get("anchor", first.get("anchor", [model_cell.x / 2.0, model_cell.y])))
+	_anchor_cache[path] = model_anchor
+	var anchors: Dictionary[StringName, Vector2] = {}
 	for action_name: String in animations:
 		var animation_data: Dictionary = animations[action_name]
+		var cell := _vector(animation_data.get("cell", data.get("cell", [32, 32])))
+		var anchor := _vector(animation_data.get("anchor", [model_anchor.x, model_anchor.y]))
+		var sheet: Texture2D = extra_atlases.get(animation_data.get("atlas", "main"), atlas)
 		var rows: Dictionary = animation_data.get("rows", {})
 		for direction: String in rows:
 			var animation_name := StringName("%s_%s" % [action_name, direction])
 			frames.add_animation(animation_name)
 			frames.set_animation_speed(animation_name, float(animation_data.get("fps", 6)))
 			frames.set_animation_loop(animation_name, animation_data.get("loop", true) == true)
+			if anchor != model_anchor:
+				anchors[animation_name] = anchor
 			var row := int(rows[direction])
 			for column: int in int(animation_data.get("frames", 1)):
 				var image := AtlasTexture.new()
-				image.atlas = atlas
+				image.atlas = sheet
 				image.region = Rect2(Vector2(column, row) * cell, cell)
 				frames.add_frame(animation_name, image)
 	_frames_cache[path] = frames
+	_animation_anchors[path] = anchors
+
+
+## Un couple [x, y] d'un JSON, en Vector2.
+static func _vector(values: Variant) -> Vector2:
+	var pair: Array = values
+	return Vector2(float(pair[0]), float(pair[1]))
 
 
 ## Un personnage du lot 1 sans planche : une animation « idle » d'une image par direction.

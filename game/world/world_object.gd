@@ -77,6 +77,8 @@ func _place_name_above(height: float) -> void:
 func available_options(player: Player) -> Array[ActOption]:
 	var available: Array[ActOption] = []
 	for option: ActOption in options:
+		if option.price > Campaign.money:
+			continue
 		if option.requires_item.is_empty() or option.requires_item == player.carried_item:
 			available.append(option)
 	return available
@@ -84,6 +86,8 @@ func available_options(player: Player) -> Array[ActOption]:
 
 ## Applique un choix : l'acte d'abord (que le monde juge), puis ses effets.
 func perform(option: ActOption, player: Player) -> void:
+	if option.price > 0 and not Campaign.spend(option.price):
+		return
 	if option.emits_act:
 		var act_target := subject if option.target.is_empty() else option.target
 		player.act(option.verb, act_target, option.extra_circumstances)

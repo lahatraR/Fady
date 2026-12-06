@@ -93,9 +93,12 @@ func show_status(status: HudStatus) -> void:
 	# Le groupe « objet porté » n'apparaît que quand le joueur porte quelque chose.
 	_item_group.visible = not status.carried_item.is_empty()
 	if _item_group.visible:
-		_item_icon.texture = ITEM_ICONS.get(status.carried_item)
-		var item_name: String = GameText.SUBJECTS.get(status.carried_item, String(status.carried_item))
-		_item_value.text = item_name.capitalize()
+		var icon: Texture2D = ITEM_ICONS.get(status.carried_item)
+		_item_icon.texture = icon if icon != null else Offerings.icon(status.carried_item)
+		var item_name: String = GameText.ITEM_NAMES.get(status.carried_item,
+				GameText.SUBJECTS.get(status.carried_item, String(status.carried_item)))
+		# Une majuscule au début seulement (« Riz dans une feuille »).
+		_item_value.text = item_name.left(1).to_upper() + item_name.substr(1)
 
 
 ## Affiche un message quelques secondes, puis le fait disparaître en fondu.

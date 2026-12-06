@@ -29,6 +29,25 @@ const BREATH_PRICE := 5
 const OFFERING_PRICE := 2
 const OFFERING_RELIEF := 2
 
+# --- Ce que rapportent les lieux de combat (étape 6) -----------------------------------------
+# Le hasina « se gagne en respectant les fady et en aidant les gens » (conception RPG,
+# section 4) : aider une âme perdue à trouver le repos, empêcher le pillage d'un tombeau. Faire
+# fuir une bête rapporte moins que l'apaiser.
+
+## Un angatra apaisé par une offrande.
+const SPIRIT_APPEASED_HASINA := 2
+## Une lolo redevenue papillon (elles vont par quatre).
+const LOLO_APPEASED_HASINA := 0
+## Le kalanoro débusqué de son buisson.
+const KALANORO_FOUND_HASINA := 1
+## Un pilleur ligoté (s'il s'enfuit, rien).
+const RAIDER_BOUND_HASINA := 1
+## Le lalomena reparti dans la rivière.
+const LALOMENA_HASINA := 2
+## Le songomby calmé (le monde en paix), ou seulement mis en fuite.
+const SONGOMBY_CALMED_HASINA := 4
+const SONGOMBY_FLED_HASINA := 2
+
 
 static func can_afford(hasina: int, price: int) -> bool:
 	return hasina >= price

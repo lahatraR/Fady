@@ -63,7 +63,9 @@ l'usage d'IA sera déclaré sur Steam comme l'exige la plateforme.
 | `game/vehicles/` | Lot 4 (foules) | Taxi-brousse, taxi, taxi-be, moto, scooter, vélo, pousse-pousse, camion, bâché, charrette à zébus |
 | `game/art/places/{airport,tana_street,bus_station,road,village,east_coast}/` | Lot 5 (lieux) | Les lieux du prologue, de jour et de nuit, et les paysages de la route |
 | `game/art/map/` | Lot 6 (carte) | La carte de Madagascar : régions, routes nationales, villes, petit taxi-brousse |
-| `game/foes/` | Lot 8b (adversaires) | Le sanglier sauvage (le lambo) : sa planche d'animation et sa fiche, avec ses zones de combat |
+| `game/foes/` | Lot 8b (adversaires) | Les adversaires du chapitre 1 : le sanglier sauvage (le lambo), l'angatra, les lolo, le kalanoro, les pilleurs de tombeaux (au bâton, à la fronde), le lalomena, le songomby et sa seconde phase ; leurs planches d'animation et leurs fiches, avec leurs zones de combat ; leurs projectiles (`foes/projectiles/`) |
+| `game/world/sites/` | Lot 8b (adversaires) | Les lieux de combat : la clairière du bois sacré et la berge de la rivière (fond, milieu, premier plan, lucioles de nuit), et leurs décors à part (`props/` : buissons, rochers, troncs, hautes herbes, roseaux, outils et cordes des pilleurs) |
+| `game/art/offerings/` | Lot 8b (adversaires) | Les offrandes (miel, riz dans une feuille, bananes, canne à sucre, bonbons, eau, tissu blanc, pièces, betsabetsa, toaka gasy) |
 
 La carte de Madagascar (lot 6) est dessinée d'après les données de
 [Natural Earth](https://www.naturalearthdata.com) (domaine public) : *Made with Natural Earth*.

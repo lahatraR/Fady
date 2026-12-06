@@ -24,6 +24,9 @@ var day := 1
 var is_night := false
 ## Le bilan du dernier jugement rendu dans ce chapitre, ou null.
 var last_report: JudgementReport
+## Les rencontres des lieux de combat menées à leur fin dans ce chapitre (un esprit apaisé,
+## des pilleurs ligotés...), par leur nom (Encounters) : elles ne reviennent pas.
+var overcome: Array[StringName] = []
 
 var _region: StringName
 var _tody_at_start := 0
@@ -55,6 +58,7 @@ func start_chapter(region: StringName, key: String = "") -> void:
 	_broken_by_ignorance = 0
 	_broken_deliberately = 0
 	_judged_on_day = 0
+	overcome = []
 	_chapter_key = key
 	if not key.is_empty() and _saved.get("key", "") == key:
 		_restore(_saved)
@@ -86,6 +90,18 @@ func take_hit(damage: int) -> int:
 	breath = maxi(breath - damage, 0)
 	_save()
 	return breath
+
+
+## Une rencontre est menée à sa fin (Encounters) : elle ne reviendra pas dans ce chapitre.
+func note_overcome(encounter: StringName) -> void:
+	if not overcome.has(encounter):
+		overcome.append(encounter)
+		_save()
+
+
+## Vrai si cette rencontre a déjà été menée à sa fin dans ce chapitre.
+func is_overcome(encounter: StringName) -> bool:
+	return overcome.has(encounter)
 
 
 ## Le souffle revient en entier.
@@ -157,6 +173,7 @@ func _save() -> void:
 		"tody_at_start": _tody_at_start,
 		"broken_by_ignorance": _broken_by_ignorance,
 		"broken_deliberately": _broken_deliberately,
+		"overcome": overcome.duplicate(),
 	}
 	SaveManager.set_section(SAVE_SECTION, _saved)
 
@@ -175,6 +192,8 @@ func _restore(data: Dictionary) -> void:
 	_tody_at_start = maxi(reader.get_int("tody_at_start"), 0)
 	_broken_by_ignorance = maxi(reader.get_int("broken_by_ignorance"), 0)
 	_broken_deliberately = maxi(reader.get_int("broken_deliberately"), 0)
+	# Absent des sauvegardes d'avant l'étape 6.
+	overcome = reader.get_string_name_list("overcome", false)
 	reader.reject_unknown_keys()
 	DataReader.report(errors, "sauvegarde")
 

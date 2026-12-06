@@ -1,5 +1,5 @@
 class_name Boar
-extends CharacterBody2D
+extends Fighter
 ## Un lambo, le sanglier sauvage de la forêt : le premier adversaire du jeu (une créature).
 ## On ne le tue pas : quand il a perdu courage, il s'enfuit dans les fourrés, et revient plus
 ## tard dans son coin.
@@ -16,12 +16,10 @@ extends CharacterBody2D
 ##
 ## Son dessin et ses zones de combat viennent du lot 8b (foes/wild_boar/) : la zone où on le
 ## touche (Body) et celle de ses défenses (Tusks) suivent l'animation et la direction jouées.
-## Tous les réglages sont dans CombatRules (BOAR_...).
+## Tous les réglages sont dans CombatRules (BOAR_...). Ce qu'il partage avec les autres
+## adversaires (le héros à surveiller, son coin, ses zones de combat) est dans Foe, et son
+## courage dans Fighter.
 
-## Il a vu le héros et va l'attaquer.
-signal noticed
-## Il a reçu un coup de bâton.
-signal struck(hit: Hit)
 ## Sa charge s'est écrasée contre un arbre ou un mur.
 signal crashed
 ## Il a perdu courage et s'enfuit.
@@ -40,51 +38,25 @@ enum State {
 	GONE, ## Il est caché dans les fourrés ; il reviendra.
 }
 
-## Son modèle dans le lot 8b.
-const MODEL := "wild_boar"
-## Pendant la préparation et la charge, un nuage de poussière toutes les ... secondes.
-const DUST_EVERY := 0.16
 ## Une charge qui avance moins vite que cette part de sa vitesse s'est écrasée contre quelque
 ## chose (un arbre, un mur).
 const CRASH_SPEED := 0.35
-## Le temps d'apparition quand il revient dans son coin.
-const RETURN_FADE := 0.6
 
 var state := State.ROAM
-## Son courage : chaque coup de bâton lui en coûte ; à zéro, il s'enfuit.
-var courage := CombatRules.BOAR_COURAGE
-## Son coin : il y flâne, et y revient.
-var home := Vector2.ZERO
 
-var _state_time := 0.0
 ## La durée de l'étourdissement en cours (parade ou arbre).
 var _stagger_time := 0.0
-var _player: Player
 ## La direction de la charge (fixée un peu avant de partir).
 var _aim := Vector2.RIGHT
 var _aim_locked := false
-var _knockback := Vector2.ZERO
-var _roam_target := Vector2.ZERO
-var _roam_pause := 0.0
-var _dust_left := 0.0
 var _flee_direction := Vector2.RIGHT
-var _rng := RandomNumberGenerator.new()
 
-@onready var _figure: Figure = $Figure
 @onready var _tusks: Hitbox = $Tusks
-@onready var _body: Hurtbox = $Body
-@onready var _feet: CollisionShape2D = $Feet
-@onready var _stars: DazedStars = $Stars
-@onready var _alert: Label = $Alert
 
 
 func _ready() -> void:
-	add_to_group(CombatRules.ENEMY_GROUP)
-	home = global_position
-	_rng.randomize()
-	_roam_target = home
-	_alert.hide()
-	_body.hurt.connect(_on_hurt)
+	super()
+	courage = CombatRules.BOAR_COURAGE
 	_tusks.landed.connect(_on_tusks_landed)
 	_fit_boxes(_figure.action, _figure.facing)
 
@@ -100,7 +72,7 @@ func _physics_process(delta: float) -> void:
 		_wait_in_hiding()
 		return
 	_state_time += delta
-	_knockback *= exp(-CombatRules.KNOCKBACK_DAMPING * delta)
+	_damp_knockback(delta)
 	match state:
 		State.ROAM:
 			_roam(delta)
@@ -142,64 +114,23 @@ func _physics_process(delta: float) -> void:
 		_check_charge()
 
 
-# --- Le héros -------------------------------------------------------------------------------
-
-
-## Le héros, trouvé une fois pour toutes. Le lambo et lui se traversent (aucun ne bloque
-## l'autre) : seule la charge touche le héros, par les défenses (Tusks), pas par le corps.
-func _find_player() -> void:
-	if _player != null:
-		return
-	_player = get_tree().get_first_node_in_group(Player.GROUP) as Player
-	if _player != null:
-		add_collision_exception_with(_player)
-		_player.add_collision_exception_with(self)
-
-
-## Vrai si le héros est là pour se battre : ni dans un écran (dialogue, carnet), ni évanoui,
-## ni mené par une scène.
-func _hero_available() -> bool:
-	return (_player != null and not _player.frozen and not _player.is_guided()
-			and not _player.combat.is_fainted())
-
-
-func _to_hero() -> Vector2:
-	return _player.global_position - global_position
-
-
 # --- Les états ------------------------------------------------------------------------------
 
 
+## Le lambo et le héros se traversent : seule la charge touche le héros, par les défenses
+## (Tusks), pas par le corps.
 func _roam(delta: float) -> void:
-	if (_hero_available() and _to_hero().length() <= CombatRules.BOAR_NOTICE_RADIUS
-			and home.distance_to(_player.global_position) <= CombatRules.BOAR_GIVE_UP_RADIUS):
+	if _hero_within(CombatRules.BOAR_NOTICE_RADIUS, CombatRules.BOAR_GIVE_UP_RADIUS):
 		_notice()
 		return
-	if _roam_pause > 0.0:
-		_roam_pause -= delta
-		velocity = Vector2.ZERO
-		_play(&"idle", Vector2.ZERO)
-		return
-	var to_target := _roam_target - global_position
-	if to_target.length() < 4.0:
-		# Arrivé : une pause, puis un autre endroit de son coin.
-		_roam_pause = _rng.randf_range(1.5, 4.0)
-		_roam_target = home + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf() * CombatRules.BOAR_ROAM_RADIUS
-		velocity = Vector2.ZERO
-		return
 	# Loin de son coin (après une poursuite), il y retourne au trot.
-	var far := home.distance_to(global_position) > CombatRules.BOAR_ROAM_RADIUS * 1.5
-	velocity = to_target.normalized() * (CombatRules.BOAR_TROT_SPEED if far else CombatRules.BOAR_ROAM_SPEED)
-	_play(&"move", to_target)
+	_wander(delta, CombatRules.BOAR_ROAM_RADIUS, CombatRules.BOAR_ROAM_SPEED, CombatRules.BOAR_TROT_SPEED)
 
 
 func _notice() -> void:
 	_enter(State.ALERT)
 	_play(&"idle", _to_hero())
-	_alert.show()
-	_alert.scale = Vector2.ONE * 0.4
-	create_tween().tween_property(_alert, "scale", Vector2.ONE, 0.15).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	Sfx.play(&"boar_grunt")
+	_pop_alert(&"boar_grunt")
 	noticed.emit()
 
 
@@ -287,10 +218,7 @@ func _stagger(duration: float) -> void:
 func _on_hurt(hit: Hit) -> void:
 	if not is_present():
 		return
-	courage = maxi(courage - hit.damage, 0)
-	_figure.flash()
-	Sfx.play(&"boar_hurt")
-	struck.emit(hit)
+	_lose_courage(hit, &"boar_hurt")
 	if state == State.CHARGE and courage > 0:
 		# Lancé, il ne s'arrête pas pour un coup de bâton.
 		return
@@ -299,8 +227,7 @@ func _on_hurt(hit: Hit) -> void:
 		# Étourdi, il le reste : le joueur peut enchaîner.
 		return
 	_tusks.deactivate()
-	_stars.hide()
-	_alert.hide()
+	_clear_marks()
 	_enter(State.HURT)
 	_play(&"hurt", -hit.direction)
 
@@ -310,8 +237,7 @@ func _on_hurt(hit: Hit) -> void:
 func _calm_down() -> void:
 	_tusks.deactivate()
 	_alert.hide()
-	_roam_pause = 0.0
-	_roam_target = home
+	_go_home()
 	_enter(State.ROAM)
 
 
@@ -327,15 +253,14 @@ func _flee() -> void:
 	Sfx.play(&"boar_squeal")
 	create_tween().tween_property(self, "modulate:a", 0.0, CombatRules.BOAR_FLEE_TIME).set_ease(Tween.EASE_IN)
 	fled.emit()
-	EventBus.foe_driven_off.emit(StringName(MODEL))
+	ended.emit(&"flee")
+	EventBus.foe_driven_off.emit(StringName(model))
 
 
 ## Disparu dans les fourrés : il ne se montre plus, ne heurte plus rien.
 func _hide_in_bushes() -> void:
 	_enter(State.GONE)
-	hide()
-	_feet.set_deferred(&"disabled", true)
-	velocity = Vector2.ZERO
+	_vanish()
 
 
 ## Caché, il attend son heure : il revient dans son coin quand le héros n'est pas tout près.
@@ -345,13 +270,8 @@ func _wait_in_hiding() -> void:
 		return
 	if _player != null and _player.global_position.distance_to(home) < CombatRules.BOAR_RETURN_DISTANCE:
 		return
-	global_position = home
 	courage = CombatRules.BOAR_COURAGE
-	_body.invincible = false
-	_feet.set_deferred(&"disabled", false)
-	show()
-	modulate.a = 0.0
-	create_tween().tween_property(self, "modulate:a", 1.0, RETURN_FADE)
+	_reappear()
 	_calm_down()
 
 
@@ -363,31 +283,8 @@ func _enter(new_state: State) -> void:
 	_state_time = 0.0
 
 
-## Joue une animation, tourné vers direction (ou sans se retourner si direction est nulle).
-func _play(action: StringName, direction: Vector2) -> void:
-	var facing := _figure.facing if direction == Vector2.ZERO else Figure.facing_of(direction)
-	_figure.act(action, facing)
-	_fit_boxes(action, facing)
-
-
 ## Les zones de combat suivent le dessin : celles du lot 8b pour cette animation et cette
 ## direction. Les défenses (Tusks) prennent la zone de l'attaque : elles ne servent qu'à la charge.
 func _fit_boxes(action: StringName, facing: StringName) -> void:
-	_fit(_body, FoeSheet.hurtbox(MODEL, action, facing))
-	_fit(_tusks, FoeSheet.hitbox(MODEL, &"attack", facing))
-
-
-static func _fit(area: Area2D, box: Rect2) -> void:
-	if not box.has_area():
-		return
-	area.position = box.get_center()
-	var shape := (area.get_node(^"Shape") as CollisionShape2D).shape as RectangleShape2D
-	shape.size = box.size
-
-
-## La poussière des sabots, à intervalles réguliers, à cet endroit (par rapport aux pieds).
-func _raise_dust(delta: float, where: Vector2) -> void:
-	_dust_left -= delta
-	if _dust_left <= 0.0:
-		_dust_left = DUST_EVERY
-		Impact.spawn(get_parent(), global_position + where, Impact.Kind.DUST)
+	super(action, facing)
+	_fit(_tusks, FoeSheet.hitbox(model, &"attack", facing))

@@ -78,6 +78,44 @@ les ignorer rend faible** : c'est la règle de l'enquête, de l'histoire et du c
 **Jamais** : les razana (les ancêtres) comme ennemis, l'ombiasy comme monstre, un vrai rituel
 (funérailles, retournement des morts, possession) en spectacle.
 
+### Les lieux de combat et les adversaires du chapitre 1 (étape 6, proposition à valider)
+
+Les lieux du lot 8b sont montés dans la carte, à l'écart du village. On y entre par un passage
+(« E : Entrer dans la clairière » à l'orée du bois sacré, « E : Descendre sur la berge » au bord de
+la rivière) : un fondu au noir, et la caméra ne montre plus que le lieu. On en repart de même.
+L'horloge, le HUD et les quêtes continuent ; la nuit, le lieu est teinté comme la carte et ses
+lucioles s'allument.
+
+| Lieu | Le jour | La nuit |
+|---|---|---|
+| Clairière du bois sacré | Le kalanoro | Un angatra et quatre lolo |
+| Berge de la rivière | Deux pilleurs de tombeaux (bâton, fronde) | Le lalomena (mini-boss) |
+
+Après le jugement réussi, le **songomby** occupe seul la clairière : c'est le dernier
+affrontement du chapitre (« nommer les fady ouvre le dernier affrontement »).
+
+Les adversaires n'existent que pendant qu'on est dans le lieu. Une rencontre menée à sa fin ne
+revient plus de tout le chapitre : la sauvegarde du chapitre la retient.
+
+| Adversaire | Comment on l'affronte | Comment ça finit | Hasina |
+|---|---|---|---|
+| Angatra | Le bâton le traverse. Parer son souffle de brume le calme (la garde compte 1, la parade 2 ; il lui en faut 3) | Calmé, il attend une offrande (E). Il se dissipe en brume légère. Sans offrande, il s'agite de nouveau au bout de 12 s | 2 |
+| Lolo | Le bâton les traverse. Parer un élan suffit | Chacune redevient papillon de nuit | 0 |
+| Kalanoro | Trop vif pour le bâton. Il lance des graines, chipe ce qu'on a en main et se cache dans un buisson (celui qui remue le plus) | Fouiller le bon buisson (E) : il rend l'objet et s'enfuit | 1 |
+| Pilleurs | 5 coups chacun ; la parade déséquilibre celui au bâton ; la fronde tire de loin | À genoux, on a 7 s pour le ligoter (E) : il avoue qu'un homme de la ville les paie. Sinon il s'enfuit | 1 par pilleur ligoté |
+| Lalomena | 14 coups ; de près il charge, de loin il soulève trois vagues qui ne se parent pas | Il replonge dans la rivière | 2 |
+| Songomby | 24 coups ; la charge, le nuage qui gratte, le piétinement (son onde ne se pare pas). Si la région est en colère, seconde phase à mi-courage | Le monde en paix : il se calme. Sinon il s'enfuit, toujours en colère | 4 calmé, 2 enfui |
+
+Les offrandes s'achètent à l'étal de l'épicier : des bananes (500 Ar), du riz dans une feuille de
+bananier (400 Ar), des bonbons (200 Ar). Le miel de la ruche compte aussi. On n'en porte qu'une à
+la fois. Le hasina « se gagne en respectant les fady et en aidant les gens » : aider une âme perdue,
+empêcher un pillage rapportent ; faire fuir une bête rapporte moins que l'apaiser. Tous les
+réglages sont dans `CombatRules` et `HasinaRules`.
+
+Pas encore fait : le héros dessiné en combat, les effets et l'interface de combat (le lot 8a), et
+les fady qui changent le combat (l'ennemi plus fort quand le tody monte, un fady respecté qui
+donne un avantage), à part la seconde phase du songomby.
+
 ### Perdre
 
 À bout de souffle, le héros s'évanouit et se réveille chez Bebe Soa. Il perd un peu d'argent et de
@@ -205,13 +243,18 @@ Les lots 1 à 7 sont utilisés. Chaque nouveau lot est commandé à Claude Desig
    section 4, la fin du chapitre sans compte à rebours punitif. *(fait)*
 5. Le journal de quêtes, la quête principale du chapitre 1, les quêtes de famille. Avec elles, la
    sauvegarde du chapitre en cours. *(fait ; voir la section 6)*
-6. Intégrer le lot 8, puis commander le lot 9.
+6. Intégrer le lot 8, puis commander le lot 9. *(lot 8b intégré : voir « Les lieux de combat »
+   dans la section 4 ; le lot 8a reste à intégrer ; le prompt du lot 9 est écrit)*
 
 ## 9. À faire relire par des Malgaches
 
-- Les créatures et esprits : angatra, lolo, kalanoro, et les bêtes légendaires choisies comme boss.
+- Les créatures et esprits : angatra, lolo, kalanoro, et les bêtes légendaires choisies comme boss
+  (le songomby, boss du chapitre 1 ; le lalomena, la bête de la rivière, son mini-boss).
+- Le kalanoro farceur qui chipe un objet et se cache dans un buisson.
+- Les pilleurs de tombeaux payés par « un homme de la ville » : ne viser aucun groupe réel.
 - L'idée des esprits apaisés qui s'en vont en papillons (*lolo*).
-- Les offrandes utilisées dans le jeu.
+- Les offrandes utilisées dans le jeu, et celles qu'un angatra accepte (bananes, riz dans une
+  feuille de bananier, bonbons, miel).
 - Le bâton de bouvier comme arme du héros.
 - Les ohabolana de la joute de kabary, et la place du moraingy (ses régions, ses règles).
 

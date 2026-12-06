@@ -32,6 +32,27 @@ static func atlas(key: String) -> Texture2D:
 	return load(FOES_DIR % [key, key + "_atlas.png"]) as Texture2D
 
 
+## Ses autres planches, par nom (« attack » : foes/<nom>/<nom>_attack_atlas.png). Le pilleur
+## range sa préparation et son coup, plus grands, sur une planche à part.
+static func extra_atlases(key: String) -> Dictionary:
+	var result := {}
+	var animations: Dictionary = data(key).get("animations", {})
+	for animation: Dictionary in animations.values():
+		var sheet := String(animation.get("atlas", "main"))
+		if sheet != "main" and not result.has(sheet):
+			result[sheet] = load(FOES_DIR % [key, "%s_%s_atlas.png" % [key, sheet]]) as Texture2D
+	return result
+
+
+## Les directions dessinées : les quatre, ou seulement gauche et droite pour ce qui flotte
+## (l'angatra, les lolo).
+static func directions(key: String) -> Array[StringName]:
+	var result: Array[StringName] = []
+	for direction: Variant in data(key).get("directions", ["down", "left", "right", "up"]):
+		result.append(StringName(str(direction)))
+	return result
+
+
 ## Là où l'adversaire peut être touché, pendant cette animation, tourné vers facing.
 ## Une animation sans zone prend celle de « idle ».
 static func hurtbox(key: String, action: StringName, facing: StringName) -> Rect2:

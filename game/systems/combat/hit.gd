@@ -19,6 +19,8 @@ var source: Node2D
 var kind := &""
 ## Où le coup a porté, dans le monde (là où jaillit l'éclat).
 var position := Vector2.ZERO
+## Vrai si la garde ne l'arrête pas (une vague, l'onde d'un piétinement) : il faut l'esquiver.
+var unblockable := false
 
 ## Réponse de celui qui reçoit : le coup a été arrêté par sa garde.
 var blocked := false

@@ -38,6 +38,21 @@ const SUBJECTS := {
 	&"altar": "autel",
 }
 
+## Le nom des objets qu'on porte sur soi (les offrandes du lot 8b), dans la barre d'état et
+## l'étal de l'épicier.
+const ITEM_NAMES := {
+	&"honey": "miel",
+	&"rice_leaf": "riz dans une feuille",
+	&"banana": "bananes",
+	&"sugarcane": "canne à sucre",
+	&"sweets": "bonbons",
+	&"water": "eau",
+	&"white_cloth": "tissu blanc",
+	&"coins": "pièces",
+	&"betsabetsa": "betsabetsa",
+	&"toaka_gasy": "toaka gasy",
+}
+
 const CIRCUMSTANCES := {
 	PlayerAction.Circumstance.NIGHT: "la nuit",
 	PlayerAction.Circumstance.SACRED_DAY: "un jour fady",
@@ -79,6 +94,64 @@ const HUD_KEYS := "ZQSD / flèches : se déplacer   ·   E : interagir   ·   F 
 ## Le premier adversaire qui attaque : on rappelle les touches du combat.
 const COMBAT_HINT := "Un lambo, un sanglier sauvage, te fonce dessus !\nJ ou clic gauche : frapper   ·   Espace : esquiver   ·   K ou clic droit : parer"
 const BOAR_FLED := "Le lambo s'enfuit dans les fourrés. Il reviendra."
+## Les lieux de combat du lot 8b : on y entre par un passage, on en repart de même.
+const SITE_ENTER_GROVE := "E : Entrer dans la clairière"
+const SITE_ENTER_RIVERBANK := "E : Descendre sur la berge"
+const SITE_LEAVE := "E : Repartir"
+## Les esprits (l'angatra, les lolo) : on ne les frappe pas, on les apaise.
+const SPIRIT_STICK_HINT := "Le bâton traverse la brume : un esprit ne se frappe pas.\nPare son souffle (K) pour le calmer, puis tends-lui une offrande (E)."
+const SPIRIT_OFFER := "E : Offrir (%s)"
+const SPIRIT_NO_OFFERING := "Il attend une offrande"
+const SPIRIT_SOOTHED := "L'angatra s'est calmé. Il attend une offrande : du miel, des bananes, du riz..."
+const SPIRIT_WAITS := "Tu n'as rien à lui offrir. L'épicier du village vend des offrandes."
+const SPIRIT_UNSETTLED := "Sans offrande, l'angatra s'agite de nouveau."
+const SPIRIT_APPEASED := "L'angatra trouve le repos : il se dissipe en brume légère."
+const LOLO_APPEASED := "Une lolo redevient papillon de nuit, et s'envole."
+const LOLO_ALL_APPEASED := "Les lolo sont toutes redevenues papillons. La clairière est calme."
+## La première rencontre avec chaque adversaire des lieux de combat : ce qu'il faut savoir.
+const FOE_NOTICED := {
+	"angatra": "Un angatra, une âme égarée, sort de la brume. Le bâton n'y peut rien : pare son souffle (K).",
+	"lolo": "Des lolo, petites lueurs de la nuit, tournent autour de toi. Pare leurs élans (K) pour les calmer.",
+	"kalanoro": "Un kalanoro ! Le petit être de la forêt te lance des graines... et lorgne ce que tu as en main.",
+	"raider_staff": "Des pilleurs de tombeaux ! Mets-les hors de combat, sans les tuer : à genoux, ils se laissent ligoter (E).",
+	"raider_sling": "Des pilleurs de tombeaux ! Mets-les hors de combat, sans les tuer : à genoux, ils se laissent ligoter (E).",
+	"lalomena": "Le lalomena sort de la rivière ! Ses vagues ne se parent pas : esquive-les (Espace).",
+	"songomby": "Le songomby ! La grande bête des contes gratte la terre du bois sacré. Son piétinement ne se pare pas.",
+}
+## Ce que rapporte la fin d'un combat, ajouté au message (« ... (+2 hasina) »).
+const FOE_REWARD := "%s  (+%d hasina)"
+## Les pilleurs de tombeaux : à genoux, on les ligote ; ligotés, ils avouent qui les paie.
+const RAIDER_BIND := "E : Ligoter"
+const RAIDER_SURRENDERS := "Le pilleur se rend, à genoux. Ligote-le (E) avant qu'il s'enfuie."
+const RAIDER_FLED := "Le pilleur s'enfuit le long de la rive."
+const RAIDER_CONFESSIONS := {
+	"raider_staff": "« Ne nous livre pas... On nous paie pour creuser. Un homme de la ville, avec des chaussures qui brillent. »",
+	"raider_sling": "« Il veut ce qu'il y a dans les tombeaux. Il ne dit jamais pourquoi, et il paie bien. »",
+}
+## Le kalanoro : il chipe, il se cache, on le débusque.
+const KALANORO_SEARCH := "E : Fouiller le buisson"
+const KALANORO_STOLE := "Le kalanoro te chipe ce que tu portais (%s) et file se cacher !"
+const KALANORO_HIDES := "Le kalanoro file se cacher dans un buisson. Lequel remue plus que les autres ?"
+const KALANORO_MISSED := "Rien dans ce buisson. Un petit rire, plus loin dans les feuilles."
+const KALANORO_FOUND := "Débusqué ! Le kalanoro détale dans la forêt."
+const KALANORO_GAVE_BACK := "Débusqué ! Le kalanoro te rend ce qu'il t'avait chipé (%s) et détale dans la forêt."
+## Le lalomena, le mini-boss de la berge.
+const LALOMENA_FLED := "Le lalomena replonge dans la rivière. La berge retrouve son calme."
+## Le songomby, le boss du chapitre 1, après le jugement.
+const SONGOMBY_AWAKES := "Un grondement monte du bois sacré... Une bête des contes s'est réveillée dans la clairière."
+const SONGOMBY_ENRAGED := "La colère de la région l'enrage : le songomby s'assombrit et redouble de force !"
+const SONGOMBY_CALMED := "Le songomby se calme. Il te regarde longtemps, puis s'éloigne entre les arbres. Le bois sacré est en paix."
+const SONGOMBY_FLED := "Le songomby s'enfuit dans la forêt, toujours en colère. Un monde en paix (le tody apaisé) calme les bêtes."
+## L'étal de l'épicier : on y achète des offrandes pour les esprits.
+const OFFERING_STALL := "Étal de l'épicier"
+const BUY_OFFERING := "Acheter %s (%s)"
+const BOUGHT_OFFERING := "Tu achètes %s : une offrande, pour un esprit qui a besoin de repos."
+## Les offrandes de l'étal, avec leur article (« Acheter des bananes »).
+const OFFERING_PHRASES := {
+	&"banana": "des bananes",
+	&"rice_leaf": "du riz dans une feuille de bananier",
+	&"sweets": "des bonbons",
+}
 ## À bout de souffle, le héros s'évanouit, puis se réveille le lendemain chez Bebe Soa.
 const FAINTED := "Tout devient noir..."
 const WOKE_UP := "Tu te réveilles au matin, sur la natte de Bebe Soa. Elle t'a veillé toute la nuit : ton souffle est revenu."

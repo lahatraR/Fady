@@ -14,6 +14,8 @@ signal landed(hurtbox: Hurtbox, hit: Hit)
 ## Son camp : elle ne touche que l'autre camp.
 @export var team := CombatRules.Team.HERO
 
+## Vrai si la garde n'arrête pas ses coups (une vague, une onde au sol) : il faut esquiver.
+@export var unblockable := false
 ## Celui qui frappe (pour la direction de la poussée). Par défaut, le corps auquel elle
 ## appartient (voir Hit.body_of).
 var source: Node2D
@@ -75,6 +77,7 @@ func _make_hit(hurtbox: Hurtbox) -> Hit:
 	hit.damage = _damage
 	hit.knockback = _knockback
 	hit.kind = _kind
+	hit.unblockable = unblockable
 	hit.source = source
 	# De pieds à pieds : du corps qui frappe au corps touché.
 	var from := source.global_position if source != null else global_position

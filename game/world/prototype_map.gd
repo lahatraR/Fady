@@ -15,6 +15,9 @@ const FAINT_FADE := 0.8
 ## Où il se réveille : sur la natte, à côté de Bebe Soa.
 const WAKE_OFFSET := Vector2(44, 14)
 const TITLE_SCENE := "res://ui/title/title_screen.tscn"
+const WORLD_OBJECT_SCENE := preload("res://world/world_object.tscn")
+## L'étal de l'épicier, devant son épicerie.
+const STALL_POSITION := Vector2(482, 506)
 
 var _last_tier: TodyRules.Tier
 ## L'objet du monde dont le menu d'actes est ouvert, ou null.
@@ -25,6 +28,16 @@ var _clues: ClueBoard
 var _help_from_pause := false
 ## Vrai quand les touches du combat ont déjà été rappelées (au premier adversaire qui attaque).
 var _combat_explained := false
+## Les passages vers les lieux de combat du lot 8b (la clairière, la berge).
+var _travel: SiteTravel
+## Qui l'on rencontre dans ces lieux, et quand.
+var _encounters: Encounters
+## Les présentations d'adversaires déjà affichées (une fois chacune).
+var _foes_introduced: Array[String] = []
+## Vrai quand le joueur a appris que le bâton traverse les esprits.
+var _spirits_explained := false
+## Vrai quand le joueur a appris que le kalanoro se cache dans un buisson.
+var _hiding_explained := false
 
 @onready var _player: Player = %Player
 @onready var _clock: WorldClock = %WorldClock
@@ -88,6 +101,7 @@ func _ready() -> void:
 	EventBus.quest_started.connect(_on_quest_started)
 	EventBus.quest_advanced.connect(_on_quest_advanced)
 	EventBus.quest_completed.connect(_on_quest_completed)
+	_add_offering_stall()
 	# Un groupe réunit des nœuds dispersés dans la scène : ici, tous les objets du monde.
 	# bind() ajoute l'objet à l'appel, pour savoir LEQUEL a été utilisé.
 	for object: WorldObject in get_tree().get_nodes_in_group(WorldObject.GROUP):
@@ -95,6 +109,7 @@ func _ready() -> void:
 	_place_clues()
 	_check_clue_spots()
 	_add_family_talk()
+	_add_sites()
 	_add_combat()
 	_refresh_status()
 	_hud.notify(GameText.WELCOME)
@@ -319,10 +334,13 @@ func _on_judgement_given(report: JudgementReport) -> void:
 	_hud.verdict_panel.open(report)
 
 
-## Le verdict refermé : le temps reprend, le joueur aussi.
+## Le verdict refermé : le temps reprend, le joueur aussi. Les razana apaisés, le dernier
+## affrontement s'ouvre : le songomby s'éveille dans la clairière du bois sacré.
 func _on_verdict_closed() -> void:
 	_clock.set_paused(false)
 	_on_screen_closed()
+	if Campaign.is_completed(Campaign.chapter) and not ChapterManager.is_overcome(&"grove_songomby"):
+		_hud.notify(GameText.SONGOMBY_AWAKES)
 
 
 ## La famille, au village : on peut parler à chacun (FamilyTalk). Le retrouver l'ajoute à
@@ -335,6 +353,48 @@ func _add_family_talk() -> void:
 	add_child(talk)
 	talk.attach(self)
 	Campaign.relative_found.connect(_on_relative_found)
+
+
+## L'étal de l'épicier : on y achète une offrande pour les esprits (Offerings.SOLD). Il fait
+## partie du décor (l'épicerie est déjà dessinée) : seuls son nom et son « E » apparaissent.
+func _add_offering_stall() -> void:
+	var stall := WORLD_OBJECT_SCENE.instantiate() as WorldObject
+	stall.name = "OfferingStall"
+	stall.subject = &"grocery"
+	stall.display_name = GameText.OFFERING_STALL
+	stall.part_of_scenery = true
+	stall.position = STALL_POSITION
+	for item: StringName in Offerings.SOLD:
+		var price: int = Offerings.SOLD[item]
+		var phrase: String = GameText.OFFERING_PHRASES[item]
+		var option := ActOption.new()
+		option.label = GameText.BUY_OFFERING % [phrase, GameText.ariary(price)]
+		option.emits_act = false
+		option.gives_item = item
+		option.price = price
+		option.message = GameText.BOUGHT_OFFERING % phrase
+		stall.options.append(option)
+	get_node(^"World/Objects").add_child(stall)
+
+
+## Les lieux de combat (la clairière du bois sacré, la berge), à l'écart de la carte.
+func _add_sites() -> void:
+	_travel = SiteTravel.new()
+	_travel.name = "SiteTravel"
+	_travel.player = _player
+	_travel.effects = _effects
+	_travel.clock = _clock
+	_travel.hud = _hud
+	add_child(_travel)
+	_travel.attach(get_node(^"World") as Node2D)
+	_encounters = Encounters.new()
+	_encounters.name = "Encounters"
+	_encounters.travel = _travel
+	_encounters.clock = _clock
+	_encounters.spawned.connect(_on_foe_spawned)
+	_encounters.foe_ended.connect(_on_foe_ended)
+	_encounters.overcome.connect(_on_encounter_overcome)
+	add_child(_encounters)
 
 
 ## Le combat : les coups font trembler l'écran, le premier adversaire qui attaque rappelle
@@ -351,6 +411,94 @@ func _add_combat() -> void:
 		boar.noticed.connect(_on_enemy_noticed)
 		boar.crashed.connect(_effects.shake.bind(4.0, 0.2))
 		boar.fled.connect(_hud.notify.bind(GameText.BOAR_FLED))
+
+
+## Un adversaire des lieux de combat vient d'apparaître : on écoute ce qu'il fait, pour le
+## dire au joueur.
+func _on_foe_spawned(foe: Foe) -> void:
+	foe.noticed.connect(_on_foe_noticed.bind(foe))
+	if foe is Spirit:
+		(foe as Spirit).passed_through.connect(_on_spirit_passed_through)
+	if foe is Angatra:
+		var angatra := foe as Angatra
+		angatra.soothed.connect(_hud.notify.bind(GameText.SPIRIT_SOOTHED))
+		angatra.waiting.connect(_hud.notify.bind(GameText.SPIRIT_WAITS))
+		angatra.unsettled.connect(_hud.notify.bind(GameText.SPIRIT_UNSETTLED))
+	elif foe is Raider:
+		(foe as Raider).surrendered.connect(_hud.notify.bind(GameText.RAIDER_SURRENDERS))
+	elif foe is Kalanoro:
+		var kalanoro := foe as Kalanoro
+		kalanoro.stole.connect(_on_kalanoro_stole)
+		kalanoro.hid.connect(_on_kalanoro_hid)
+		kalanoro.missed.connect(_hud.notify.bind(GameText.KALANORO_MISSED))
+	elif foe is Songomby:
+		(foe as Songomby).enraged.connect(_on_songomby_enraged)
+
+
+## La première fois qu'on croise chaque adversaire : ce qu'il faut savoir pour l'affronter.
+func _on_foe_noticed(foe: Foe) -> void:
+	var text: String = GameText.FOE_NOTICED.get(foe.model, "")
+	if text.is_empty() or _foes_introduced.has(text):
+		return
+	_foes_introduced.append(text)
+	_hud.notify(text)
+
+
+func _on_spirit_passed_through() -> void:
+	if _spirits_explained:
+		return
+	_spirits_explained = true
+	_hud.notify(GameText.SPIRIT_STICK_HINT)
+
+
+func _on_kalanoro_stole(item: StringName) -> void:
+	_hiding_explained = true
+	_hud.notify(GameText.KALANORO_STOLE % GameText.ITEM_NAMES.get(item, String(item)))
+	_refresh_status()
+
+
+func _on_kalanoro_hid() -> void:
+	if _hiding_explained:
+		return
+	_hiding_explained = true
+	_hud.notify(GameText.KALANORO_HIDES)
+
+
+func _on_songomby_enraged() -> void:
+	_effects.flash(Palette.FADY_RED)
+	_effects.shake(8.0, 0.4)
+	_hud.notify(GameText.SONGOMBY_ENRAGED)
+
+
+## Le combat est fini pour un adversaire : on dit comment, et ce que ça rapporte.
+func _on_foe_ended(foe: Foe, how: StringName, hasina: int) -> void:
+	var text := _ending_text(foe, how)
+	if text.is_empty():
+		return
+	_hud.notify(GameText.FOE_REWARD % [text, hasina] if hasina > 0 else text)
+	_refresh_status()
+
+
+func _ending_text(foe: Foe, how: StringName) -> String:
+	if foe is Angatra:
+		return GameText.SPIRIT_APPEASED
+	if foe is Lolo:
+		return GameText.LOLO_APPEASED
+	if foe is Raider:
+		return GameText.RAIDER_CONFESSIONS.get(foe.model, "") if how == &"bound" else GameText.RAIDER_FLED
+	if foe is Kalanoro:
+		var item := (foe as Kalanoro).gave_back
+		return GameText.KALANORO_FOUND if item.is_empty() else GameText.KALANORO_GAVE_BACK % GameText.ITEM_NAMES.get(item, String(item))
+	if foe is Lalomena:
+		return GameText.LALOMENA_FLED
+	if foe is Songomby:
+		return GameText.SONGOMBY_CALMED if how == &"calm" else GameText.SONGOMBY_FLED
+	return ""
+
+
+func _on_encounter_overcome(encounter: StringName) -> void:
+	if encounter == &"grove_lolo":
+		_hud.notify(GameText.LOLO_ALL_APPEASED)
 
 
 func _on_hero_hurt(_hit: Hit) -> void:
@@ -385,6 +533,8 @@ func _on_hero_fainted() -> void:
 	_hud.notify(GameText.FAINTED)
 	await get_tree().create_timer(FAINT_DELAY).timeout
 	await _effects.fade_to(Color.BLACK, FAINT_FADE).finished
+	# Tombé dans un lieu de combat : on le ramène au village, sur la carte.
+	_travel.leave_now()
 	var grandma := get_node(^"World/Family/BebeSoa") as Node2D
 	_player.global_position = grandma.global_position + WAKE_OFFSET
 	(_player.get_node(^"Camera") as Camera2D).reset_smoothing()

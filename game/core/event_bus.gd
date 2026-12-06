@@ -52,6 +52,12 @@ signal judgement_given(report: JudgementReport)
 ## Émis par l'adversaire. Écouté par le journal des quêtes.
 signal foe_driven_off(foe: StringName)
 
+## Le combat est fini avec un adversaire, sans qu'il meure jamais : how dit comment (&"flee" :
+## il s'est enfui ; &"appeased" : un esprit a trouvé le repos ; &"bound" : un pilleur est
+## ligoté ; &"calm" : une bête s'est couchée, apaisée).
+## Émis par l'adversaire. Écouté par le chapitre (ce qui ne revient pas) et la carte.
+signal foe_overcome(foe: StringName, how: StringName)
+
 ## Le joueur a déposé une offrande au tombeau : voici la réponse des razana.
 ## Émis par le TodyManager. Écouté par le journal des quêtes.
 signal offering_made(answer: HasinaRules.Offering)
