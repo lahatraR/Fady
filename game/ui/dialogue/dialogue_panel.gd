@@ -132,6 +132,8 @@ func choose(index: int) -> void:
 func _input(event: InputEvent) -> void:
 	if not visible or not _is_advance(event):
 		return
+	# Le viewport d'abord : répondre peut faire quitter la scène (voir HelpPanel).
+	var viewport := get_viewport()
 	if _typing != null and _typing.is_running():
 		# Première pression : tout s'affiche d'un coup.
 		_typing.kill()
@@ -142,12 +144,12 @@ func _input(event: InputEvent) -> void:
 		answered.emit(-1)
 	elif event.is_action_pressed(&"interact"):
 		# E répond aussi (Espace et Entrée passent par le bouton qui a le focus).
-		var focused := get_viewport().gui_get_focus_owner() as Button
+		var focused := viewport.gui_get_focus_owner() as Button
 		if focused != null and _choices.has(focused):
 			focused.pressed.emit()
 	else:
 		return
-	get_viewport().set_input_as_handled()
+	viewport.set_input_as_handled()
 
 
 func _is_advance(event: InputEvent) -> bool:

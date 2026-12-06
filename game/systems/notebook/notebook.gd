@@ -5,7 +5,8 @@ extends Node
 ## - les fady CONFIRMÉS (brisés, et plus tard révélés par un PNJ) : savoir permanent ;
 ## - les HYPOTHÈSES du joueur (« peut-être : siffler + la nuit ») : conservées aussi ;
 ## - le JOURNAL du sikidy et les INDICES relevés pendant le chapitre en cours : effacés à
-##   chaque nouveau chapitre, car ses fady sont autres.
+##   chaque nouveau chapitre, car ses fady sont autres ; gardés si l'on quitte puis reprend
+##   le même chapitre.
 ##
 ## L'écran du carnet (NotebookPanel) ne fait qu'afficher ce que contient ce système.
 
@@ -21,6 +22,10 @@ var clues_found: Array[String] = []
 ## Les fady confirmés. Seules les clés comptent : c'est la façon habituelle
 ## d'écrire un « ensemble » (set) en GDScript.
 var _confirmed: Dictionary[StringName, bool] = {}
+## La clé du chapitre en cours (Chapter.key_of), ou "" : ses indices ne sont pas sauvegardés.
+var _chapter_key := ""
+## Ce que la sauvegarde garde du chapitre commencé : sa clé, ses indices, ses consultations.
+var _saved_chapter: Dictionary = {}
 
 
 func _ready() -> void:
@@ -31,11 +36,16 @@ func _ready() -> void:
 	EventBus.profile_reset.connect(_load)
 
 
-## Un chapitre commence : le journal du sikidy et les indices repartent de zéro.
-## Le savoir (fady confirmés, hypothèses), lui, reste.
-func start_chapter() -> void:
+## Un chapitre commence : le journal du sikidy et les indices repartent de zéro. Le savoir
+## (fady confirmés, hypothèses), lui, reste. Si la sauvegarde connaît ce chapitre (même
+## clé), il reprend avec ses indices et ses consultations.
+func start_chapter(key: String = "") -> void:
 	readings.clear()
 	clues_found.clear()
+	_chapter_key = key
+	if not key.is_empty() and _saved_chapter.get("key", "") == key:
+		_restore_chapter(_saved_chapter)
+	_save()
 
 
 func is_confirmed(fady_id: StringName) -> bool:
@@ -101,21 +111,48 @@ func _on_fady_broken(fady: FadyDefinition, _action: PlayerAction, _deliberate: b
 
 func _on_sikidy_consulted(reading: SikidyReading) -> void:
 	readings.append(reading)
+	_save()
 
 
 func _on_clue_found(text: String) -> void:
 	if not clues_found.has(text):
 		clues_found.append(text)
+		_save()
 
 
 func _save() -> void:
 	var saved_hypotheses: Array[Dictionary] = []
 	for pattern: FadyPattern in hypotheses:
 		saved_hypotheses.append(pattern.to_dict())
-	SaveManager.set_section(SAVE_SECTION, {
+	if not _chapter_key.is_empty():
+		var saved_readings: Array[Dictionary] = []
+		for reading: SikidyReading in readings:
+			saved_readings.append(reading.to_dict())
+		# Une copie : start_chapter vide clues_found avant de relire ce qui est sauvegardé.
+		_saved_chapter = {"key": _chapter_key, "clues": clues_found.duplicate(), "readings": saved_readings}
+	var data := {
 		"confirmed_fady": _confirmed.keys(),
 		"hypotheses": saved_hypotheses,
-	})
+	}
+	if not _saved_chapter.is_empty():
+		data["chapter"] = _saved_chapter
+	SaveManager.set_section(SAVE_SECTION, data)
+
+
+func _restore_chapter(data: Dictionary) -> void:
+	var errors: Array[String] = []
+	var reader := DataReader.new(data, SAVE_SECTION + ".chapter", errors)
+	reader.get_string("key")
+	for clue: StringName in reader.get_string_name_list("clues"):
+		if not clues_found.has(String(clue)):
+			clues_found.append(String(clue))
+	for entry: DataReader in reader.get_object_list("readings"):
+		var errors_before := errors.size()
+		var reading := SikidyReading.from_reader(entry)
+		if errors.size() == errors_before:
+			readings.append(reading)
+	reader.reject_unknown_keys()
+	DataReader.report(errors, "sauvegarde")
 
 
 func _load() -> void:
@@ -123,6 +160,7 @@ func _load() -> void:
 	hypotheses.clear()
 	readings.clear()
 	clues_found.clear()
+	_saved_chapter = {}
 	var data: Dictionary = SaveManager.get_section(SAVE_SECTION)
 	if data.is_empty():
 		return
@@ -138,5 +176,10 @@ func _load() -> void:
 		var pattern := FadyPattern.from_reader(entry)
 		if errors.size() == errors_before and not pattern.is_empty():
 			hypotheses.append(pattern)
+	# Le chapitre commencé : relu à son début (start_chapter), s'il a la même clé.
+	if reader.keys().has("chapter"):
+		var chapter := reader.get_object("chapter")
+		if chapter != null:
+			_saved_chapter = chapter.raw()
 	reader.reject_unknown_keys()
 	DataReader.report(errors, "sauvegarde")

@@ -34,6 +34,7 @@ const ITEM_ICONS := {
 @onready var pause_menu: PauseMenu = %PauseMenu
 @onready var dialogue: DialoguePanel = %Dialogue
 @onready var family_panel: FamilyPanel = %FamilyPanel
+@onready var journal_panel: JournalPanel = %JournalPanel
 @onready var _notice: Label = %Notice
 @onready var _breath_value: Label = %BreathValue
 @onready var _hasina_value: Label = %HasinaValue
@@ -113,10 +114,15 @@ func notify(text: String) -> void:
 	_notice_tween.tween_property(_notice, "modulate:a", 0.0, NOTICE_FADE)
 
 
-## Le panneau « Ton but » : quoi faire, où en est le carnet, et la prochaine étape. Le joueur
-## ne se demande jamais ce qu'il doit faire (et rien ne le presse).
+## Le panneau « Ton but » : l'étape en cours de la quête principale ; pendant l'enquête,
+## aussi où en est le carnet, et la prochaine étape conseillée. Le joueur ne se demande jamais
+## ce qu'il doit faire (et rien ne le presse).
 func _show_goal(status: HudStatus) -> void:
-	_goal_main.text = GameText.GOAL_MAIN % status.fady_count
+	_goal_main.text = status.goal_text
+	_goal_notebook.visible = status.investigating
+	_goal_next.visible = status.investigating
+	if not status.investigating:
+		return
 	_goal_notebook.text = GameText.GOAL_NOTEBOOK % [status.clues, status.hypotheses, status.known]
 	_goal_next.text = GameText.GOAL_NEXT % GameText.NEXT_STEPS[status.next_step]
 	if status.next_step != _shown_step:
@@ -136,7 +142,7 @@ func _set_cinematic(on: bool) -> void:
 ## Vrai si un écran du HUD est ouvert (le Conteur ne doit pas lui couper la parole).
 func has_open_screen() -> bool:
 	for screen: Control in [sikidy_panel, act_menu, notebook_panel, judgement_panel, verdict_panel, help_panel, pause_menu,
-			family_panel, dialogue]:
+			family_panel, journal_panel, dialogue]:
 		if screen.visible:
 			return true
 	return false

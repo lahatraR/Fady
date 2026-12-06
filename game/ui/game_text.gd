@@ -75,7 +75,7 @@ const BREATH_LAST := "Tu perds un souffle. C'est ton dernier : une erreur de plu
 
 ## Le combat (conception RPG, section 4).
 ## Les touches, en bas de l'écran pendant le jeu.
-const HUD_KEYS := "ZQSD / flèches : se déplacer   ·   E : interagir   ·   F : siffler   ·   C : chaussures   ·   Tab : carnet   ·   H : aide   ·   Échap : pause\nJ / clic gauche : frapper   ·   Espace : esquiver   ·   K / clic droit : parer"
+const HUD_KEYS := "ZQSD / flèches : se déplacer   ·   E : interagir   ·   F : siffler   ·   C : chaussures   ·   Tab : carnet   ·   L : journal   ·   H : aide   ·   Échap : pause\nJ / clic gauche : frapper   ·   Espace : esquiver   ·   K / clic droit : parer"
 ## Le premier adversaire qui attaque : on rappelle les touches du combat.
 const COMBAT_HINT := "Un lambo, un sanglier sauvage, te fonce dessus !\nJ ou clic gauche : frapper   ·   Espace : esquiver   ·   K ou clic droit : parer"
 const BOAR_FLED := "Le lambo s'enfuit dans les fourrés. Il reviendra."
@@ -166,6 +166,7 @@ const PAUSE_RESUME := "Reprendre"
 const PAUSE_SOUND := "Sons"
 const PAUSE_HELP := "Comment jouer"
 const PAUSE_NOTEBOOK := "Carnet"
+const PAUSE_JOURNAL := "Journal"
 const PAUSE_TITLE_SCREEN := "Retour à l'écran titre"
 const PAUSE_QUIT := "Quitter le jeu"
 const SOUND_TITLE := "Sons"
@@ -184,7 +185,7 @@ const SOUND_MUTED := {
 }
 const SOUND_MUTE := "couper"
 const SOUND_PERCENT := "%d %%"
-const CONFIRM_LEAVE := "Quitter le chapitre en cours ?\nTon carnet est sauvegardé, mais le chapitre reprendra au premier jour."
+const CONFIRM_LEAVE := "Quitter le chapitre en cours ?\nTout est sauvegardé : tu reprendras au village, le même jour."
 const CONFIRM_LEAVE_TITLE := "Retour au titre"
 const CONFIRM_LEAVE_QUIT := "Quitter le jeu"
 
@@ -193,6 +194,22 @@ const GOAL_TITLE := "Ton but"
 const GOAL_MAIN := "Nommer les %d fady de la forêt devant l'Arbre des razana."
 const GOAL_NOTEBOOK := "Carnet : %d indices · %d soupçons · %d fady connus"
 const GOAL_NEXT := "▸ %s"
+## Quand la quête principale du chapitre est accomplie.
+const GOAL_CHAPTER_DONE := "Le chapitre est terminé. Aide ta famille (L : journal), ou continue d'explorer."
+
+## Le journal des quêtes (touche L, ou le menu pause).
+const JOURNAL_TITLE := "Journal"
+const JOURNAL_MAIN := "L'histoire"
+const JOURNAL_FAMILY := "La famille"
+const JOURNAL_EMPTY := "Rien pour l'instant. Parle à ta famille, au village."
+const JOURNAL_FROM := "Confiée par %s"
+const JOURNAL_DONE := "Accomplie"
+const JOURNAL_CLOSE := "Fermer"
+## Les messages quand une quête commence, avance, ou est accomplie.
+const QUEST_STARTED := "Nouvelle quête : « %s ». (L : journal)"
+const QUEST_STEP := "« %s » : %s"
+const QUEST_DONE := "Quête accomplie : « %s »."
+const QUEST_REWARD := "Tu reçois %s."
 ## La prochaine étape conseillée (voir Guidance).
 const NEXT_STEPS := {
 	Guidance.Step.EXPLORE: "Parle aux habitants et observe les lieux : approche-toi et appuie sur E.",
@@ -278,7 +295,7 @@ const HELP_DANGERS := {
 	"hasina": "Briser un fady rapporte du hasina : échange-le chez l'ombiasy (graines, souffle) ou offre-le au tombeau pour apaiser les ancêtres.",
 }
 const HELP_KEYS_TITLE := "Touches"
-const HELP_KEYS := "{key}ZQSD{/key} ou flèches : se déplacer    {key}E{/key} : agir    {key}F{/key} : siffler    {key}C{/key} : chaussures    {key}Tab{/key} : carnet    {key}H{/key} : aide    {key}Échap{/key} : pause\n{key}J{/key} ou clic gauche : frapper    {key}Espace{/key} : esquiver    {key}K{/key} ou clic droit (maintenu) : parer"
+const HELP_KEYS := "{key}ZQSD{/key} ou flèches : se déplacer    {key}E{/key} : agir    {key}F{/key} : siffler    {key}C{/key} : chaussures    {key}Tab{/key} : carnet    {key}L{/key} : journal    {key}H{/key} : aide    {key}Échap{/key} : pause\n{key}J{/key} ou clic gauche : frapper    {key}Espace{/key} : esquiver    {key}K{/key} ou clic droit (maintenu) : parer"
 const HELP_CLOSE := "Compris !"
 const HELP_START := "Commencer le chapitre"
 
@@ -836,6 +853,28 @@ static func ariary(amount: int) -> String:
 
 ## Le réveil chez Bebe Soa, et ce que le héros a perdu en s'évanouissant (s'il a perdu
 ## quelque chose) : « … Dans ta chute, tu as perdu 2 000 Ar et 2 hasina. »
+## Le but d'une étape de quête, prêt à afficher : « {fady} » devient le nombre de fady du
+## chapitre, et une condition qui se compte montre où l'on en est : « … (1/3) ».
+static func quest_goal(goal: String, progress: Vector2i, fady_count: int) -> String:
+	var text := goal.format({"fady": fady_count})
+	if progress.y > 0:
+		text += " (%d/%d)" % [progress.x, progress.y]
+	return text
+
+
+## Ce que rapporte une quête : « 5 000 Ar et 1 hasina ». Vide si elle ne rapporte rien
+## d'argent ni de hasina (les parents retrouvés ont leur propre message).
+static func quest_reward(money: int, hasina: int) -> String:
+	var parts: Array[String] = []
+	if money > 0:
+		parts.append(ariary(money))
+	if hasina > 0:
+		parts.append("%d hasina" % hasina)
+	if parts.is_empty():
+		return ""
+	return QUEST_REWARD % " et ".join(parts)
+
+
 static func woke_up(money: int, hasina: int) -> String:
 	var lost: Array[String] = []
 	if money > 0:

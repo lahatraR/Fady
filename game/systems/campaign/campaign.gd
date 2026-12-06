@@ -35,6 +35,14 @@ const CHAPTERS: Array[Dictionary] = [
 	},
 ]
 
+## La famille du héros qu'on peut retrouver (les places de l'arbre « La famille », sauf
+## Dadabe et le père, qu'on ne connaît que par leurs photos).
+const RELATIVES: Array[String] = [
+	"grandma_soa", "great_uncle", "uncle_haja", "mother", "aunt_voahangy", "aunt_lalao",
+	"brother_mamy", "sister_nirina", "cousin_fara", "cousin_toky", "niece_kanto",
+	"nephew_tsiry", "baby_ony",
+]
+
 ## Le chapitre en cours (indice dans CHAPTERS).
 var chapter := 0
 ## Vrai dès que le joueur a lancé une partie : l'écran titre propose alors « Continuer ».
@@ -119,6 +127,11 @@ func find_relative(key: String) -> void:
 
 func has_found(key: String) -> bool:
 	return family_found.has(key)
+
+
+## Vrai si cette personne est de la famille du héros (et peut donc être retrouvée).
+static func is_relative(key: String) -> bool:
+	return RELATIVES.has(key)
 
 
 ## Le héros reçoit de l'argent (change, avance de Toky...).

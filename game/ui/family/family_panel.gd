@@ -96,8 +96,9 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed(&"ui_cancel"):
-		close()
+		# D'abord : fermer peut faire quitter la scène (voir HelpPanel).
 		get_viewport().set_input_as_handled()
+		close()
 
 
 ## Ouvre l'arbre, tel qu'il est maintenant.

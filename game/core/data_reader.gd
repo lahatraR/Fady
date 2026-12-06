@@ -96,6 +96,12 @@ func get_int(key: String) -> int:
 	return int(number)
 
 
+## Lit un booléen (true ou false). Facultatif : faux s'il manque.
+func get_bool(key: String, required: bool = true) -> bool:
+	var value: Variant = _fetch(key, TYPE_BOOL, required)
+	return value == true
+
+
 func get_float(key: String) -> float:
 	var value: Variant = _fetch(key, TYPE_FLOAT, true)
 	if value == null:
@@ -175,12 +181,9 @@ func _fetch(key: String, expected: Variant.Type, required: bool) -> Variant:
 		if required:
 			add_error(key, "champ obligatoire manquant")
 		return null
-	var value: Variant = _data[key]
-	var actual := typeof(value)
-	if actual == TYPE_INT and expected == TYPE_FLOAT:
-		return float(value)
-	if actual != expected:
-		add_error(key, "%s attendu, reçu %s" % [_type_label(expected), _type_label(actual)])
+	var value: Variant = _as_type(_data[key], expected)
+	if typeof(value) != expected:
+		add_error(key, "%s attendu, reçu %s" % [_type_label(expected), _type_label(typeof(value))])
 		return null
 	return value
 
@@ -194,11 +197,24 @@ func _fetch_list(key: String, item_type: Variant.Type, required: bool) -> Array:
 		return valid_items
 	var items: Array = value
 	for i: int in items.size():
-		if typeof(items[i]) != item_type:
-			add_error("%s[%d]" % [key, i], "%s attendu, reçu %s" % [_type_label(item_type), _type_label(typeof(items[i]))])
+		var item: Variant = _as_type(items[i], item_type)
+		if typeof(item) != item_type:
+			add_error("%s[%d]" % [key, i], "%s attendu, reçu %s" % [_type_label(item_type), _type_label(typeof(item))])
 			continue
-		valid_items.append(items[i])
+		valid_items.append(item)
 	return valid_items
+
+
+## Convertit les valeurs qui veulent dire la même chose : un entier là où on attend un
+## nombre, un StringName là où on attend du texte. Le JSON ne donne que du texte et des
+## nombres décimaux ; une sauvegarde relue pendant la même partie (Quitter, puis Continuer)
+## n'est pas passée par le fichier et garde ses entiers et ses StringName.
+static func _as_type(value: Variant, expected: Variant.Type) -> Variant:
+	if typeof(value) == TYPE_INT and expected == TYPE_FLOAT:
+		return float(value)
+	if typeof(value) == TYPE_STRING_NAME and expected == TYPE_STRING:
+		return String(value)
+	return value
 
 
 func _parse_enum(key: String, text: String, enum_values: Dictionary) -> int:

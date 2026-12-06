@@ -33,7 +33,7 @@ func start_chapter(region: StringName, rng: RandomNumberGenerator) -> void:
 
 
 ## Plus de chapitre en cours (le prologue, par exemple) : aucun fady n'est actif.
-func end_run() -> void:
+func end_chapter() -> void:
 	active_fady.clear()
 
 

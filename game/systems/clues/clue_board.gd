@@ -12,13 +12,17 @@ var _texts_by_spot: Dictionary[StringName, PackedStringArray] = {}
 var _next_index_by_spot: Dictionary[StringName, int] = {}
 
 
-func _init(active_fady: Array[FadyDefinition]) -> void:
+## already_found : les indices déjà relevés dans ce chapitre (un chapitre qui reprend). À
+## chaque endroit, on repart après eux, au lieu de les montrer de nouveau.
+func _init(active_fady: Array[FadyDefinition], already_found: Array[String] = []) -> void:
 	for fady: FadyDefinition in active_fady:
 		for clue: FadyClue in fady.clues:
 			var texts: PackedStringArray = _texts_by_spot.get(clue.spot, PackedStringArray())
 			texts.append(clue.text)
 			# Un PackedStringArray se copie quand on le lit : il faut le réenregistrer.
 			_texts_by_spot[clue.spot] = texts
+			if already_found.has(clue.text):
+				_next_index_by_spot[clue.spot] = _next_index_by_spot.get(clue.spot, 0) + 1
 
 
 ## Le prochain indice de cet endroit, ou "" s'il n'y en a aucun. Si plusieurs fady actifs

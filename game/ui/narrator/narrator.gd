@@ -80,13 +80,15 @@ func _input(event: InputEvent) -> void:
 	# Pendant la sortie des bandes, il n'y a plus rien à dire : on laisse passer.
 	if not visible or _lines.is_empty():
 		return
+	# Le viewport d'abord : finir peut faire quitter la scène (voir HelpPanel).
+	var viewport := get_viewport()
 	if event.is_action_pressed(&"ui_cancel"):
 		_finish()
 	elif _is_advance(event):
 		_advance()
 	else:
 		return
-	get_viewport().set_input_as_handled()
+	viewport.set_input_as_handled()
 
 
 func _is_advance(event: InputEvent) -> bool:

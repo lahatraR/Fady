@@ -36,8 +36,11 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if visible and (event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"open_help")):
-		close()
+		# La touche est prise AVANT de fermer : à la fin du prologue, fermer l'aide lance le
+		# chapitre 1, et le prologue quitte aussitôt l'arbre de scènes. Après close(), l'aide n'a
+		# plus de viewport (get_viewport() rendrait null). Tous les écrans suivent cet ordre.
 		get_viewport().set_input_as_handled()
+		close()
 
 
 ## Ouvre l'aide. button_text : « Compris ! » en jeu, « Commencer la partie » avant la

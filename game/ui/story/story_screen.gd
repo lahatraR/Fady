@@ -62,13 +62,15 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
+	# Le viewport d'abord : finir peut faire quitter la scène (voir HelpPanel).
+	var viewport := get_viewport()
 	if event.is_action_pressed(&"ui_cancel"):
 		_finish()
 	elif event.is_action_pressed(&"ui_accept"):
 		_advance()
 	else:
 		return
-	get_viewport().set_input_as_handled()
+	viewport.set_input_as_handled()
 
 
 ## Un clic n'importe où sur l'écran fait comme Espace. (Les clics passent par _gui_input :

@@ -9,11 +9,19 @@ extends Node
 ## - au jugement, s'il manque des fady, les razana attendront : le joueur peut revenir devant
 ##   l'Arbre un autre jour (une fois par jour).
 ##
-## Rien n'est sauvegardé ici. Ce qui doit survivre (fady confirmés, tody, argent) est confié
-## au Notebook, au TodyManager et à la Campaign.
+## Ce qui ne vaut que pour le chapitre en cours (le souffle, le jour, le jour du dernier
+## jugement) est sauvegardé ici : quitter puis reprendre le chapitre le retrouve tel quel. Le
+## savoir qui dure (fady confirmés, tody, argent) est confié au Notebook, au TodyManager et à
+## la Campaign.
+
+const SAVE_SECTION := "chapter"
 
 ## Souffles restants.
 var breath := ChapterRules.MAX_BREATH
+## Le jour du chapitre, et s'il fait nuit : la carte les note (note_time) et règle son
+## horloge dessus quand le chapitre reprend.
+var day := 1
+var is_night := false
 ## Le bilan du dernier jugement rendu dans ce chapitre, ou null.
 var last_report: JudgementReport
 
@@ -23,21 +31,41 @@ var _broken_by_ignorance := 0
 var _broken_deliberately := 0
 ## Le jour du dernier jugement (0 : aucun encore). L'Arbre n'écoute qu'une parole par jour.
 var _judged_on_day := 0
+## La clé du chapitre en cours (Chapter.key_of), ou "" : rien n'est alors sauvegardé.
+var _chapter_key := ""
+## Ce que la sauvegarde garde du chapitre commencé.
+var _saved: Dictionary = {}
 
 
 func _ready() -> void:
+	_load()
 	EventBus.fady_broken.connect(_on_fady_broken)
+	EventBus.profile_reset.connect(_load)
 
 
-## Un chapitre commence dans cette région : le souffle revient en entier.
-func start_chapter(region: StringName) -> void:
+## Un chapitre commence dans cette région : le souffle revient en entier, au premier jour.
+## Si la sauvegarde connaît ce chapitre (même clé), il reprend là où il en était.
+func start_chapter(region: StringName, key: String = "") -> void:
 	_region = region
 	breath = ChapterRules.MAX_BREATH
+	day = 1
+	is_night = false
 	last_report = null
 	_tody_at_start = TodyManager.tody_of(region)
 	_broken_by_ignorance = 0
 	_broken_deliberately = 0
 	_judged_on_day = 0
+	_chapter_key = key
+	if not key.is_empty() and _saved.get("key", "") == key:
+		_restore(_saved)
+	_save()
+
+
+## Le temps a passé (la nuit tombe, le jour se lève) : on le retient pour la reprise.
+func note_time(p_day: int, p_is_night: bool) -> void:
+	day = p_day
+	is_night = p_is_night
+	_save()
 
 
 ## L'ombiasy soigne : un souffle perdu revient, contre du hasina (prix dans HasinaRules).
@@ -48,6 +76,7 @@ func buy_breath() -> bool:
 		return false
 	TodyManager.spend_hasina(HasinaRules.BREATH_PRICE)
 	breath += 1
+	_save()
 	return true
 
 
@@ -55,12 +84,14 @@ func buy_breath() -> bool:
 ## À zéro, il s'évanouit (HeroCombat).
 func take_hit(damage: int) -> int:
 	breath = maxi(breath - damage, 0)
+	_save()
 	return breath
 
 
 ## Le souffle revient en entier.
 func restore_breath() -> void:
 	breath = ChapterRules.MAX_BREATH
+	_save()
 
 
 ## Le héros revient à lui chez Bebe Soa, après s'être évanoui : son souffle est revenu, mais
@@ -77,14 +108,14 @@ func wake_up() -> ChapterRules.FaintLoss:
 
 
 ## Vrai si l'Arbre des razana peut écouter le joueur ce jour-là : une parole par jour.
-func can_be_judged(day: int) -> bool:
-	return _judged_on_day != day
+func can_be_judged(on_day: int) -> bool:
+	return _judged_on_day != on_day
 
 
 ## Le jugement des razana, rendu ce jour-là : juge les accusations du joueur et en applique
 ## les conséquences (les fady bien nommés entrent pour toujours dans le carnet, les fausses
 ## accusations coûtent du tody). Annonce le bilan sur l'EventBus (judgement_given).
-func judge(accusations: Array[Accusation], day: int) -> JudgementReport:
+func judge(accusations: Array[Accusation], on_day: int) -> JudgementReport:
 	var active_fady: Array[FadyDefinition] = FadyEngine.active_fady
 	var judgement := ChapterRules.judge(accusations, active_fady)
 	for fady: FadyDefinition in judgement.named:
@@ -92,8 +123,9 @@ func judge(accusations: Array[Accusation], day: int) -> JudgementReport:
 	var penalty := judgement.wrong_count * ChapterRules.FALSE_ACCUSATION_TODY
 	if penalty > 0:
 		TodyManager.add_tody(_region, penalty)
-	_judged_on_day = day
-	last_report = _report(judgement, penalty, day)
+	_judged_on_day = on_day
+	_save()
+	last_report = _report(judgement, penalty, on_day)
 	EventBus.judgement_given.emit(last_report)
 	return last_report
 
@@ -105,17 +137,57 @@ func _on_fady_broken(_fady: FadyDefinition, _action: PlayerAction, deliberate: b
 		_broken_by_ignorance += 1
 	var cost := ChapterRules.breath_cost(deliberate)
 	if cost == 0 or breath == 0:
+		_save()
 		return
 	breath = maxi(breath - cost, 0)
+	_save()
 	# À zéro, la carte fait s'évanouir le héros.
 	EventBus.breath_lost.emit(breath)
 
 
-func _report(judgement: Judgement, penalty: int, day: int) -> JudgementReport:
+func _save() -> void:
+	if _chapter_key.is_empty():
+		return
+	_saved = {
+		"key": _chapter_key,
+		"breath": breath,
+		"day": day,
+		"night": is_night,
+		"judged_on_day": _judged_on_day,
+		"tody_at_start": _tody_at_start,
+		"broken_by_ignorance": _broken_by_ignorance,
+		"broken_deliberately": _broken_deliberately,
+	}
+	SaveManager.set_section(SAVE_SECTION, _saved)
+
+
+func _restore(data: Dictionary) -> void:
+	var errors: Array[String] = []
+	var reader := DataReader.new(data, SAVE_SECTION, errors)
+	reader.get_string("key")
+	# Quitté pendant l'évanouissement (souffle à zéro) : il se réveille soigné.
+	breath = clampi(reader.get_int("breath"), 0, ChapterRules.MAX_BREATH)
+	if breath == 0:
+		breath = ChapterRules.MAX_BREATH
+	day = maxi(reader.get_int("day"), 1)
+	is_night = reader.get_bool("night")
+	_judged_on_day = maxi(reader.get_int("judged_on_day"), 0)
+	_tody_at_start = maxi(reader.get_int("tody_at_start"), 0)
+	_broken_by_ignorance = maxi(reader.get_int("broken_by_ignorance"), 0)
+	_broken_deliberately = maxi(reader.get_int("broken_deliberately"), 0)
+	reader.reject_unknown_keys()
+	DataReader.report(errors, "sauvegarde")
+
+
+func _load() -> void:
+	_saved = SaveManager.get_section(SAVE_SECTION)
+
+
+func _report(judgement: Judgement, penalty: int, report_day: int) -> JudgementReport:
 	var report := JudgementReport.new()
 	report.ending = judgement.ending
 	report.judgement = judgement
-	report.day = day
+	report.day = report_day
 	report.active_count = FadyEngine.active_fady.size()
 	report.hidden_count = judgement.hidden_count
 	report.false_accusation_tody = penalty

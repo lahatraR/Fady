@@ -20,7 +20,12 @@ var wearing_shoes := true
 ## L'objet porté (&"honey"...), vide si les mains sont libres.
 var carried_item: StringName
 
-## Le but du chapitre (panneau « Ton but ») : combien de fady nommer, et où en est le carnet.
+## Le but (panneau « Ton but ») : l'étape en cours de la quête principale du chapitre, prête
+## à afficher.
+var goal_text := ""
+## Vrai pendant l'enquête : le panneau montre aussi le carnet et la prochaine étape conseillée.
+var investigating := true
+## Où en est l'enquête : combien de fady nommer, et ce que contient le carnet.
 var fady_count := 0
 var clues := 0
 var hypotheses := 0

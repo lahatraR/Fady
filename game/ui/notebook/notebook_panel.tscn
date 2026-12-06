@@ -95,7 +95,7 @@ layout_mode = 2
 [node name="CluesTitle" type="Label" parent="Margin/Layout/Scroll/Content"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "Indices relevés (cette partie)"
+text = "Indices relevés (ce chapitre)"
 
 [node name="ClueList" type="VBoxContainer" parent="Margin/Layout/Scroll/Content"]
 unique_name_in_owner = true
@@ -104,7 +104,7 @@ layout_mode = 2
 [node name="ReadingsTitle" type="Label" parent="Margin/Layout/Scroll/Content"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "Consultations du sikidy (cette partie)"
+text = "Consultations du sikidy (ce chapitre)"
 
 [node name="ReadingList" type="VBoxContainer" parent="Margin/Layout/Scroll/Content"]
 unique_name_in_owner = true

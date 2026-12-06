@@ -33,6 +33,8 @@ var is_sacred_day: bool:
 		return sacred_day_period > 0 and day % sacred_day_period == 0
 
 var _timer := Timer.new()
+## Le fondu de la teinte en cours, s'il y en a un.
+var _fade: Tween
 
 
 func _ready() -> void:
@@ -52,6 +54,19 @@ func set_paused(paused: bool) -> void:
 ## Vrai quand le temps est suspendu.
 func is_paused() -> bool:
 	return _timer.paused
+
+
+## Le chapitre reprend là où le joueur l'avait laissé : ce jour-là, de jour ou de nuit. La
+## phase recommence à son début, et la teinte est posée d'un coup (pas de fondu à l'arrivée).
+## Pas de phase_changed : rien n'a changé pour le joueur.
+func set_time(p_day: int, p_is_night: bool) -> void:
+	day = maxi(p_day, 1)
+	is_night = p_is_night
+	_timer.start(night_duration if is_night else day_duration)
+	if _fade != null:
+		_fade.kill()
+	if tint != null:
+		tint.color = NIGHT_COLOR if is_night else DAY_COLOR
 
 
 ## Le héros a dormi (évanoui, veillé par Bebe Soa) : le jour suivant se lève.
@@ -74,4 +89,5 @@ func _start_phase() -> void:
 	_timer.start(night_duration if is_night else day_duration)
 	if tint != null:
 		# Un Tween fait varier une propriété progressivement : ici, la couleur de la teinte.
-		create_tween().tween_property(tint, "color", NIGHT_COLOR if is_night else DAY_COLOR, FADE_DURATION)
+		_fade = create_tween()
+		_fade.tween_property(tint, "color", NIGHT_COLOR if is_night else DAY_COLOR, FADE_DURATION)

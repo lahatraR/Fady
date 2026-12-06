@@ -1,8 +1,8 @@
 class_name PauseMenu
 extends Control
 ## Le menu pause (Échap), d'après la maquette du lot 7 : à gauche les choix (reprendre,
-## l'aide, le carnet, la famille, revenir à l'écran titre, quitter), à droite les réglages
-## du son.
+## l'aide, le carnet, le journal, la famille, revenir à l'écran titre, quitter), à droite
+## les réglages du son.
 ##
 ## Le menu ne décide pas de ce que font ses boutons : il l'annonce (signaux), et la carte
 ## agit (ouvrir le carnet, changer de scène...). Les sons, eux, se règlent ici directement
@@ -13,6 +13,7 @@ extends Control
 signal closed
 signal help_requested
 signal notebook_requested
+signal journal_requested
 signal family_requested
 ## Le joueur passe le reste du prologue (le bouton n'existe que pendant le prologue).
 signal skip_requested
@@ -41,6 +42,7 @@ var _leaving_to_title := true
 @onready var _sound_button: Button = %SoundButton
 @onready var _help_button: Button = %HelpButton
 @onready var _notebook_button: Button = %NotebookButton
+@onready var _journal_button: Button = %JournalButton
 @onready var _family_button: Button = %FamilyButton
 @onready var _skip_button: Button = %SkipButton
 @onready var _title_button: Button = %TitleButton
@@ -59,6 +61,7 @@ func _ready() -> void:
 	_sound_button.text = GameText.PAUSE_SOUND
 	_help_button.text = GameText.PAUSE_HELP
 	_notebook_button.text = GameText.PAUSE_NOTEBOOK
+	_journal_button.text = GameText.PAUSE_JOURNAL
 	_family_button.text = GameText.PAUSE_FAMILY
 	_title_button.text = GameText.PAUSE_TITLE_SCREEN
 	_quit_button.text = GameText.PAUSE_QUIT
@@ -66,6 +69,7 @@ func _ready() -> void:
 	_sound_button.pressed.connect(_focus_sounds)
 	_help_button.pressed.connect(_request.bind(help_requested))
 	_notebook_button.pressed.connect(_request.bind(notebook_requested))
+	_journal_button.pressed.connect(_request.bind(journal_requested))
 	_family_button.pressed.connect(_request.bind(family_requested))
 	_skip_button.pressed.connect(_request.bind(skip_requested))
 	_title_button.pressed.connect(_ask_leave.bind(true))
@@ -89,12 +93,13 @@ func open() -> void:
 	_resume_button.grab_focus()
 
 
-## Pendant le prologue : pas encore de carnet, mais on peut passer l'histoire (text : le
-## libellé du bouton).
+## Pendant le prologue : pas encore de carnet ni de journal, mais on peut passer l'histoire
+## (text : le libellé du bouton).
 func offer_skip(text: String) -> void:
 	_skip_button.text = text
 	_skip_button.show()
 	_notebook_button.hide()
+	_journal_button.hide()
 
 
 ## Referme le menu : le monde reprend.
@@ -107,11 +112,12 @@ func close() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if visible and not _confirm.visible and event.is_action_pressed(&"ui_cancel"):
-		close()
+		# D'abord : fermer peut faire quitter la scène (voir HelpPanel).
 		get_viewport().set_input_as_handled()
+		close()
 
 
-## Un bouton qui mène ailleurs (l'aide, le carnet, la famille) : le menu se cache et laisse la carte
+## Un bouton qui mène ailleurs (l'aide, le carnet, le journal, la famille) : le menu se cache et laisse la carte
 ## ouvrir l'écran demandé. La pause, elle, est gérée par la carte.
 func _request(request: Signal) -> void:
 	hide()

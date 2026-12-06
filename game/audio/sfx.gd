@@ -44,6 +44,10 @@ const SOUNDS := {
 	&"breath_restored": {"files": ["generated/clue_chime"], "volume_db": -10.0, "pitch": 1.0},
 	&"judgement_won": {"files": ["generated/clue_chime"], "volume_db": -6.0, "pitch": 1.0},
 	&"judgement_lost": {"files": ["generated/world_swell"], "volume_db": -4.0, "pitch": 1.0},
+	# Les quêtes (sons provisoires) : le carillon, doux quand une quête commence, plein quand
+	# elle est accomplie.
+	&"quest_started": {"files": ["generated/clue_chime"], "volume_db": -14.0, "pitch": 1.0},
+	&"quest_completed": {"files": ["generated/clue_chime"], "volume_db": -5.0, "pitch": 1.0},
 	# Le combat (sons provisoires, synthétisés par tools/music/generate_music.py --only combat).
 	&"swing": {"files": ["generated/swing_1", "generated/swing_2", "generated/swing_3"], "volume_db": -10.0, "pitch": 1.08},
 	&"hit": {"files": ["generated/hit_1", "generated/hit_2", "generated/hit_3"], "volume_db": -5.0, "pitch": 1.06},
@@ -86,6 +90,8 @@ func _ready() -> void:
 	EventBus.clue_found.connect(_on_clue_found)
 	EventBus.sikidy_consulted.connect(_on_sikidy_consulted)
 	EventBus.judgement_given.connect(_on_judgement_given)
+	EventBus.quest_started.connect(play.bind(&"quest_started").unbind(1))
+	EventBus.quest_completed.connect(play.bind(&"quest_completed").unbind(1))
 	# Chaque bouton du jeu, présent ou futur, fait un petit clic quand on l'appuie.
 	get_tree().node_added.connect(_on_node_added)
 

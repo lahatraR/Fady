@@ -38,9 +38,10 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed(&"ui_cancel"):
-		close()
 		# L'événement est traité : il ne descend pas jusqu'aux autres nœuds (Échap ne fait rien d'autre).
+		# D'abord : fermer peut faire quitter la scène (voir HelpPanel).
 		get_viewport().set_input_as_handled()
+		close()
 
 
 func open() -> void:

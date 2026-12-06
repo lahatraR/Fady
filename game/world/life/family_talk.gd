@@ -5,6 +5,10 @@ extends Node
 ## certaines rappellent le but. Lui parler l'ajoute à l'arbre « La famille » s'il n'y était
 ## pas encore : c'est ainsi qu'on retrouve chacun quand on a passé le prologue.
 ##
+## Les quêtes passent d'abord : si ce parent a quelque chose à dire pour une quête (il en
+## confie une, ou c'est lui qu'une étape demande d'aller voir), il dit ces répliques-là, et
+## le journal des quêtes avance (QuestLog).
+##
 ## Pendant la conversation, le héros est figé ; le reste du village continue de vivre (et le
 ## parent, qui s'est arrêté en voyant le héros approcher, le regarde).
 
@@ -15,6 +19,8 @@ signal talk_ended(key: String)
 const SPOT_SCENE := preload("res://world/prologue/spot.tscn")
 ## Combien de temps le parent parle des mains pendant une réplique, en secondes.
 const TALK_GESTURE := 2.4
+## Ceux qu'on retrouve en même temps qu'un parent : Ony est dans les bras de Nirina.
+const FOUND_WITH := {"sister_nirina": ["baby_ony"]}
 
 ## Le panneau de dialogue (celui du HUD) et le héros : la carte les donne avant attach().
 var dialogue: DialoguePanel
@@ -56,17 +62,25 @@ func talk_to(villager: Villager) -> void:
 	player.look(villager.global_position - player.global_position)
 	talk_started.emit()
 	var key := villager.character
-	var talks: Array = GameText.FAMILY_TALK[key]
-	var index: int = _next.get(key, 0)
-	_next[key] = (index + 1) % talks.size()
+	var lines: Array[Dictionary] = QuestLog.lines_for(key)
+	var for_quest := not lines.is_empty()
+	if not for_quest:
+		var talks: Array = GameText.FAMILY_TALK[key]
+		var index: int = _next.get(key, 0)
+		_next[key] = (index + 1) % talks.size()
+		lines.assign(talks[index])
 	var figure := Figure.of(villager)
-	for line: Dictionary in talks[index]:
+	for line: Dictionary in lines:
 		if figure != null and not figure.is_seated() and not figure.is_performing():
 			figure.gesture(&"talk", TALK_GESTURE)
 		await dialogue.say_line(line)
 	dialogue.close()
-	if not Campaign.has_found(key):
-		Campaign.find_relative(key)
+	for relative: String in [key] + FOUND_WITH.get(key, []):
+		if not Campaign.has_found(relative):
+			Campaign.find_relative(relative)
+	# Après les répliques : la quête avance (ou commence) quand le joueur a tout entendu.
+	if for_quest:
+		QuestLog.talked_to(key)
 	player.frozen = false
 	_talking = false
 	talk_ended.emit(key)

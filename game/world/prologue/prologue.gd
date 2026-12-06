@@ -53,7 +53,7 @@ var _card_tween: Tween
 
 func _ready() -> void:
 	# Pas de fady pendant le prologue : ceux d'une partie précédente ne comptent plus.
-	FadyEngine.end_run()
+	FadyEngine.end_chapter()
 	Music.play_tale()
 	_pause_menu.offer_skip(GameText.PROLOGUE_SKIP)
 	_pause_menu.skip_requested.connect(_on_skip_requested)

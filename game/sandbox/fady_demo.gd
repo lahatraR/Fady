@@ -38,7 +38,8 @@ func _ready() -> void:
 	EventBus.fady_broken.connect(_on_fady_broken)
 	_sikidy_panel.closed.connect(_print_state)
 	_choices = _build_choices()
-	Chapter.start(REGION, SEED)
+	# Un essai : ni repris ni sauvegardé (le chapitre du joueur reste intact).
+	Chapter.start(REGION, SEED, false)
 	_print_menu()
 
 
@@ -113,7 +114,7 @@ func _print_state() -> void:
 
 
 func _reveal_active_fady() -> void:
-	print("\n(triche) Fady de cette partie :")
+	print("\n(triche) Fady de ce chapitre :")
 	for fady: FadyDefinition in FadyEngine.active_fady:
 		var known: String = " [confirmé]" if Notebook.is_confirmed(fady.id) else ""
 		print("  - %s%s" % [fady.description, known])

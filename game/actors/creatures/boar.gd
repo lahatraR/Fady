@@ -327,6 +327,7 @@ func _flee() -> void:
 	Sfx.play(&"boar_squeal")
 	create_tween().tween_property(self, "modulate:a", 0.0, CombatRules.BOAR_FLEE_TIME).set_ease(Tween.EASE_IN)
 	fled.emit()
+	EventBus.foe_driven_off.emit(StringName(MODEL))
 
 
 ## Disparu dans les fourrés : il ne se montre plus, ne heurte plus rien.

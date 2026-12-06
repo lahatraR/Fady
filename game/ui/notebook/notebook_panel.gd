@@ -39,16 +39,18 @@ func _ready() -> void:
 ## utiliserait Tab pour passer au contrôle suivant, et le carnet ne se refermerait pas.
 func _input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed(&"open_notebook"):
-		close()
+		# D'abord : fermer peut faire quitter la scène (voir HelpPanel).
 		get_viewport().set_input_as_handled()
+		close()
 
 
 ## Échap, lui, passe d'abord par l'interface : il ferme un menu déroulant ouvert avant
 ## de fermer le carnet.
 func _unhandled_input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed(&"ui_cancel"):
-		close()
+		# D'abord : fermer peut faire quitter la scène (voir HelpPanel).
 		get_viewport().set_input_as_handled()
+		close()
 
 
 func open() -> void:

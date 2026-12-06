@@ -40,6 +40,8 @@ func _ready() -> void:
 	var chapter_seed: int = chapter["seed"]
 	Campaign.begin_chapter()
 	Chapter.start(REGION, chapter_seed)
+	# Un chapitre déjà commencé reprend au jour où le joueur l'a laissé, de jour ou de nuit.
+	_clock.set_time(ChapterManager.day, ChapterManager.is_night)
 	print("%s lancé dans %s, graine %d, visite %d" % [chapter["title"], REGION, chapter_seed, Campaign.visits])
 	_last_tier = TodyManager.tier_of(REGION)
 	# Le tody est conservé d'un chapitre à l'autre : le monde garde, dès le départ, l'ambiance
@@ -62,6 +64,7 @@ func _ready() -> void:
 	_hud.act_menu.option_chosen.connect(_on_act_chosen)
 	_hud.act_menu.closed.connect(_on_screen_closed)
 	_hud.notebook_panel.closed.connect(_on_screen_closed)
+	_hud.journal_panel.closed.connect(_on_screen_closed)
 	_hud.judgement_panel.closed.connect(_on_screen_closed)
 	_hud.judgement_panel.accused.connect(_on_accused)
 	_hud.help_panel.closed.connect(_on_help_closed)
@@ -70,6 +73,7 @@ func _ready() -> void:
 	_hud.pause_menu.closed.connect(_on_screen_closed)
 	_hud.pause_menu.help_requested.connect(_on_pause_help_requested)
 	_hud.pause_menu.notebook_requested.connect(_on_pause_notebook_requested)
+	_hud.pause_menu.journal_requested.connect(_on_pause_journal_requested)
 	# L'arbre de la famille, depuis le menu pause : le monde reste en pause, et l'on revient
 	# au menu en le refermant.
 	_hud.pause_menu.family_requested.connect(_hud.family_panel.open)
@@ -80,6 +84,10 @@ func _ready() -> void:
 	EventBus.clue_found.connect(_on_clue_found)
 	EventBus.breath_lost.connect(_on_breath_lost)
 	EventBus.judgement_given.connect(_on_judgement_given)
+	# Les quêtes : un message quand l'une commence, avance ou est accomplie.
+	EventBus.quest_started.connect(_on_quest_started)
+	EventBus.quest_advanced.connect(_on_quest_advanced)
+	EventBus.quest_completed.connect(_on_quest_completed)
 	# Un groupe réunit des nœuds dispersés dans la scène : ici, tous les objets du monde.
 	# bind() ajoute l'objet à l'appel, pour savoir LEQUEL a été utilisé.
 	for object: WorldObject in get_tree().get_nodes_in_group(WorldObject.GROUP):
@@ -90,6 +98,9 @@ func _ready() -> void:
 	_add_combat()
 	_refresh_status()
 	_hud.notify(GameText.WELCOME)
+	# Après le message d'accueil : la quête principale du chapitre commence (la première fois).
+	QuestLog.start_chapter(Campaign.chapter)
+	_refresh_status()
 
 
 ## Tab ouvre le carnet, sauf si un autre écran est déjà ouvert (le joueur est alors figé).
@@ -98,6 +109,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"open_notebook") and not _player.frozen:
 		_player.frozen = true
 		_hud.notebook_panel.open()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"open_journal") and not _player.frozen:
+		_player.frozen = true
+		_hud.journal_panel.open()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"open_help") and not _player.frozen:
 		_open_help()
@@ -139,14 +154,24 @@ func _on_pause_notebook_requested() -> void:
 	_hud.notebook_panel.open()
 
 
-## Retour à l'écran titre (menu pause ou verdict des razana). Le carnet et la progression sont
-## déjà sauvegardés ; le chapitre en cours reprendra au premier jour.
+## Le journal des quêtes depuis le menu pause : comme le carnet.
+func _on_pause_journal_requested() -> void:
+	get_tree().paused = false
+	_hud.journal_panel.open()
+
+
+## Retour à l'écran titre (menu pause ou verdict des razana). Tout est déjà sauvegardé : le
+## chapitre reprendra au village, le même jour (voir Chapter).
 func _go_to_title_screen() -> void:
 	get_tree().paused = false
 	get_tree().change_scene_to_file(TITLE_SCENE)
 
 
 func _on_world_object_interacted(_by: Player, object: WorldObject) -> void:
+	# Un parent qui n'est pas un villageois à qui parler (l'Ancien près des zébus, Fara sur
+	# la place) : s'approcher de lui suffit à le retrouver.
+	if Campaign.is_relative(object.character) and not Campaign.has_found(object.character):
+		Campaign.find_relative(object.character)
 	_current_object = object
 	_player.frozen = true
 	_hud.act_menu.open(object.display_name, object.available_options(_player), object.portrait)
@@ -215,7 +240,9 @@ func _follow_tier() -> String:
 ## par endroit, et les objets-indices du décor, qui n'apparaissent que pour un fady actif.
 func _place_clues() -> void:
 	var active_fady: Array[FadyDefinition] = FadyEngine.active_fady
-	_clues = ClueBoard.new(active_fady)
+	# Un chapitre qui reprend : chaque endroit repart après les indices déjà relevés.
+	var found: Array[String] = Notebook.clues_found
+	_clues = ClueBoard.new(active_fady, found)
 	var active_ids: Array[StringName] = []
 	for fady: FadyDefinition in active_fady:
 		active_ids.append(fady.id)
@@ -263,7 +290,7 @@ func _on_accused(accusations: Array[Accusation]) -> void:
 
 ## Ferme l'écran ouvert, s'il y en a un (le joueur reprend la main ; on le refige ensuite).
 func _close_screens() -> void:
-	for screen: Control in [_hud.act_menu, _hud.sikidy_panel, _hud.notebook_panel, _hud.judgement_panel]:
+	for screen: Control in [_hud.act_menu, _hud.sikidy_panel, _hud.notebook_panel, _hud.journal_panel, _hud.judgement_panel]:
 		if screen.visible:
 			screen.call(&"close")
 
@@ -374,6 +401,29 @@ func _on_relative_found(key: String) -> void:
 	_hud.notify(GameText.FAMILY_FOUND % GameText.person(key))
 
 
+func _on_quest_started(quest: QuestDefinition) -> void:
+	_hud.notify(GameText.QUEST_STARTED % quest.title)
+	_refresh_status()
+
+
+## Une quête passe à l'étape suivante : le message dit quoi faire maintenant.
+func _on_quest_advanced(quest: QuestDefinition, step: int) -> void:
+	var goal := GameText.quest_goal(quest.steps[step].goal, QuestLog.progress(quest), FadyEngine.active_fady.size())
+	_hud.notify(GameText.QUEST_STEP % [quest.title, goal])
+	_refresh_status()
+
+
+## Une quête accomplie : le message, et ce qu'elle rapporte (les parents retrouvés ont leur
+## propre message, juste après).
+func _on_quest_completed(quest: QuestDefinition) -> void:
+	var text := GameText.QUEST_DONE % quest.title
+	var reward := GameText.quest_reward(quest.reward_money, quest.reward_hasina)
+	if not reward.is_empty():
+		text += "\n" + reward
+	_hud.notify(text)
+	_refresh_status.call_deferred()
+
+
 func _on_clue_found(_clue: String) -> void:
 	_refresh_status.call_deferred()
 
@@ -401,6 +451,8 @@ func _on_fady_broken(fady: FadyDefinition, _action: PlayerAction, deliberate: bo
 
 
 func _on_phase_changed(is_night: bool) -> void:
+	# Le chapitre retient le jour et la phase : il reprendra là, si le joueur quitte.
+	ChapterManager.note_time(_clock.day, is_night)
 	Music.set_night(is_night)
 	if is_night:
 		_hud.notify(GameText.NIGHT_FALLS)
@@ -432,7 +484,8 @@ func _refresh_status() -> void:
 	_hud.show_status(status)
 
 
-## Le but du chapitre et la prochaine étape conseillée (voir Guidance).
+## Le but : l'étape en cours de la quête principale du chapitre. Pendant l'enquête, aussi le
+## carnet et la prochaine étape conseillée (voir Guidance).
 func _fill_goal(status: HudStatus) -> void:
 	var active_fady: Array[FadyDefinition] = FadyEngine.active_fady
 	var clues: Array[String] = Notebook.clues_found
@@ -450,3 +503,15 @@ func _fill_goal(status: HudStatus) -> void:
 	progress.known = status.known
 	progress.fady_count = status.fady_count
 	status.next_step = Guidance.next_step(progress)
+	var quest: QuestDefinition = QuestLog.main_quest(Campaign.chapter)
+	var step: QuestStep = null if quest == null else QuestLog.current_step(quest)
+	if step != null:
+		status.goal_text = GameText.quest_goal(step.goal, QuestLog.progress(quest), status.fady_count)
+		status.investigating = step.investigate
+	elif quest != null and QuestLog.is_done(quest.id):
+		status.goal_text = GameText.GOAL_CHAPTER_DONE
+		status.investigating = false
+	else:
+		# Pas encore de quête (juste avant qu'elle commence) : le but du chapitre.
+		status.goal_text = GameText.GOAL_MAIN % status.fady_count
+		status.investigating = true

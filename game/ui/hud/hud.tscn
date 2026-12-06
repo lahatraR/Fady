@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" path="res://ui/pause/pause_menu.tscn" id="16_pause"]
 [ext_resource type="PackedScene" path="res://ui/dialogue/dialogue_panel.tscn" id="17_dialogue"]
 [ext_resource type="PackedScene" path="res://ui/family/family_panel.tscn" id="18_family"]
+[ext_resource type="PackedScene" path="res://ui/journal/journal_panel.tscn" id="19_journal"]
 
 [node name="Hud" type="CanvasLayer"]
 layer = 3
@@ -217,6 +218,9 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 
 [node name="NotebookPanel" parent="." instance=ExtResource("4_notebook")]
+unique_name_in_owner = true
+
+[node name="JournalPanel" parent="." instance=ExtResource("19_journal")]
 unique_name_in_owner = true
 
 [node name="JudgementPanel" parent="." instance=ExtResource("12_judgement")]

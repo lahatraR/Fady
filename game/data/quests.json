@@ -1,0 +1,161 @@
+{
+	"schema_version": 1,
+	"quests": [
+		{
+			"id": "forest_memory",
+			"kind": "main",
+			"chapter": 0,
+			"title": "Ce que la forêt n'oublie pas",
+			"giver": "grandma_soa",
+			"starts": "chapter",
+			"summary": "Depuis la mort de Dadabe, les malheurs s'enchaînent au village : la rizière s'abîme, les zébus maigrissent, la forêt gronde. Bebe Soa veut te parler.",
+			"steps": [
+				{
+					"goal": "Parle à Bebe Soa, devant sa case.",
+					"talk": "grandma_soa",
+					"lines": [
+						{ "who": "grandma_soa", "mood": "sadness", "say": "« Zafiko, tu es là. Depuis que Dadabe nous a quittés, rien ne va : la rizière s'abîme, les zébus maigrissent, la forêt gronde. »" },
+						{ "who": "grandma_soa", "mood": "neutral", "say": "« Les voisins murmurent que notre famille est maudite. Moi, je crois que des fady ont été brisés dans la forêt. »" },
+						{ "who": "grandma_soa", "mood": "neutral", "say": "« Écoute l'Ancien, observe la forêt, demande à l'ombiasy. Puis va dire devant l'Arbre des razana quels fady pèsent sur nous. »" }
+					]
+				},
+				{
+					"goal": "Trouve les {fady} fady de la forêt, puis nomme-les devant l'Arbre des razana.",
+					"until": "chapter_done",
+					"investigate": true
+				},
+				{
+					"goal": "Retourne voir Bebe Soa, au village.",
+					"talk": "grandma_soa",
+					"lines": [
+						{ "who": "grandma_soa", "mood": "joy", "say": "« Les razana sont apaisés. Je l'ai senti ce matin, en ouvrant la porte. »" },
+						{ "who": "grandma_soa", "mood": "neutral", "say": "« Mais écoute-moi bien : ces fady-là, tout le village les connaît depuis toujours. Personne ne les brise par erreur. »" },
+						{ "who": "grandma_soa", "mood": "sadness", "say": "« Ceci était dans les affaires de Dadabe. C'est l'écriture de ton père. Il la gardait pour toi. »", "do": "Elle sort de son lamba une enveloppe jaunie." }
+					]
+				}
+			],
+			"done": "Dans l'enveloppe, une lettre de ton père : « Je n'ai pas brisé le fady dont on m'a accusé. Quelqu'un voulait nous voir partir. Ne vends jamais la terre des ancêtres. » Qui brise les fady du village, et pourquoi ?"
+		},
+		{
+			"id": "elder_honey",
+			"kind": "family",
+			"chapter": 0,
+			"title": "Le miel de l'Ancien",
+			"giver": "cousin_toky",
+			"starts": "talk",
+			"summary": "L'Ancien, le frère de Dadabe, ne parle qu'à ceux qui le respectent. Dadabe lui portait toujours du miel de la forêt.",
+			"offer": [
+				{ "who": "cousin_toky", "mood": "neutral", "say": "« Tu veux que l'Ancien te parle ? Fais comme Dadabe : apporte-lui du miel de la forêt. »" },
+				{ "who": "cousin_toky", "mood": "joy", "say": "« La ruche est dans la forêt. Et sois poli avec lui : il est à cheval sur les manières. »" }
+			],
+			"steps": [
+				{ "goal": "Prends du miel à la ruche, dans la forêt.", "until": "acted:take:honey" },
+				{ "goal": "Offre le miel à l'Ancien, près des zébus.", "until": "acted:give:elder:honey" }
+			],
+			"done": "L'Ancien a accepté ton miel. « Tu as les manières de ton grand-père », a-t-il murmuré.",
+			"reward": { "hasina": 1, "find": ["great_uncle"] }
+		},
+		{
+			"id": "boar_fields",
+			"kind": "family",
+			"chapter": 0,
+			"title": "Le sanglier des rizières",
+			"giver": "uncle_haja",
+			"starts": "talk",
+			"summary": "Un sanglier saccage la rizière de la famille depuis les funérailles. Dadatoa Haja n'a plus la force de le chasser.",
+			"offer": [
+				{ "who": "uncle_haja", "mood": "anger", "say": "« Un sanglier saccage la rizière depuis les funérailles. Chaque nuit, un peu plus. »" },
+				{ "who": "uncle_haja", "mood": "neutral", "say": "« Prends ton bâton et chasse-le dans la forêt. Pas besoin de le tuer : fais-lui peur, il ne reviendra pas. »" }
+			],
+			"steps": [
+				{ "goal": "Chasse le sanglier dans la forêt.", "until": "drove_off:wild_boar" },
+				{
+					"goal": "Retourne voir Dadatoa Haja.",
+					"talk": "uncle_haja",
+					"lines": [
+						{ "who": "uncle_haja", "mood": "joy", "say": "« Il a filé ? Tu tiens ton bâton comme ton grand-père. »" },
+						{ "who": "uncle_haja", "mood": "neutral", "say": "« Tiens, pour ta peine. Et garde l'œil ouvert : un sanglier ne sort pas de la forêt sans raison. »" }
+					]
+				}
+			],
+			"done": "Le sanglier a quitté la rizière. Dadatoa Haja t'a donné de quoi voir venir.",
+			"reward": { "money": 5000 }
+		},
+		{
+			"id": "offering_dadabe",
+			"kind": "family",
+			"chapter": 0,
+			"title": "Une offrande pour Dadabe",
+			"giver": "aunt_voahangy",
+			"starts": "talk",
+			"summary": "Personne n'a porté d'offrande au tombeau depuis les funérailles. Nenitoa Voahangy craint que les razana se sentent oubliés.",
+			"offer": [
+				{ "who": "aunt_voahangy", "mood": "sadness", "say": "« Depuis les funérailles, personne n'est monté au tombeau. Les razana doivent se sentir oubliés. »" },
+				{ "who": "aunt_voahangy", "mood": "neutral", "say": "« Monte sur la colline et dépose une offrande pour Dadabe. Il te faudra peut-être un peu de hasina. »" }
+			],
+			"steps": [
+				{ "goal": "Dépose une offrande au tombeau, sur la colline.", "until": "offering" },
+				{
+					"goal": "Retourne voir Nenitoa Voahangy.",
+					"talk": "aunt_voahangy",
+					"lines": [
+						{ "who": "aunt_voahangy", "mood": "joy", "say": "« Merci, mon enfant. Dadabe doit être fier de toi, là où il est. »" }
+					]
+				}
+			],
+			"done": "Une offrande a été déposée au tombeau des ancêtres, au nom de toute la famille.",
+			"reward": { "hasina": 2 }
+		},
+		{
+			"id": "ony_nights",
+			"kind": "family",
+			"chapter": 0,
+			"title": "Les nuits d'Ony",
+			"giver": "sister_nirina",
+			"starts": "talk",
+			"summary": "Ony pleure toutes les nuits depuis les funérailles. Nirina voudrait savoir si sa fille est protégée.",
+			"offer": [
+				{ "who": "sister_nirina", "mood": "sadness", "say": "« Ony pleure toutes les nuits depuis les funérailles. Les anciens disent qu'un bébé sent ce que les grands ne voient pas. »", "do": "Elle berce Ony contre elle." },
+				{ "who": "sister_nirina", "mood": "neutral", "say": "« Toi qui vas voir l'ombiasy… Demande à son sikidy ce qui rôde autour de nous. »" }
+			],
+			"steps": [
+				{ "goal": "Consulte le sikidy chez l'ombiasy.", "until": "readings:1" },
+				{
+					"goal": "Rassure Nirina.",
+					"talk": "sister_nirina",
+					"lines": [
+						{ "who": "sister_nirina", "mood": "joy", "say": "« Les graines t'ont parlé de la forêt ? Alors le malheur est là-bas, pas dans le berceau d'Ony. »", "do": "Ony s'est endormie dans son lamba." }
+					]
+				}
+			],
+			"done": "Ony dort enfin. Nirina t'a remercié d'un sourire.",
+			"reward": { "find": ["baby_ony"] }
+		},
+		{
+			"id": "mamy_trust",
+			"kind": "family",
+			"chapter": 0,
+			"title": "La confiance de Mamy",
+			"giver": "brother_mamy",
+			"starts": "talk",
+			"summary": "Mamy t'en veut d'être parti si longtemps. Il doute que tu connaisses encore les fady.",
+			"offer": [
+				{ "who": "brother_mamy", "mood": "anger", "say": "« Tu reviens après toutes ces années, et tu crois connaître nos fady ? »" },
+				{ "who": "brother_mamy", "mood": "neutral", "say": "« Prouve-le. Sois sûr de deux fady de cette forêt, et on en reparlera. »" }
+			],
+			"steps": [
+				{ "goal": "Confirme deux fady de la forêt dans ton carnet.", "until": "known:2" },
+				{
+					"goal": "Retourne voir Mamy.",
+					"talk": "brother_mamy",
+					"lines": [
+						{ "who": "brother_mamy", "mood": "embarrassment", "say": "« Bon. Tu n'as pas tout oublié. »" },
+						{ "who": "brother_mamy", "mood": "neutral", "say": "« Dadabe disait que tu reviendrais. Je ne l'ai jamais cru. »" }
+					]
+				}
+			],
+			"done": "Mamy t'a parlé sans colère pour la première fois depuis ton retour.",
+			"reward": { "hasina": 1 }
+		}
+	]
+}

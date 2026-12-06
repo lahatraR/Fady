@@ -48,4 +48,18 @@ signal breath_lost(remaining: int)
 ## Émis par le ChapterManager. Écouté par la carte (écran du verdict) et les bruitages.
 signal judgement_given(report: JudgementReport)
 
+## Le héros a mis un adversaire en fuite (sa clé : « wild_boar »...).
+## Émis par l'adversaire. Écouté par le journal des quêtes.
+signal foe_driven_off(foe: StringName)
+
+## Le joueur a déposé une offrande au tombeau : voici la réponse des razana.
+## Émis par le TodyManager. Écouté par le journal des quêtes.
+signal offering_made(answer: HasinaRules.Offering)
+
+## Une quête commence, passe à l'étape suivante (step : son numéro), ou est accomplie.
+## Émis par le QuestLog. Écouté par la carte (messages, panneau « Ton but ») et les bruitages.
+signal quest_started(quest: QuestDefinition)
+signal quest_advanced(quest: QuestDefinition, step: int)
+signal quest_completed(quest: QuestDefinition)
+
 @warning_ignore_restore("unused_signal")

@@ -150,6 +150,38 @@ Ce que le prologue a déjà semé :
   malade).
 - **Le journal** : un nouvel écran (dans le style du lot 7) liste les quêtes et leur avancée.
 
+#### Ce qui est en place (étape 5)
+
+Les quêtes sont des données (`game/data/quests.json`), comme les fady : on en ajoute une sans
+toucher au code. Une quête est confiée par un parent, ou commence avec le chapitre. Chaque étape
+se termine soit en parlant à quelqu'un (il dit alors les répliques de l'étape), soit quand une
+condition devient vraie : le chapitre terminé, un nombre d'indices, de consultations du sikidy ou
+de fady confirmés dans le carnet, un parent retrouvé, un geste (prendre le miel, l'offrir à
+l'Ancien), un adversaire mis en fuite, une offrande déposée. Un fait arrivé avant que la quête
+commence compte aussi.
+
+Le journal s'ouvre avec **L** ou depuis le menu pause. Le panneau « Ton but » montre l'étape en
+cours de la quête principale ; le carnet et le conseil n'y apparaissent que pendant l'enquête.
+
+Le contenu du chapitre 1 *(proposition à valider)* :
+
+| Quête | Confiée par | Ce qu'il faut faire | Ce qu'elle rapporte |
+|---|---|---|---|
+| Ce que la forêt n'oublie pas (principale) | Bebe Soa, dès le chapitre | L'écouter ; trouver les fady de la forêt et les nommer devant l'Arbre ; revenir la voir | Une lettre du père : il n'a pas brisé le fady dont on l'accuse, quelqu'un voulait voir la famille partir |
+| Le miel de l'Ancien | Toky | Prendre du miel à la ruche, l'offrir à l'Ancien | 1 hasina ; l'Ancien entre dans l'arbre |
+| Le sanglier des rizières | Dadatoa Haja | Chasser le sanglier | 5 000 Ar |
+| Une offrande pour Dadabe | Nenitoa Voahangy | Déposer une offrande au tombeau | 2 hasina |
+| Les nuits d'Ony | Nirina | Consulter le sikidy, rassurer Nirina | Ony entre dans l'arbre |
+| La confiance de Mamy | Mamy | Confirmer deux fady dans le carnet | 1 hasina |
+
+Pour qui a passé le prologue, l'arbre se complète aussi en chemin : s'approcher de l'Ancien (près
+des zébus) ou de Fara (sur la place) les fait entrer dans l'arbre ; Ony est dans les bras de
+Nirina. Seule Nenitoa Lalao reste à placer au village.
+
+**Le chapitre en cours est sauvegardé** : Quitter puis Continuer reprend le même jour, avec le
+même souffle, le même hasina, les mêmes graines, les indices et les consultations du carnet, et
+l'Arbre se souvient d'avoir déjà écouté ce jour-là. Un nouveau chapitre repart de zéro.
+
 ## 7. Les lots de dessins à venir
 
 Les lots 1 à 7 sont utilisés. Chaque nouveau lot est commandé à Claude Design par un prompt (dans
@@ -172,7 +204,7 @@ Les lots 1 à 7 sont utilisés. Chaque nouveau lot est commandé à Claude Desig
 4. Retirer les restes du roguelike : renommer « run », le souffle et l'évanouissement de la
    section 4, la fin du chapitre sans compte à rebours punitif. *(fait)*
 5. Le journal de quêtes, la quête principale du chapitre 1, les quêtes de famille. Avec elles, la
-   sauvegarde du chapitre en cours (aujourd'hui, Quitter puis Continuer le reprend au jour 1).
+   sauvegarde du chapitre en cours. *(fait ; voir la section 6)*
 6. Intégrer le lot 8, puis commander le lot 9.
 
 ## 9. À faire relire par des Malgaches
