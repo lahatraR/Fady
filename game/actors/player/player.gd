@@ -19,11 +19,17 @@ signal arrived
 ## Le groupe du joueur : les habitants et les animaux le retrouvent ainsi, sans lien à régler.
 const GROUP := &"player"
 
-## Vitesse de déplacement, en pixels par seconde.
-const SPEED := 220.0
-## La marche du lot 3 est dessinée pour un pas tranquille : le héros va plus vite, on la
-## joue donc un peu plus vite pour que ses pieds ne glissent pas sur le sol.
-const WALK_ANIMATION_SPEED := 1.5
+## Vitesse de marche, en pixels par seconde : un pas posé, pour avoir le temps de regarder.
+const SPEED := 175.0
+## Le temps pour atteindre sa pleine vitesse, et le temps pour s'arrêter : il part et s'arrête
+## en douceur, sans à-coup, mais sans glisser comme sur de la glace.
+const START_TIME := 0.09
+const STOP_TIME := 0.12
+## La vitesse pour laquelle la marche du lot 3 est dessinée : jouée à cette vitesse, ses
+## pieds ne glissent pas sur le sol. Plus vite ou plus lentement, l'animation suit la vitesse.
+const WALK_NATURAL_SPEED := 146.0
+## En dessous de cette vitesse (quand il finit de s'arrêter), il ne marche plus : il respire.
+const IDLE_BELOW := 20.0
 ## Les images de la marche où un pied touche le sol : un bruit de pas à chacune.
 const STEP_FRAMES: Array[int] = [0, 3]
 ## Quand une scène le mène quelque part (walk_to), il va d'un pas tranquille.
@@ -77,6 +83,8 @@ var _facing := Vector2.DOWN
 var _wading := false
 ## La question posée au moteur physique pour savoir si les pieds sont dans l'eau.
 var _feet_query := PhysicsPointQueryParameters2D.new()
+## La vitesse de la marche, qui suit les touches en douceur (voir START_TIME et STOP_TIME).
+var _walk_velocity := Vector2.ZERO
 ## Vrai pendant qu'une scène le mène quelque part (walk_to) : le joueur n'a plus la main.
 var _guided := false
 var _guided_target := Vector2.ZERO
@@ -102,22 +110,32 @@ func _physics_process(delta: float) -> void:
 	# Le sifflement en cours se termine même si le joueur est figé par un écran.
 	_whistle_time_left = maxf(_whistle_time_left - delta, 0.0)
 	if _guided:
+		_walk_velocity = Vector2.ZERO
 		_walk_guided(delta)
 		return
 	if frozen:
 		velocity = Vector2.ZERO
+		_walk_velocity = Vector2.ZERO
 		if not combat.is_busy():
 			_animate(Vector2.ZERO)
 		return
 	var direction := _move_direction()
+	_walk_velocity = _steer(direction * SPEED, delta)
 	# Le combat a le dernier mot : pendant un coup ou une esquive, il décide de la vitesse.
-	velocity = combat.motion(direction * SPEED, delta)
+	velocity = combat.motion(_walk_velocity, delta)
 	# move_and_slide déplace le corps et le fait glisser le long des murs au lieu de s'y bloquer.
 	move_and_slide()
 	_set_wading(_feet_in_water())
 	if not combat.is_busy():
 		_animate(direction)
 	_check_turning_back(direction, delta)
+
+
+## La marche suit les touches en douceur : elle prend sa vitesse en START_TIME, et s'arrête
+## en STOP_TIME. Changer de direction passe par un court ralenti, comme un vrai pas.
+func _steer(wanted: Vector2, delta: float) -> Vector2:
+	var rate := SPEED / (START_TIME if wanted != Vector2.ZERO else STOP_TIME)
+	return _walk_velocity.move_toward(wanted, rate * delta)
 
 
 ## Une scène mène le héros jusqu'à ce point (le prologue, pour les retrouvailles) : il y va
@@ -163,21 +181,24 @@ func _walk_guided(delta: float) -> void:
 		arrived.emit()
 		return
 	global_position += to_target.normalized() * step
-	_figure.speed_scale = 1.0
+	_figure.speed_scale = GUIDED_SPEED / WALK_NATURAL_SPEED
 	_facing = to_target.normalized()
 	_figure.act(&"walk", Figure.facing_of(to_target))
 
 
 ## Marche dans la direction du mouvement, ou reste immobile (il respire) en gardant la
-## direction où il regardait.
+## direction où il regardait. La marche est jouée à la vitesse du pas : plus lente au départ
+## et à l'arrêt, pour que les pieds ne glissent jamais.
 func _animate(direction: Vector2) -> void:
-	if direction == Vector2.ZERO:
+	var speed := _walk_velocity.length()
+	if direction == Vector2.ZERO and speed < IDLE_BELOW:
 		_figure.speed_scale = 1.0
 		_figure.act(&"idle")
 		return
-	_facing = direction
-	_figure.speed_scale = WALK_ANIMATION_SPEED
-	_figure.act(&"walk", Figure.facing_of(direction))
+	var heading := direction if direction != Vector2.ZERO else _walk_velocity
+	_facing = heading
+	_figure.speed_scale = maxf(speed, IDLE_BELOW * 2.0) / WALK_NATURAL_SPEED
+	_figure.act(&"walk", Figure.facing_of(heading))
 
 
 ## Le bruit des pas suit l'image : il sonne quand le pied dessiné touche le sol.

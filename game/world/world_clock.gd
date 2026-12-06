@@ -12,12 +12,18 @@ signal phase_changed(is_night: bool)
 
 const DAY_COLOR := Color(1.0, 1.0, 1.0)
 const NIGHT_COLOR := Color(0.35, 0.4, 0.65)
-## Durée du fondu entre le jour et la nuit, en secondes.
-const FADE_DURATION := 2.0
+## La lumière dorée de la fin d'après-midi, puis le rose pâle de l'aube.
+const GOLDEN_COLOR := Color(1.0, 0.84, 0.68)
+const DAWN_COLOR := Color(0.86, 0.76, 0.86)
+## Durée du fondu au début d'une phase (le soir qui devient nuit, l'aube qui devient jour).
+const FADE_DURATION := 25.0
+## Durée de la lumière qui change avant la fin d'une phase (l'heure dorée, l'aube qui pointe).
+const TWILIGHT_DURATION := 35.0
 
-## Durées en secondes. Réglables dans l'Inspecteur. Un jour et sa nuit : 3 minutes.
-@export var day_duration := 120.0
-@export var night_duration := 60.0
+## Durées en secondes. Réglables dans l'Inspecteur. Un jour et sa nuit : 9 minutes, pour avoir
+## le temps de vivre la journée sans que la nuit tombe d'un coup.
+@export var day_duration := 360.0
+@export var night_duration := 180.0
 ## Un jour sur combien est un jour fady (3 = le 3e, le 6e, le 9e jour...).
 @export var sacred_day_period := 3
 ## Le nœud qui teinte tout le monde (CanvasModulate) : blanc le jour, bleu sombre la nuit.
@@ -33,8 +39,8 @@ var is_sacred_day: bool:
 		return sacred_day_period > 0 and day % sacred_day_period == 0
 
 var _timer := Timer.new()
-## Le fondu de la teinte en cours, s'il y en a un.
-var _fade: Tween
+## La teinte au début de la phase : on part d'elle en douceur (FADE_DURATION).
+var _phase_start_color := DAY_COLOR
 
 
 func _ready() -> void:
@@ -63,10 +69,8 @@ func set_time(p_day: int, p_is_night: bool) -> void:
 	day = maxi(p_day, 1)
 	is_night = p_is_night
 	_timer.start(night_duration if is_night else day_duration)
-	if _fade != null:
-		_fade.kill()
-	if tint != null:
-		tint.color = NIGHT_COLOR if is_night else DAY_COLOR
+	_phase_start_color = NIGHT_COLOR if is_night else DAY_COLOR
+	_update_tint()
 
 
 ## Le héros a dormi (évanoui, veillé par Bebe Soa) : le jour suivant se lève.
@@ -88,6 +92,29 @@ func _on_timer_timeout() -> void:
 func _start_phase() -> void:
 	_timer.start(night_duration if is_night else day_duration)
 	if tint != null:
-		# Un Tween fait varier une propriété progressivement : ici, la couleur de la teinte.
-		_fade = create_tween()
-		_fade.tween_property(tint, "color", NIGHT_COLOR if is_night else DAY_COLOR, FADE_DURATION)
+		_phase_start_color = tint.color
+
+
+func _process(_delta: float) -> void:
+	_update_tint()
+
+
+## La couleur du monde suit l'heure, sans à-coup : au début d'une phase, elle quitte en douceur
+## la lumière d'avant ; à la fin, elle prend déjà celle qui vient (l'heure dorée avant la nuit,
+## l'aube avant le jour).
+func _update_tint() -> void:
+	if tint == null:
+		return
+	var duration := night_duration if is_night else day_duration
+	var left := _timer.time_left if not _timer.is_stopped() else duration
+	var elapsed := duration - left
+	var settled := NIGHT_COLOR if is_night else DAY_COLOR
+	var coming := DAWN_COLOR if is_night else GOLDEN_COLOR
+	var color := settled
+	var twilight := minf(TWILIGHT_DURATION, duration * 0.3)
+	if left < twilight:
+		color = settled.lerp(coming, smoothstep(0.0, 1.0, 1.0 - left / twilight))
+	var fade := minf(FADE_DURATION, duration * 0.3)
+	if elapsed < fade:
+		color = _phase_start_color.lerp(color, smoothstep(0.0, 1.0, elapsed / fade))
+	tint.color = color

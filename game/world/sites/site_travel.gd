@@ -13,7 +13,7 @@ signal entered(site: BattleSite)
 signal left(site: BattleSite)
 
 ## La durée du fondu, dans un sens puis dans l'autre.
-const FADE := 0.35
+const FADE := 0.55
 const SPOT_SCENE := preload("res://world/prologue/spot.tscn")
 ## Les lieux : leur coin haut-gauche dans le monde (hors de la carte, 1600 × 1000), et leur
 ## passage sur la carte.

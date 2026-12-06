@@ -66,6 +66,10 @@ l'usage d'IA sera déclaré sur Steam comme l'exige la plateforme.
 | `game/foes/` | Lot 8b (adversaires) | Les adversaires du chapitre 1 : le sanglier sauvage (le lambo), l'angatra, les lolo, le kalanoro, les pilleurs de tombeaux (au bâton, à la fronde), le lalomena, le songomby et sa seconde phase ; leurs planches d'animation et leurs fiches, avec leurs zones de combat ; leurs projectiles (`foes/projectiles/`) |
 | `game/world/sites/` | Lot 8b (adversaires) | Les lieux de combat : la clairière du bois sacré et la berge de la rivière (fond, milieu, premier plan, lucioles de nuit), et leurs décors à part (`props/` : buissons, rochers, troncs, hautes herbes, roseaux, outils et cordes des pilleurs) |
 | `game/art/offerings/` | Lot 8b (adversaires) | Les offrandes (miel, riz dans une feuille, bananes, canne à sucre, bonbons, eau, tissu blanc, pièces, betsabetsa, toaka gasy) |
+| `game/characters/hero_*/hero_*_combat.json`, `*_combat_atlas.png`, `*_attack_atlas.png` | Lot 8a (combat) | Le héros en combat, dans ses quatre tenues : en garde, course, trois coups de bâton, esquive, parade, recul, évanouissement, se relever, offrande, kabary ; dessinés par programme à partir des planches du lot 3 (`Design/FADY_lot8a_combat/source/`) |
+| `game/art/maps/ch1/` | Lot 10 (paysages) | La carte peinte du chapitre 1 (village, cour, rizière, rivière et gué, forêt, bois sacré), le masque de l'eau pour le courant animé, la liste des plantes ; dessinées pixel par pixel par programme (`Design/FADY_lot10_paysages/source/`) |
+| `game/art/ambiance/` | Lot 10 (paysages) | Le halo des lumières de la nuit, les feuilles qui tombent, la vapeur des marmites |
+| `game/art/objects/vegetation/` | Lot 10 (paysages) | La végétation : grands arbres et arbres moyens de la forêt humide, manguiers, buissons (fleuris, à baies), fougères, herbes hautes, bambous, bananier, jeune arbre, rocher moussu |
 
 La carte de Madagascar (lot 6) est dessinée d'après les données de
 [Natural Earth](https://www.naturalearthdata.com) (domaine public) : *Made with Natural Earth*.

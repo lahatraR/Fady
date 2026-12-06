@@ -6,9 +6,20 @@ extends CanvasLayer
 ## Un CanvasLayer est dessiné par-dessus le monde et ne bouge pas avec la caméra : c'est
 ## là qu'on met tout ce qui doit rester fixe à l'écran. Il échappe aussi à la teinte de nuit.
 
-## Durée d'affichage d'un message avant son fondu, en secondes.
-const NOTICE_DURATION := 4.0
+## Durée d'affichage d'un message, en secondes : au moins NOTICE_DURATION, plus le temps de
+## lire les longs (NOTICE_READING caractères par seconde), sans dépasser NOTICE_LONGEST.
+const NOTICE_DURATION := 4.5
+const NOTICE_READING := 22.0
+const NOTICE_LONGEST := 9.0
 const NOTICE_FADE := 1.0
+const NOTICE_FADE_IN := 0.25
+## Au plus tant de messages à la fois, l'un sous l'autre : un nouveau message ne chasse plus
+## celui qu'on était en train de lire, il se met dessous.
+const NOTICE_MAX_LINES := 3
+## L'aide des touches, en bas de l'écran, reste le temps de les apprendre (en secondes de jeu),
+## puis s'efface en douceur : la touche H les redonne toutes.
+const CONTROLS_HELP_TIME := 150.0
+const CONTROLS_HELP_FADE := 3.0
 
 ## Les icônes qui changent selon l'état (preload charge l'image une fois, au chargement).
 const PHASE_ICONS := {
@@ -59,8 +70,11 @@ const ITEM_ICONS := {
 var _notice_tween: Tween
 ## La dernière étape conseillée : quand elle change, on la fait briller un instant.
 var _shown_step := -1
-## L'image (frame) où le dernier message a été affiché.
-var _notice_frame := -1
+## Les messages à l'écran, du plus ancien au plus récent : [texte, instant où il s'efface].
+var _notices: Array[Array] = []
+## Le temps de jeu écoulé (il s'arrête avec la pause) : les messages et l'aide le suivent.
+var _clock := 0.0
+var _controls_help_faded := false
 
 
 func _ready() -> void:
@@ -101,19 +115,57 @@ func show_status(status: HudStatus) -> void:
 		_item_value.text = item_name.left(1).to_upper() + item_name.substr(1)
 
 
-## Affiche un message quelques secondes, puis le fait disparaître en fondu.
-## Plusieurs messages envoyés pendant la même image (un choix ET le fady qu'il brise)
-## s'affichent ensemble, l'un sous l'autre, au lieu de s'effacer.
+## Affiche un message le temps de le lire, puis le fait disparaître en fondu. Un nouveau
+## message se met sous ceux qu'on lit encore (NOTICE_MAX_LINES au plus) : aucun n'est chassé
+## avant son heure. Le même message répété reste simplement un peu plus longtemps.
 func notify(text: String) -> void:
-	var frame := Engine.get_process_frames()
-	_notice.text = (_notice.text + "\n" + text) if frame == _notice_frame else text
-	_notice_frame = frame
-	_notice.modulate.a = 1.0
-	# Un nouveau message interrompt le fondu du précédent.
+	var until := _clock + clampf(NOTICE_DURATION + text.length() / NOTICE_READING, NOTICE_DURATION, NOTICE_LONGEST)
+	for notice: Array in _notices:
+		if notice[0] == text:
+			notice[1] = until
+			_show_notices()
+			return
+	_notices.append([text, until])
+	while _notices.size() > NOTICE_MAX_LINES:
+		_notices.pop_front()
+	_show_notices()
+
+
+func _process(delta: float) -> void:
+	_clock += delta
+	var live := _notices.filter(func(notice: Array) -> bool: return notice[1] > _clock)
+	if live.size() != _notices.size():
+		_notices.assign(live)
+		if _notices.is_empty():
+			_fade_notice_out()
+		else:
+			_notice.text = _notices_text()
+	if not _controls_help_faded and _clock >= CONTROLS_HELP_TIME:
+		_controls_help_faded = true
+		create_tween().tween_property(_controls_help, "modulate:a", 0.0, CONTROLS_HELP_FADE)
+
+
+func _notices_text() -> String:
+	var lines: PackedStringArray = []
+	for notice: Array in _notices:
+		lines.append(notice[0])
+	return "\n".join(lines)
+
+
+func _show_notices() -> void:
+	_notice.text = _notices_text()
+	if _notice_tween != null:
+		_notice_tween.kill()
+	# Il était effacé : il apparaît en douceur ; il était là : il reste.
+	if _notice.modulate.a < 1.0:
+		_notice_tween = create_tween()
+		_notice_tween.tween_property(_notice, "modulate:a", 1.0, NOTICE_FADE_IN * (1.0 - _notice.modulate.a))
+
+
+func _fade_notice_out() -> void:
 	if _notice_tween != null:
 		_notice_tween.kill()
 	_notice_tween = create_tween()
-	_notice_tween.tween_interval(NOTICE_DURATION)
 	_notice_tween.tween_property(_notice, "modulate:a", 0.0, NOTICE_FADE)
 
 

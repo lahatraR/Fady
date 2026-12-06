@@ -229,8 +229,9 @@ Les lots 1 à 7 sont utilisés. Chaque nouveau lot est commandé à Claude Desig
 |---|---|
 | **8. Combat** | Les animations de combat du héros, les ennemis du chapitre 1 et leur boss, les effets (coups, hasina, apaisement, fady brisé), l'interface de combat |
 | 9. Intrigue et quêtes | L'antagoniste et ses hommes, les nouveaux personnages de quête, les objets et l'équipement, l'écran du journal |
-| 10. Les Hautes Terres | Les lieux et les habitants du chapitre 2 |
-| 11. Kabary et moraingy | La scène de joute, les animations du duel |
+| 10. Paysages vivants | La carte du chapitre 1 peinte pour de bon, l'eau, la végétation, les lieux de combat refaits, leurs entrées, les heures du jour, les lumières, la vie du décor, des mouvements plus doux pour le héros (voir la section 11) |
+| 11. Les Hautes Terres | Les lieux et les habitants du chapitre 2 |
+| 12. Kabary et moraingy | La scène de joute, les animations du duel |
 
 ## 8. L'ordre de travail
 
@@ -245,6 +246,13 @@ Les lots 1 à 7 sont utilisés. Chaque nouveau lot est commandé à Claude Desig
    sauvegarde du chapitre en cours. *(fait ; voir la section 6)*
 6. Intégrer le lot 8, puis commander le lot 9. *(lot 8b intégré : voir « Les lieux de combat »
    dans la section 4 ; le lot 8a reste à intégrer ; le prompt du lot 9 est écrit)*
+7. La fluidité côté jeu (section 11), sans attendre de nouveaux dessins. *(fait : image fluide,
+   héros qui accélère et freine, caméra avec avance, jours de 6 minutes, messages en file)*
+8. Les dessins sont désormais faits en interne (plus de Claude Design) : le lot 10a (la carte
+   peinte et sa végétation) *(fait)*, puis le lot 8a (le héros en combat *(fait : ses
+   planches, voir `Design/FADY_lot8a_combat/LISEZMOI.md`)*, les effets, l'interface), le lot
+   10b (les lumières de la nuit, les ombres des nuages, les feuilles, la vapeur *(fait)* ; les
+   heures du jour par tables de couleurs, les fenêtres éclairées, les oiseaux), le lot 9.
 
 ## 9. À faire relire par des Malgaches
 
@@ -264,3 +272,79 @@ Les lots 1 à 7 sont utilisés. Chaque nouveau lot est commandé à Claude Desig
   le joueur se présente devant l'Arbre quand il se sent prêt.
 - **Les compagnons** : Toky ou Mamy qui combattent à nos côtés, dès le chapitre 1 ou plus tard ?
   Je propose plus tard : un compagnon guidé par l'ordinateur demande beaucoup de réglages.
+
+## 11. La beauté et la fluidité (proposition à valider)
+
+But : un jeu en pixel art qui ne paraisse jamais « fait à la hâte » ni pressé. Le joueur doit
+avoir envie de regarder le paysage, et le temps de le faire.
+
+### Ce qui fait « précipité » aujourd'hui (constaté sur les captures du 6 décembre 2026)
+
+- **Le décor.** La carte est encore celle du prototype :
+  - des rectangles de tuiles posés côte à côte, aux bords droits (la cour, le chemin, la rivière) ;
+  - un voile vert sur la forêt, un polygone sombre pour le bois sacré ;
+  - les noms de lieux écrits sur le sol ;
+  - des arbres plantés un par un sur un fond vide.
+
+  Les dessins du lot 5 sont eux-mêmes assez plats : Claude Design les a produits par programme.
+- **Le mouvement :**
+  - la physique est calculée 60 fois par seconde, sans interpolation : sur un écran à 120 ou
+    144 Hz, le héros et la caméra avancent par petits à-coups ;
+  - le héros démarre et s'arrête net ;
+  - il marche à 220 px/s, avec une marche de 6 images que le jeu accélère d'une fois et demie :
+    les pieds glissent, l'allure paraît pressée.
+- **Le temps.** Un jour dure 2 minutes, une nuit 1 minute, et la nuit tombe en 2 secondes. Le héros
+  le dit lui-même : « La nuit tombe si vite ».
+- **Les textes :**
+  - un message chasse le précédent avant qu'on ait fini de le lire ;
+  - l'aide des touches reste affichée en permanence sur deux lignes ;
+  - les bulles se chevauchent ;
+  - à l'arrivée au village, quatre textes s'affichent en même temps.
+
+### Côté jeu, sans attendre de nouveaux dessins (étape 7)
+
+1. **Une image fluide :**
+   - l'interpolation physique de Godot, pour que le mouvement suive la fréquence de l'écran ;
+   - une remise à zéro à chaque saut de position (entrée dans un lieu, chargement).
+2. **Le héros :**
+   - une accélération et un freinage courts (environ 0,08 s et 0,12 s) ;
+   - une marche plus posée (environ 170 px/s au lieu de 220) ;
+   - une animation réglée sur la vitesse, pour que les pieds ne glissent plus.
+3. **La caméra :** un lissage plus doux et une légère avance dans le sens de la marche, sans
+   tremblement à l'arrêt.
+4. **Le temps :**
+   - un jour d'environ 6 minutes et une nuit d'environ 3 minutes ;
+   - une aube et un crépuscule ;
+   - des passages de 20 à 30 secondes au lieu de 2.
+
+   À valider : le jugement donne une parole par jour, donc des jours plus longs le rendent plus
+   lent.
+5. **Les textes :**
+   - une file d'attente : un message à la fois, chacun au moins 3 secondes, puis un fondu ;
+   - l'aide des touches seulement pendant les premières minutes, ensuite sur H ;
+   - des bulles qui s'écartent l'une de l'autre ;
+   - une arrivée au village où les messages viennent l'un après l'autre.
+6. **Les menus :** une ouverture et une fermeture en fondu court partout (journal, carnet, pause,
+   dialogue).
+7. **Un peu de vie dans le décor actuel :**
+   - l'eau qui ondule ;
+   - les palmes et les herbes qui bougent au vent ;
+   - des ombres de nuages qui passent.
+
+   Ce sont des effets programmés (shaders), gardés ensuite avec le lot 10.
+
+### Avec le lot 10 (étape 8)
+
+*Lot 10a fait (voir `Design/FADY_lot10_paysages/LISEZMOI.md`) : un seul sol peint, le courant
+animé sur l'eau, 202 plantes triées avec les personnages, les grands arbres qui s'effacent quand
+le héros passe derrière. Les collisions restent celles des éléments du décor (pas de masque de
+marche) : c'est plus simple, et ça suffit pour cette carte.*
+
+- La carte reconstruite à partir du sol peint, avec :
+  - les éléments du milieu triés avec les personnages ;
+  - les feuillages du premier plan, qui deviennent transparents quand le héros passe dessous ;
+  - les collisions lues dans le masque de marche.
+- Les heures du jour par tables de couleurs (aube, jour, heure dorée, crépuscule, nuit, monde en
+  colère) au lieu du voile bleu ; les lumières de la nuit en halos.
+- Les animations d'ambiance semées dans la carte (oiseaux, fumée, linge, eau).
+- La nouvelle marche du héros, réglée avec son `stride_px`.

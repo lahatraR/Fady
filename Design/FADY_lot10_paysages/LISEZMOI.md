@@ -1,0 +1,104 @@
+# Lot 10 — Paysages vivants (10a : la carte peinte et sa végétation ; 10b : la lumière et la vie)
+
+Dessiné en interne, pixel par pixel, par les scripts de `source/` (pas de bruit aléatoire
+plaqué : des grappes de pixels, des rampes de couleurs décalées en teinte, la lumière
+toujours en haut à gauche). Tout se régénère à l'identique (graines fixes).
+
+## Ce qui change dans le jeu
+
+- **Le sol du chapitre 1** n'est plus fait de rectangles répétés : c'est une seule image
+  peinte de 800 × 500 pixels (affichée × 2, 1600 × 1000 dans le jeu). La cour, les chemins
+  de latérite, la rizière en terrasses, la rivière et ses berges, le gué, la forêt et le bois
+  sacré se fondent les uns dans les autres, sans bord droit.
+- **L'eau bouge** : un shader (`game/world/effects/ground_water.gdshader`) fait descendre de
+  petits reflets pixel par pixel, seulement sur l'eau (le masque `ch1_water_mask.png`).
+- **La zone de la rivière** suit exactement le tracé peint (un polygone au lieu d'un rectangle) :
+  le son de l'eau et la détection restent justes.
+- **202 plantes** posées par `place_vegetation.py` : rien sur les chemins, l'eau, la cour, la
+  rizière ; rien devant les personnages, les objets à observer et les passages (un grand arbre
+  n'est jamais planté juste au sud de ce qu'il cacherait sous son feuillage) ; une forêt plus
+  dense sur les bords de la carte (elle cadre l'image), plus claire le long du sentier ; le cœur
+  du bois sacré reste une clairière ; le village reste ouvert.
+- **Les grands arbres s'effacent** (45 % d'opacité, en douceur) quand le héros passe derrière :
+  on ne le perd jamais de vue.
+- Les arbres et fougères déjà posés (village, forêt, bois sacré, gardien) sont redessinés.
+
+## Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `avant_apres_jeu.png` | Le village, la forêt et le bois sacré dans le jeu, avant et après |
+| `map/ch1_ground_day.png` | Le sol peint, de jour (natif 800 × 500) |
+| `map/ch1_ground_day_x2.png` | Le même, × 2, pour regarder |
+| `map/ch1_water_mask.png` | Le masque de l'eau (blanc = eau), lu par le shader du courant |
+| `map/ch1_layout.json` | Le tracé de la rivière (polygone, en pixels du jeu) et les tons ajoutés |
+| `map/ch1_vegetation.json` | La liste des plantes : dessin, position, empreinte, vent, transparence |
+| `vegetation/*.png` | Les 18 plantes (taille native, affichées × 2) |
+| `vegetation/_planche_vegetation_x3.png` | La planche de toutes les plantes, × 3, pour regarder |
+| `source/fady_paint.py` | La boîte à outils : palette, rampes, toile, formes, courbes |
+| `source/paint_ch1_ground.py` | Peint le sol, le masque de l'eau, le tracé de la rivière |
+| `source/paint_vegetation.py` | Dessine les plantes et la planche |
+| `source/place_vegetation.py` | Pose les plantes sur la carte |
+
+Pour tout refaire (depuis `source/`) :
+
+```
+python paint_ch1_ground.py ../map
+python paint_vegetation.py ../vegetation
+python place_vegetation.py ../map
+```
+
+## Les 14 tons ajoutés à la palette (à valider)
+
+La palette de la bible n'avait pas assez de verts et de bruns intermédiaires pour peindre un
+sol sans aplats. Ces tons s'intercalent entre ceux de la bible, sans en changer l'esprit :
+
+| Nom | Couleur | Où |
+|---|---|---|
+| sous_bois | `#102C24` (16, 44, 36) | le plus sombre de la forêt, sous les grands arbres ; les ombres portées |
+| herbe_ombre | `#24563C` (36, 86, 60) | entre « profond » et « forêt » |
+| mousse | `#3E7842` (62, 120, 66) | la mousse du bois sacré |
+| herbe | `#60923E` (96, 146, 62) | le vert du sol du village, plus calme que « riz » |
+| herbe_soleil | `#BCCC64` (188, 204, 100) | le haut des touffes au soleil |
+| terre_ombre | `#A07A50` (160, 122, 80) | l'ombre sur la terre battue |
+| lat_clair | `#BC7450` (188, 116, 80) | la latérite usée, au soleil |
+| lat_poussiere | `#A65C40` (166, 92, 64) | le chemin de latérite, poussiéreux : plus doux que « terre rouge », pour que le chemin ne crie pas dans l'herbe |
+| lat_ombre | `#844630` (132, 70, 48) | le bord du chemin, entre la latérite et l'herbe |
+| eau_profonde | `#1E5470` (30, 84, 112) | le milieu de la rivière |
+| eau_claire | `#64B6BA` (100, 182, 186) | les reflets, le bord peu profond |
+| sable_mouille | `#96744C` (150, 116, 76) | le sable au bord de l'eau |
+| humus | `#4A3E28` (74, 62, 40) | la terre sombre de la forêt |
+| litiere | `#7A623A` (122, 98, 58) | les feuilles mortes |
+
+## 10b : la lumière et la vie
+
+- **Les lumières de la nuit** (`game/world/effects/night_lights.gd`) : les foyers de la cuisine
+  dehors (qui vacillent doucement), la porte de la maison, la lampe de l'épicerie, la porte de la
+  maison en briques. Elles s'allument un peu dès l'heure dorée, brillent en pleine nuit, et
+  s'éteignent au matin. Le halo est dessiné en anneaux nets (`ambiance/light_halo.png`) : une
+  lumière en pixel art, pas un dégradé flou.
+- **Les ombres des nuages** (`game/world/effects/cloud_shadows.gdshader`) : elles passent
+  lentement sur toute la carte, de jour, sur la grille du pixel art (un cœur net et une frange
+  tramée) ; elles s'effacent avec le soir.
+- **Les feuilles qui tombent** dans la forêt de l'Est : rares et lentes (une ou deux à l'écran),
+  vertes ou jaunies (`ambiance/leaf_a.png`, `leaf_b.png`).
+- **La vapeur des marmites** de la cuisine dehors (`ambiance/smoke_puff.png`).
+- L'horloge du monde dit maintenant « combien il fait nuit » (`WorldClock.darkness()`), d'après
+  la teinte du monde : tout ce qui suit l'heure s'en sert.
+
+| Fichier | Rôle |
+|---|---|
+| `ambiance/light_halo.png` | Le halo d'une lumière (96 × 96, blanc : la couleur vient du jeu) |
+| `ambiance/leaf_a.png`, `leaf_b.png` | Une feuille verte, une feuille jaunie (4 × 3) |
+| `ambiance/smoke_puff.png` | Une bouffée de vapeur (6 × 6) |
+| `ambiance/_apercu_ambiance.png` | Les quatre dessins, × 4, sur la nuit |
+| `source/paint_ambiance.py` | Les dessine (`python paint_ambiance.py ../ambiance`) |
+
+Aucune couleur ajoutée.
+
+## Pas encore fait (suite du lot 10)
+
+- **10b, la suite** : les heures du jour par tables de couleurs (aube, heure dorée, crépuscule,
+  colère des ancêtres) au lieu de la teinte actuelle ; les fenêtres éclairées ; les oiseaux,
+  le linge qui sèche.
+- **10c** : la marche du héros en 8 images, le regard au repos, le départ et l'arrêt.

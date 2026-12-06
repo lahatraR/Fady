@@ -7,7 +7,9 @@ bois sacré, la berge, le songomby).
 
 Le lot 9 dessine ce que l'histoire du chapitre 1 demande maintenant que le combat existe :
 l'antagoniste et ses hommes, les personnages de quête qui manquent, les objets qu'on porte et
-qu'on reçoit, l'écran du journal, et les entrées des lieux de combat sur la carte.
+qu'on reçoit, et l'écran du journal. Les entrées des lieux de combat sur la carte sont passées au
+lot 10 (`docs/prompt_lot10_paysages.md`), avec la carte peinte : le lot 9 peut donc partir en même
+temps que le lot 10, dans une autre conversation.
 
 ```text
 Tu es directeur artistique sur FADY, un jeu vidéo 2D en pixel art (Godot 4) qui se passe à Madagascar. Tu as déjà livré les lots 1 à 8 (bible des personnages, storyboard, animations, foules, lieux, carte, interface, combat) : je les joins. On garde exactement ce style, cette palette et ces formats.
@@ -54,29 +56,25 @@ Aujourd'hui le journal est monté avec les pièces du lot 7. Dessine-le pour de 
 - des pictos 24 × 24 : quête nouvelle, en cours, terminée, et « qui l'a confiée » (une petite silhouette) ;
 - un séparateur de section et un cadre pour la récompense (argent, hasina).
 
-## 6. Les entrées des lieux de combat sur la carte
-Les lieux du lot 8b sont reliés à la carte du village par des passages. Dessine ces entrées, en vue de dessus 3/4 comme les décors du lot 5 (taille native, affichage ×2), de jour et de nuit :
-- l'orée du bois sacré : un sentier qui s'enfonce entre deux grands arbres, un petit autel de pierres à l'entrée (sans tombeau), environ 96 × 96 ;
-- la descente vers la berge : quelques marches de terre et de racines vers la rivière, des roseaux, environ 96 × 64 ;
-- un repère discret qui pulse doucement (2 à 4 images) pour signaler un passage, 16 × 16.
-
-## 7. Trois illustrations du chapitre 1 (format du storyboard, lot 2)
+## 6. Trois illustrations du chapitre 1 (format du storyboard, lot 2)
 - Le songomby apaisé qui s'éloigne entre les arbres du bois sacré, à l'aube.
 - Le pilleur ligoté qui avoue, la berge la nuit, le héros accroupi pour l'écouter.
 - L'acheteur qui arrive au village, chaussures brillantes dans la poussière rouge, les villageois qui le regardent.
 
-## 8. Contraintes techniques (comme les lots précédents)
+## 7. Contraintes techniques (comme les lots précédents)
 - Pixel art HD, filtre « nearest », ni demi-pixels ni anticrénelage. Vue de dessus 3/4. Ombre douce déjà dessinée sous chaque personnage.
+- Des mouvements doux : 8 images pour une marche (avec, dans le JSON, stride_px : la distance en pixels natifs parcourue pendant un cycle, pieds bien posés), 4 images au moins pour un idle qui respire, une préparation avant chaque action et un léger dépassement après, des images d'étirement pour les gestes rapides, les cheveux et les vêtements qui suivent le corps avec une image de retard. Les boucles s'enchaînent sans à-coup.
+- La lumière vient d'en haut à gauche, pour tout le jeu.
 - Palette du lot 1 (palette_28) et les couleurs déjà ajoutées. Si tu en ajoutes, liste-les et explique pourquoi.
 - Livrables : PNG transparents et SVG source, noms en snake_case anglais (buyer_walk.png, henchman_attack.png). Un LISEZMOI qui liste les tailles, les ancres, les animations, leurs images, leur cadence, et les zones de coup. Les fiches JSON comme au lot 8b (cell, anchor, atlas, rows, hurtbox, hitbox, active_frames).
 
-## 9. Charte culturelle (non négociable)
+## 8. Charte culturelle (non négociable)
 - Les razana (les ancêtres) ne sont JAMAIS des ennemis ni des monstres. L'ombiasy non plus. Aucun rituel réel (funérailles, retournement des morts, possession) mis en spectacle.
 - L'antagoniste et ses hommes ne représentent aucune région, aucune ethnie, aucun groupe, aucune entreprise réels.
 - Les tombeaux restent respectés : personne ne se bat dessus, personne n'est montré en train de les ouvrir.
 - Aucune mort, aucun sang. Aucune copie d'un jeu existant, aucune marque réelle.
 - Si tu hésites sur un détail culturel (un vêtement, un objet, un geste, un nom), signale-le au lieu d'inventer : tout sera relu par des Malgaches.
 
-## 10. Comment on travaille
-Propose d'abord ton plan. Livre ensuite en deux fois : d'abord 9a (l'antagoniste, ses hommes, les personnages de quête, les objets en main), attends ma validation, puis 9b (la lettre et les objets de l'histoire, l'équipement, le journal, les entrées des lieux, les illustrations).
+## 9. Comment on travaille
+Propose d'abord ton plan. Livre ensuite en deux fois : d'abord 9a (l'antagoniste, ses hommes, les personnages de quête, les objets en main), attends ma validation, puis 9b (la lettre et les objets de l'histoire, l'équipement, le journal, les illustrations).
 ```

@@ -51,10 +51,10 @@ const GLUED_SIGNS: Array[String] = ["?", "!", ":", ";", "»"]
 const POP_DURATION := 0.18
 const FADE_DURATION := 0.35
 ## Temps de lecture : une base, plus un peu par lettre, dans des bornes raisonnables.
-const READ_BASE := 1.4
-const READ_PER_CHARACTER := 0.055
-const READ_MIN := 2.2
-const READ_MAX := 6.5
+const READ_BASE := 1.8
+const READ_PER_CHARACTER := 0.06
+const READ_MIN := 2.8
+const READ_MAX := 8.0
 
 @export var style := Style.SPEECH
 
