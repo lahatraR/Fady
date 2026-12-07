@@ -339,7 +339,7 @@ droite : c'est contrôlé par le script.
   aux pieds posés va à 48 px/s. Pour la caler, il faudrait la jouer près de 4 fois plus vite,
   ce qui ressemble à une course saccadée. La cadence de la marche suit donc la vitesse sans
   dépasser 1,2 fois la cadence dessinée. L'autre choix (jouer la course, qui va à 168 px/s,
-  sans glisser) est prêt si on le préfère.
+  sans glisser) a été écarté : on garde la marche (choix du 7 décembre 2026).
 
 **Les vérifications** (`test_fx`) : les planches chargées pour les quatre tenues, le lot 3 et
 le combat intacts, les vitesses naturelles, le départ puis la marche en 8 images (cadence

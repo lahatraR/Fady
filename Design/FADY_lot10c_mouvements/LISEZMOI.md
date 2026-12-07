@@ -42,14 +42,14 @@ Le héros avance à **175 px/s**. Une marche dont les pieds ne glissent pas va �
 la caler sur 175 px/s, il faudrait la jouer près de 4 fois plus vite (environ 44 images par
 seconde), ce qui ressemble à une course saccadée.
 
-**Le choix fait :** la marche reste l'allure du héros. Sa cadence suit sa vitesse, mais sans
-dépasser **1,2 fois** la cadence dessinée (`WALK_MAX_SCALE` dans `player.gd`) : les pieds
-glissent un peu, le pas reste calme. Les aperçus `_apercu_<tenue>_pas.gif` montrent les deux
+**Le choix fait** (confirmé le 7 décembre 2026) **:** la marche reste l'allure du héros. Sa
+cadence suit sa vitesse, mais sans dépasser **1,2 fois** la cadence dessinée (`WALK_MAX_SCALE`
+dans `player.gd`) : les pieds glissent un peu, le pas reste calme. Les aperçus `_apercu_<tenue>_pas.gif` montrent les deux
 (la marche calée, et la marche à la vitesse du jeu).
 
-**L'autre choix possible :** jouer la course (`run`) quand il se déplace. À 175 px/s elle va
+**L'autre choix, écarté :** jouer la course (`run`) quand il se déplace. À 175 px/s elle va
 presque à sa vitesse naturelle (168 px/s) : les pieds ne glissent plus, mais il trottine en
-permanence. C'est un petit changement dans `player.gd` (`_walk_on`, `_walk_scale`).
+permanence. Ce serait un petit changement dans `player.gd` (`_walk_on`, `_walk_scale`).
 
 ## Dans le jeu
 
@@ -103,4 +103,5 @@ personnages du lot 3 ressortent identiques, pixel pour pixel) :
 - Les poses sont construites à partir des sprites du lot 1, comme au lot 3 : c'est plus souple
   qu'avant, mais un animateur pourra encore reprendre les contacts et le poids.
 - En lamba (`hero_f_local`), le pas est court (8 px par cycle) : la marche y glisse davantage.
-- La course (`run`) est livrée mais le héros ne la joue pas encore hors combat (voir plus haut).
+- La course (`run`) est livrée mais le héros ne la joue pas hors combat : on a gardé la marche
+  (voir plus haut).
