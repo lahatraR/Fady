@@ -14,7 +14,7 @@ toujours en haut à gauche). Tout se régénère à l'identique (graines fixes).
   petits reflets pixel par pixel, seulement sur l'eau (le masque `ch1_water_mask.png`).
 - **La zone de la rivière** suit exactement le tracé peint (un polygone au lieu d'un rectangle) :
   le son de l'eau et la détection restent justes.
-- **202 plantes** posées par `place_vegetation.py` : rien sur les chemins, l'eau, la cour, la
+- **187 plantes** posées par `place_vegetation.py` : rien sur les chemins, l'eau, la cour, la
   rizière ; rien devant les personnages, les objets à observer et les passages (un grand arbre
   n'est jamais planté juste au sud de ce qu'il cacherait sous son feuillage) ; une forêt plus
   dense sur les bords de la carte (elle cadre l'image), plus claire le long du sentier ; le cœur
@@ -22,6 +22,11 @@ toujours en haut à gauche). Tout se régénère à l'identique (graines fixes).
 - **Les grands arbres s'effacent** (45 % d'opacité, en douceur) quand le héros passe derrière :
   on ne le perd jamais de vue.
 - Les arbres et fougères déjà posés (village, forêt, bois sacré, gardien) sont redessinés.
+- **Lot 10d** : la route du village, les sentiers, le sentier de la forêt et la cour sont
+  redessinés dans `paint_ch1_ground.py` (voir `Design/FADY_lot10d_village/LISEZMOI.md`). Les
+  tracés du lot 10a y sont gardés (`YARD_10A`, `PATH_10A`, `TRAIL_10A`) : `place_vegetation.py`
+  pose les plantes d'après eux, pour que la végétation ne bouge pas, puis retire celles qui
+  tombent sur les nouveaux chemins.
 
 ## Fichiers
 

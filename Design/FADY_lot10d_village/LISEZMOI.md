@@ -77,6 +77,29 @@ le portrait d'un ancien.
 - **Le tombeau :** un socle de pierres taillées à deux degrés sur un tertre d'herbe, la dalle
   blanchie, la pierre de l'entrée, une pierre levée, une petite offrande au pied.
 
+### Les chemins et la cour
+
+Le sol de la carte est une seule image peinte (lot 10a,
+`Design/FADY_lot10_paysages/source/paint_ch1_ground.py`) : les chemins et la cour y sont
+redessinés, sans nouveau système.
+- **La route du village**, où passent les charrettes à zébus : elle part de la cour, longe la
+  rizière et sort de la carte par le sud. Deux ornières (le fond sombre, le bord du bas éclairé),
+  de l'herbe par touffes au milieu, des traces de sabots, deux flaques dans les ornières, des
+  pierres sur ses bords à la sortie de la cour. Son bord est irrégulier, mordu par l'herbe.
+- **Les sentiers**, plus étroits et usés au milieu : vers le gué, vers la porte de l'ancien,
+  vers l'épicerie (la terre est piétinée devant le comptoir), le long de la maison en briques.
+- **Le sentier de la forêt** n'a plus ses deux coudes en V : il s'arrondit, et son bord est rongé
+  par les touffes.
+- **La cour** est balayée chaque matin : claire, avec des éventails de traces de balai là où
+  personne ne marche. Là où l'on passe le plus (de la porte à la cuisine, au puits, à la route),
+  la terre est tassée et plus sombre, avec quelques pas. Elle s'avance jusqu'au puits, où la terre
+  est mouillée et une flaque reste au pied de la margelle. Les cendres des foyers devant la
+  cuisine, les gouttes du toit au pied de l'avant-toit, quelques grattages de poules. Son bord
+  est rongé par l'herbe, par touffes.
+
+Les plantes déjà posées ne bougent pas : elles suivent toujours l'ancien tracé, et les nouveaux
+chemins retirent seulement les 3 herbes hautes qui poussaient dessus (187 plantes).
+
 ## Les fichiers
 
 | Fichier | Rôle |
@@ -92,6 +115,8 @@ le portrait d'un ancien.
 | `source/paint_homes.py` | La case de l'ombiasy, la maison de l'ancien, le sol battu |
 | `source/paint_interiors.py` | Les deux intérieurs |
 | `source/paint_buildings.py` | L'épicerie, la maison en briques, le grenier, la cuisine, le puits, le tombeau |
+| `_apercu_chemins_avant.png`, `_apercu_chemins_carte.png` | La carte entière dans le jeu, avant et après les chemins |
+| `_apercu_cour.png` | La cour dans le jeu |
 
 Chaque script se lance ainsi : `python -B paint_xxx.py ../houses ../../../game/characters`
 (`../interiors` pour les intérieurs).
@@ -107,7 +132,8 @@ Dans le jeu : `game/art/places/props/` (les bâtiments) et `game/world/interiors
 
 ## À faire ensuite
 
-Les chemins (bords irréguliers, ornières, herbe au milieu) et la cour en terre battue.
+Le village du chapitre 1 est fini pour la priorité 2. La suite du plan : le prologue et les
+missions (priorité 3).
 
 ## À faire relire
 

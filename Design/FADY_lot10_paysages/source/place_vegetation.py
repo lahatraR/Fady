@@ -54,11 +54,17 @@ TALL = 60
 # Le cœur du bois sacré : une clairière que les feuillages ne recouvrent pas.
 SACRED_CORE = G.SACRED & (G.sacred_level >= 16)
 
-blocked_native = G.WATER | G.BANK | G.YARD | G.PATH | G.PADDY | G.TRAIL
+# Les plantes sont posées d'après la cour et les chemins du lot 10a (YARD_10A, PATH_10A,
+# TRAIL_10A) : ainsi la végétation ne bouge pas quand on redessine les chemins. Ceux du lot 10d
+# retirent seulement ce qu'ils recouvrent (voir on_new_way).
+blocked_native = G.WATER | G.BANK | G.YARD_10A | G.PATH_10A | G.PADDY | G.TRAIL_10A
 # Une marge autour des chemins et de l'eau (en pixels natifs).
 from scipy.ndimage import binary_dilation  # noqa: E402
-near_way = binary_dilation(G.PATH | G.TRAIL | G.WATER | G.BANK | G.PADDY, iterations=9)
-near_yard = binary_dilation(G.YARD, iterations=6)
+near_way = binary_dilation(G.PATH_10A | G.TRAIL_10A | G.WATER | G.BANK | G.PADDY, iterations=9)
+near_yard = binary_dilation(G.YARD_10A, iterations=6)
+# La cour et les chemins du lot 10d, avec une marge de 3 pixels natifs (une touffe peut border un
+# chemin, pas pousser dessus).
+new_ways = binary_dilation(G.YARD | G.PATH | G.TRAIL, iterations=3)
 
 
 def free(x, y, radius_native):
@@ -126,7 +132,7 @@ sacred_ring = G.SACRED & ~binary_dilation(~G.SACRED, iterations=1) & (G.sacred_l
 def forest_weight(nx, ny):
     """Plus dense sur les bords, plus clair près du sentier."""
     edge = 1.0 - min(border[ny, nx] / 90.0, 1.0)
-    away = min(G.trail_d[ny, nx] / 60.0, 1.0)
+    away = min(G.trail_d_10a[ny, nx] / 60.0, 1.0)
     return 0.25 + 0.55 * edge + 0.2 * away
 
 
@@ -162,10 +168,18 @@ def in_clearing(plant):
     return any(math.hypot(plant["x"] - x, plant["y"] - y) < r for x, y, r in CLEARINGS)
 
 
+def on_new_way(plant):
+    """Vrai si la plante pousse sur la cour ou un chemin redessinés au lot 10d : ses pieds, ou le
+    bord de son empreinte au sol."""
+    half = plant["footprint"][0]  # l'empreinte est en pixels du dessin, soit sa demi-largeur en natifs
+    nx, ny = int(plant["x"] / 2), int(plant["y"] / 2)
+    return any(new_ways[ny, min(max(nx + dx, 0), G.W - 1)] for dx in (-half // 2, 0, half // 2))
+
+
 def main(out: Path):
     out.mkdir(parents=True, exist_ok=True)
     plants = [{k: v for k, v in p.items() if not k.startswith("_")}
-              for p in sorted(placed, key=lambda p: p["y"]) if not in_clearing(p)]
+              for p in sorted(placed, key=lambda p: p["y"]) if not in_clearing(p) and not on_new_way(p)]
     (out / "ch1_vegetation.json").write_text(json.dumps({"plants": plants}, indent=1), encoding="utf-8")
     counts = {}
     for p in plants:

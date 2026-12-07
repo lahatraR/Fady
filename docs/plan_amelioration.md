@@ -175,4 +175,19 @@ l'arrêt.
   seuil sans pousser ; entrer, parler à l'ancien, buter contre les murs et les meubles, ressortir
   devant la porte ; ouvrir le sikidy chez l'ombiasy ; un héros figé n'entre pas.
 
-**Reste à faire dans la priorité 2** : les chemins et la cour en terre battue.
+### 7 décembre 2026 (fin) : les chemins et la cour (fin de la priorité 2)
+
+- **Un vrai réseau de chemins** : la route du village (ornières, herbe au milieu, flaques,
+  pierres à la sortie de la cour) sort de la carte par le sud ; des sentiers mènent au gué, à la
+  porte de l'ancien, à l'épicerie et devant la maison en briques. Les bords sont irréguliers,
+  mordus par l'herbe.
+- **Le sentier de la forêt** s'arrondit (plus de coudes en V).
+- **La cour en terre battue** : traces de balai, terre tassée et pas là où l'on passe, cendres
+  devant la cuisine, terre mouillée et flaque au puits, gouttes du toit, bord rongé par l'herbe.
+- Tout est peint dans le sol de la carte (`paint_ch1_ground.py`), sans nouveau système ; la
+  végétation garde sa place (3 herbes hautes retirées des chemins).
+- **Les vérifications** (`test_art`) : la route sort par le sud, un sentier arrive à la porte de
+  l'ancien, la terre est usée devant l'épicerie, la cour atteint le puits, le sentier du gué
+  arrive à la rivière, aucune plante ne pousse sur un chemin.
+
+**La priorité 2 est finie.** Prochaine étape : la priorité 3 (le prologue et les missions).
