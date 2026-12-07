@@ -1,9 +1,8 @@
 class_name BattleSite
-extends Node2D
+extends Place
 ## Un lieu de combat du lot 8b (la clairière du bois sacré, la berge de la rivière), monté dans
-## la carte, à l'écart du village : on y entre par un passage (SitePassage), et la caméra ne
-## montre plus que lui. Le monde ne change pas de scène : l'horloge, le HUD, les quêtes
-## continuent comme ailleurs.
+## la carte, à l'écart du village (voir Place) : on y entre par un passage (« E : Entrer... »),
+## et on en repart par un autre.
 ##
 ## Il se construit à partir de world/sites/layout.json :
 ## - le sol (le calque du fond) sous tout le reste, les feuillages du premier plan par-dessus ;
@@ -15,17 +14,12 @@ extends Node2D
 ## Le jour, la nuit et le « monde en colère » sont rendus comme dans le reste de la carte (la
 ## teinte de l'horloge, les effets d'écran du tody) : le lieu garde ses dessins de jour.
 
-## Le joueur veut repartir par le passage du lieu.
-signal exit_requested
-
 const LAYOUT := "res://world/sites/layout.json"
 const LAYER := "res://world/sites/%s/%s_day_%s.png"
 const LIGHTS := "res://world/sites/%s/%s_night_lights.png"
 const PROP := "res://world/sites/props/prop_%s.png"
 const PROPS_DATA := "res://world/sites/sites.json"
 const SPOT_SCENE := preload("res://world/prologue/spot.tscn")
-## La taille d'un lieu, en pixels du monde : un écran.
-const SIZE := Vector2(1152, 648)
 ## Les feuillages du premier plan passent devant les combattants (et les noms, les « E »
 ## restent devant tout : Interactable.LABEL_Z_INDEX).
 const FRONT_Z := 5
@@ -37,8 +31,6 @@ const ELLIPSE_SIDES := 40
 ## L'horloge du monde : les lucioles s'allument la nuit.
 @export var clock: WorldClock
 
-## Le nom du lieu (« Clairière du bois sacré »).
-var display_name := ""
 ## Les buissons du lieu (les cachettes du kalanoro), dans l'ordre du fichier.
 var bushes: Array[AnimatedSprite2D] = []
 
@@ -62,19 +54,9 @@ func _ready() -> void:
 	_add_exit()
 
 
-## Le rectangle du lieu dans le monde (pour la caméra).
-func bounds() -> Rect2:
-	return Rect2(global_position, SIZE)
-
-
 ## Où le héros arrive dans le lieu, dans le monde.
 func arrival_point() -> Vector2:
 	return to_global(_point(_layout.get("arrive", [SIZE.x / 2.0, SIZE.y / 2.0])))
-
-
-## Vrai si ce point du monde est dans le lieu.
-func contains(world_point: Vector2) -> bool:
-	return bounds().has_point(world_point)
 
 
 # --- La construction ------------------------------------------------------------------------

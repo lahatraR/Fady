@@ -73,6 +73,8 @@ l'usage d'IA sera déclaré sur Steam comme l'exige la plateforme.
 | `game/art/ambiance/` | Lot 10 (paysages) | Le halo des lumières de la nuit, les feuilles qui tombent, la vapeur des marmites |
 | `game/art/objects/vegetation/` | Lot 10 (paysages) | La végétation : grands arbres et arbres moyens de la forêt humide, manguiers, buissons (fleuris, à baies), fougères, herbes hautes, bambous, bananier, jeune arbre, rocher moussu |
 | `game/art/places/props/prop_family_house.png` | Lot 10d (le village en volume) | La maison de famille redessinée en volume : toit de tôle à quatre pans, varangue, volets, soubassement, ombre portée ; dessinée pixel par pixel par programme (`Design/FADY_lot10d_village/source/`) |
+| `game/art/places/props/prop_{ombiasy_house,elder_house,grocery,brick_house,granary,outdoor_kitchen,well,tomb_on_hill}.png`, `ground_ombiasy_yard.png` | Lot 10d (le village en volume) | La case de l'ombiasy et son sol battu, la maison de l'ancien, l'épicerie, la maison en briques, le grenier sur pilotis, la cuisine dehors, le puits, le tombeau ; dessinés par programme (`Design/FADY_lot10d_village/source/`) |
+| `game/world/interiors/` | Lot 10d (le village en volume) | L'intérieur de la case de l'ombiasy (foyer, sikidy, herbes, cornes) et de la maison de l'ancien (lit, coffre, table, coin des ancêtres) ; dessinés par programme |
 
 La carte de Madagascar (lot 6) est dessinée d'après les données de
 [Natural Earth](https://www.naturalearthdata.com) (domaine public) : *Made with Natural Earth*.

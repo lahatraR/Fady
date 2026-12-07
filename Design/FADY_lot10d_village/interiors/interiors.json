@@ -1,0 +1,27 @@
+{
+	"_note": "L'intérieur des maisons du lot 10d (écrit par paint_interiors.py). Coordonnées en pixels du dessin, depuis le coin haut-gauche de la pièce (le jeu les double). walk : le contour du sol ; exit : la natte du seuil (x, y, largeur, hauteur) ; arrive : où l'on arrive ; host : où se tient l'habitant ; blocks : les meubles contre les murs (x, y, largeur, hauteur) ; props : les objets posés au milieu, par leurs pieds, et la zone qui arrête (largeur, hauteur).",
+	"ombiasy_house": {
+		"name": "Chez l'ombiasy",
+		"size": [224, 144],
+		"walk": [[6, 48], [218, 48], [218, 138], [124, 138], [124, 144], [100, 144], [100, 138], [6, 138]],
+		"exit": [100, 137, 24, 7],
+		"arrive": [112.0, 128],
+		"host": [180, 90],
+		"blocks": [[12, 46, 14, 10], [182, 46, 36, 10]],
+		"props": [
+			{"image": "hearth", "feet": [60, 100], "block": [26, 8]}
+		]
+	},
+	"elder_house": {
+		"name": "Chez l'Ancien",
+		"size": [256, 152],
+		"walk": [[6, 52], [250, 52], [250, 146], [140, 146], [140, 152], [116, 152], [116, 146], [6, 146]],
+		"exit": [116, 145, 24, 7],
+		"arrive": [128.0, 136],
+		"host": [166, 104],
+		"blocks": [[12, 50, 63, 26], [120, 50, 27, 12]],
+		"props": [
+			{"image": "table", "feet": [192, 104], "block": [34, 8]}
+		]
+	}
+}

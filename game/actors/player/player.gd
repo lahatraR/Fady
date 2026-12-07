@@ -196,6 +196,12 @@ func facing_vector() -> Vector2:
 	return _facing.normalized()
 
 
+## Vrai si le joueur pousse le héros dans ce sens (un seuil de porte : on entre en marchant
+## vers la porte). Jamais pendant une scène, un passage, ou quand il est mené (walk_to).
+func is_pushing(direction: Vector2) -> bool:
+	return not frozen and not _guided and _move_direction().dot(direction) > 0.7
+
+
 ## La direction demandée par les touches de déplacement. get_vector lit les 4 actions et
 ## renvoie une direction de longueur 1 au plus : aller en diagonale n'est pas plus rapide
 ## qu'aller tout droit.

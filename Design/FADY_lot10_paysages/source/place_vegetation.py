@@ -151,9 +151,21 @@ scatter(["banana"], 3, village & (G.xs < 140), 60, (4, 3), True, False)
 scatter(["tall_grass_a", "tall_grass_b"], 22, village, 34, (0, 0), True, False)
 
 
+# Les clairières ouvertes après coup (lot 10d), en pixels du jeu : (x, y, rayon). On retire les
+# plantes qui y poussaient, sans rien redistribuer : le reste de la carte ne bouge pas.
+# - la case de l'ombiasy, à l'orée de la forêt, et son sol battu ;
+# - la maison de l'ancien, au sud-ouest du village.
+CLEARINGS = [(800, 545, 110), (140, 760, 105)]
+
+
+def in_clearing(plant):
+    return any(math.hypot(plant["x"] - x, plant["y"] - y) < r for x, y, r in CLEARINGS)
+
+
 def main(out: Path):
     out.mkdir(parents=True, exist_ok=True)
-    plants = [{k: v for k, v in p.items() if not k.startswith("_")} for p in sorted(placed, key=lambda p: p["y"])]
+    plants = [{k: v for k, v in p.items() if not k.startswith("_")}
+              for p in sorted(placed, key=lambda p: p["y"]) if not in_clearing(p)]
     (out / "ch1_vegetation.json").write_text(json.dumps({"plants": plants}, indent=1), encoding="utf-8")
     counts = {}
     for p in plants:

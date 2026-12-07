@@ -50,7 +50,7 @@
 			],
 			"steps": [
 				{ "goal": "Prends du miel à la ruche, dans la forêt.", "until": "acted:take:honey" },
-				{ "goal": "Offre le miel à l'Ancien, près des zébus.", "until": "acted:give:elder:honey" }
+				{ "goal": "Offre le miel à l'Ancien, dans sa maison près des zébus.", "until": "acted:give:elder:honey" }
 			],
 			"done": "L'Ancien a accepté ton miel. « Tu as les manières de ton grand-père », a-t-il murmuré.",
 			"reward": { "hasina": 1, "find": ["great_uncle"] }
@@ -119,7 +119,7 @@
 				{ "who": "sister_nirina", "mood": "neutral", "say": "« Toi qui vas voir l'ombiasy… Demande à son sikidy ce qui rôde autour de nous. »" }
 			],
 			"steps": [
-				{ "goal": "Consulte le sikidy chez l'ombiasy.", "until": "readings:1" },
+				{ "goal": "Consulte le sikidy chez l'ombiasy, passé le pont, à l'orée de la forêt.", "until": "readings:1" },
 				{
 					"goal": "Rassure Nirina.",
 					"talk": "sister_nirina",

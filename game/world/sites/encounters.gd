@@ -134,11 +134,13 @@ func present() -> Array[Foe]:
 	return result
 
 
-func _on_entered(site: BattleSite) -> void:
-	_spawn(site)
+## Les adversaires n'attendent que dans les lieux de combat (pas dans les maisons).
+func _on_entered(place: Place) -> void:
+	if place is BattleSite:
+		_spawn(place as BattleSite)
 
 
-func _on_left(_site: BattleSite) -> void:
+func _on_left(_place: Place) -> void:
 	for foe: Foe in _present.keys():
 		foe.queue_free()
 	_present.clear()
@@ -148,7 +150,7 @@ func _on_left(_site: BattleSite) -> void:
 ## Le jour se lève, ou la nuit tombe, pendant que le héros est dans le lieu : ceux de l'autre
 ## moment s'effacent, les nouveaux arrivent.
 func _on_phase_changed(is_night: bool) -> void:
-	var site := travel.current
+	var site := travel.current as BattleSite
 	if site == null:
 		return
 	var staying := available(site.site, is_night)

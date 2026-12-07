@@ -1,0 +1,31 @@
+{
+  "prop_ombiasy_house": {
+    "footprint": [
+      67,
+      16
+    ],
+    "size": [
+      95,
+      51
+    ],
+    "door_x": -19.0
+  },
+  "prop_elder_house": {
+    "footprint": [
+      62,
+      26
+    ],
+    "size": [
+      94,
+      80
+    ],
+    "door_x": 0.0
+  },
+  "ground_ombiasy_yard": {
+    "size": [
+      112,
+      72
+    ],
+    "house_line": 24
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "prop_grocery": {
+    "footprint": [
+      54,
+      18
+    ],
+    "size": [
+      76,
+      56
+    ]
+  },
+  "prop_brick_house": {
+    "footprint": [
+      61,
+      30
+    ],
+    "size": [
+      91,
+      85
+    ]
+  },
+  "prop_granary": {
+    "footprint": [
+      24,
+      12
+    ],
+    "size": [
+      38,
+      48
+    ]
+  },
+  "prop_outdoor_kitchen": {
+    "footprint": [
+      48,
+      12
+    ],
+    "size": [
+      70,
+      38
+    ]
+  },
+  "prop_well": {
+    "footprint": [
+      20,
+      8
+    ],
+    "size": [
+      26,
+      30
+    ]
+  },
+  "prop_tomb_on_hill": {
+    "footprint": [
+      56,
+      16
+    ],
+    "size": [
+      70,
+      46
+    ]
+  }
+}

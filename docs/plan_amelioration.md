@@ -143,3 +143,36 @@ l'arrêt.
 **Les vérifications**
 - Un nouveau test : deux parents côte à côte, la maison par les quatre côtés et par l'angle,
   Bebe Soa de face et de biais, le zébu, une promenade vers le puits, le tombeau de côté.
+
+### 7 décembre 2026 (suite) : les maisons où l'on entre, et le village en volume
+
+**Des maisons où l'on entre, comme dans Pokémon**
+- **L'ombiasy et l'ancien vivent chez eux.** On entre en marchant dans leur porte (il faut être
+  sur le seuil et pousser vers la porte : passer devant ne fait pas entrer). L'écran s'assombrit,
+  on arrive dans la pièce, et on parle à l'habitant là où il vit.
+- On ressort par la natte du seuil, en poussant vers le bas : on se retrouve devant la porte,
+  tourné vers la cour.
+- **Un seul système de déplacement.** Les intérieurs et les lieux de combat ont une base
+  commune (`Place`) ; `SiteTravel` emmène le héros dans l'un ou l'autre, avec le même fondu, les
+  mêmes limites de caméra et le même retour. Aucun combat ne se lance dans une maison.
+- Les pièces sont décrites par un fichier (`world/interiors/interiors.json`) : le contour du sol,
+  les meubles qui arrêtent, le seuil, l'arrivée, la place de l'habitant.
+- La nuit, la porte de l'ombiasy rougeoie comme un feu, celle de l'ancien est éclairée.
+
+**L'ombiasy vit à l'écart**
+- Sa case est de l'autre côté de la rivière, passé le pont, à l'orée de la forêt, avec son sol
+  battu et un sentier qui rejoint le chemin du bois sacré. Les textes et les quêtes le disent.
+- L'ancien vit au sud-ouest du village, près des zébus.
+
+**Le village en volume (fin de la priorité 2 pour les bâtiments)**
+- L'épicerie, la maison en briques, le grenier, la cuisine dehors, le puits et le tombeau sont
+  redessinés en volume, tous avec un toit de tôle, et leur empreinte au sol est donnée avec le
+  dessin (lot 10d).
+- Douze plantes qui poussaient devant les deux nouvelles portes sont retirées.
+
+**Les vérifications**
+- Un nouveau test (`test_homes`) : passer devant une porte n'y fait pas entrer, ni rester sur le
+  seuil sans pousser ; entrer, parler à l'ancien, buter contre les murs et les meubles, ressortir
+  devant la porte ; ouvrir le sikidy chez l'ombiasy ; un héros figé n'entre pas.
+
+**Reste à faire dans la priorité 2** : les chemins et la cour en terre battue.

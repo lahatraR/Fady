@@ -294,7 +294,7 @@ const QUEST_REWARD := "Tu reçois %s."
 const NEXT_STEPS := {
 	Guidance.Step.EXPLORE: "Parle aux habitants et observe les lieux : approche-toi et appuie sur E.",
 	Guidance.Step.WRITE_DOWN: "Ouvre ton carnet (Tab) et note ce que tu soupçonnes.",
-	Guidance.Step.CONSULT: "Vérifie tes soupçons chez l'ombiasy, au village : son sikidy dit ce qui est fady.",
+	Guidance.Step.CONSULT: "Vérifie tes soupçons chez l'ombiasy : sa case est à l'écart, passé le pont, à l'orée de la forêt. Son sikidy dit ce qui est fady.",
 	Guidance.Step.KEEP_LOOKING: "Cherche d'autres indices : la forêt, la rivière, le bois sacré…",
 	Guidance.Step.GO_TO_TREE: "Tu as assez de pistes : va nommer les fady à l'Arbre des razana, dans la forêt."
 }
@@ -312,7 +312,7 @@ const TALE_CHAPTER_START: Array[String] = [
 	"Un : retrouver les {fady} fady cachés de la forêt de l'Est.",
 	"Deux : les nommer devant l'Arbre des razana, quand il serait prêt. Pas avant.",
 	"Trois : ne pas les briser par ignorance. Chaque erreur coûte un souffle ; il en avait {breath}, et à bout de souffle, on tombe.",
-	"Pour cela, il avait des yeux et des oreilles (E), un carnet (Tab)… et l'ombiasy du village, qui lit les réponses dans les graines.",
+	"Pour cela, il avait des yeux et des oreilles (E), un carnet (Tab)… et l'ombiasy, qui vit à l'écart du village et lit les réponses dans les graines.",
 ]
 ## Le même chapitre, quand on y revient (Continuer) : plus court, le joueur connaît les règles.
 const TALE_CHAPTER_RESUME: Array[String] = [
@@ -479,7 +479,7 @@ const VOICES := {
 			["La veillée sera longue, ce soir."],
 			["Il faudra du riz pour tout le monde."],
 			["Tu reconnais la maison ? Rien n'a changé."],
-			["L'ancien, en bas près des zébus, connaît tous les fady de la forêt. Va l'écouter."],
+			["L'ancien, dans sa maison près des zébus, connaît tous les fady de la forêt. Va l'écouter."],
 		],
 		"shocked": [
 			["Fady izany !", "C'est fady !"],
@@ -869,7 +869,7 @@ const FAMILY_TALK := {
 		[{"who": "mother", "mood": &"joy", "say": "« Tu restes quelques jours, au moins ? »"}],
 	],
 	"aunt_voahangy": [
-		[{"who": "aunt_voahangy", "mood": &"neutral", "say": "« L'ombiasy lit dans les graines. Si tu doutes d'un geste, va le voir avant de le faire. »"}],
+		[{"who": "aunt_voahangy", "mood": &"neutral", "say": "« L'ombiasy lit dans les graines. Il vit à l'écart, passé le pont, à l'orée de la forêt. Si tu doutes d'un geste, va le voir avant de le faire. »"}],
 		[{"who": "aunt_voahangy", "mood": &"joy", "say": "« Tu as l'air fatigué. Assieds-toi un peu avec nous. »"}],
 	],
 	"sister_nirina": [

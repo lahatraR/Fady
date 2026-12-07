@@ -848,28 +848,6 @@
    "fade": false
   },
   {
-   "plant": "fern_clump_a",
-   "x": 812,
-   "y": 476,
-   "footprint": [
-    0,
-    0
-   ],
-   "sway": true,
-   "fade": false
-  },
-  {
-   "plant": "fern_clump_b",
-   "x": 710,
-   "y": 482,
-   "footprint": [
-    0,
-    0
-   ],
-   "sway": true,
-   "fade": false
-  },
-  {
    "plant": "fern_clump_b",
    "x": 934,
    "y": 488,
@@ -898,17 +876,6 @@
    "footprint": [
     2,
     2
-   ],
-   "sway": true,
-   "fade": false
-  },
-  {
-   "plant": "fern_clump_b",
-   "x": 841,
-   "y": 498,
-   "footprint": [
-    0,
-    0
    ],
    "sway": true,
    "fade": false
@@ -944,17 +911,6 @@
     3
    ],
    "sway": true,
-   "fade": false
-  },
-  {
-   "plant": "rock_moss",
-   "x": 776,
-   "y": 508,
-   "footprint": [
-    8,
-    3
-   ],
-   "sway": false,
    "fade": false
   },
   {
@@ -1035,17 +991,6 @@
    "fade": false
   },
   {
-   "plant": "tall_grass_b",
-   "x": 834,
-   "y": 556,
-   "footprint": [
-    0,
-    0
-   ],
-   "sway": true,
-   "fade": false
-  },
-  {
    "plant": "fern_clump_b",
    "x": 1407,
    "y": 557,
@@ -1068,17 +1013,6 @@
    "fade": false
   },
   {
-   "plant": "fern_clump_a",
-   "x": 860,
-   "y": 571,
-   "footprint": [
-    0,
-    0
-   ],
-   "sway": true,
-   "fade": false
-  },
-  {
    "plant": "fern_clump_b",
    "x": 1116,
    "y": 576,
@@ -1088,17 +1022,6 @@
    ],
    "sway": true,
    "fade": false
-  },
-  {
-   "plant": "tree_rainforest_mid_b",
-   "x": 767,
-   "y": 577,
-   "footprint": [
-    8,
-    4
-   ],
-   "sway": true,
-   "fade": true
   },
   {
    "plant": "tree_mango_a",
@@ -1156,17 +1079,6 @@
    "fade": false
   },
   {
-   "plant": "fern_clump_a",
-   "x": 852,
-   "y": 595,
-   "footprint": [
-    0,
-    0
-   ],
-   "sway": true,
-   "fade": false
-  },
-  {
    "plant": "tree_rainforest_mid_b",
    "x": 1033,
    "y": 597,
@@ -1192,17 +1104,6 @@
    "plant": "tall_grass_b",
    "x": 256,
    "y": 605,
-   "footprint": [
-    0,
-    0
-   ],
-   "sway": true,
-   "fade": false
-  },
-  {
-   "plant": "fern_clump_b",
-   "x": 843,
-   "y": 622,
    "footprint": [
     0,
     0
@@ -1332,31 +1233,9 @@
    "fade": false
   },
   {
-   "plant": "tall_grass_a",
-   "x": 113,
-   "y": 668,
-   "footprint": [
-    0,
-    0
-   ],
-   "sway": true,
-   "fade": false
-  },
-  {
    "plant": "fern_clump_b",
    "x": 1450,
    "y": 673,
-   "footprint": [
-    0,
-    0
-   ],
-   "sway": true,
-   "fade": false
-  },
-  {
-   "plant": "tall_grass_b",
-   "x": 82,
-   "y": 678,
    "footprint": [
     0,
     0
@@ -1638,17 +1517,6 @@
    ],
    "sway": true,
    "fade": false
-  },
-  {
-   "plant": "tree_mango_b",
-   "x": 231,
-   "y": 805,
-   "footprint": [
-    10,
-    4
-   ],
-   "sway": true,
-   "fade": true
   },
   {
    "plant": "fern_clump_b",
