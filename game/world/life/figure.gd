@@ -31,6 +31,9 @@ static var _anchor_cache: Dictionary[String, Vector2] = {}
 ## Les pieds de certaines animations, quand leur case n'a pas la taille des autres (le pilleur
 ## frappe dans une case de 64 × 64) : par planche, puis par animation (« attack_left »).
 static var _animation_anchors: Dictionary[String, Dictionary] = {}
+## La distance au sol d'un cycle de marche ou de course (« stride_px » du lot 10c), par
+## planche puis par animation (« walk »).
+static var _strides: Dictionary[String, Dictionary] = {}
 static var _animals: Dictionary = {}
 
 ## Les pixels du dessin sont affichés en carrés de 2 × 2, comme tout le jeu.
@@ -40,6 +43,8 @@ const ANIMALS_JSON := "res://animals/animals.json"
 const ANIMAL_ATLAS := "res://animals/%s_atlas.png"
 ## Dans le cache des planches, la clé d'un adversaire commence par ce préfixe.
 const FOE_PREFIX := "foe:"
+## Les planches qui s'ajoutent à celle du lot 3, dans cet ordre (« <clé>_moves.json »...).
+const EXTRA_SHEETS: Array[String] = ["_moves", "_combat"]
 const DIRECTIONS: Array[StringName] = [&"down", &"left", &"right", &"up"]
 ## Les animations où l'on est assis ou couché : on n'y fait pas de geste (pas de « parler
 ## avec les mains » assis, les planches ne l'ont pas).
@@ -127,9 +132,15 @@ func act(new_action: StringName, new_facing: StringName = facing) -> void:
 	_play(new_action, new_facing)
 
 
-## Se tourne sans changer ce qu'on fait (on peut parler ou rester assis en se tournant).
+## Se tourne sans changer ce qu'on fait (on peut parler ou rester assis en se tournant). Le
+## geste garde son temps : se tourner ne le fait pas repartir du début.
 func turn(new_facing: StringName) -> void:
+	var was := animation
+	var at_frame := frame
+	var progress := frame_progress
 	_play(action, new_facing)
+	if animation != was and at_frame < sprite_frames.get_frame_count(animation):
+		set_frame_and_progress(at_frame, progress)
 
 
 ## Un geste de quelques secondes (parler, saluer...), puis on reprend ce qu'on faisait.
@@ -271,8 +282,9 @@ static func facing_of(direction: Vector2) -> StringName:
 
 
 ## Les animations d'un personnage : la planche du lot 3 s'il en a une, sinon ses quatre
-## dessins fixes du lot 1. Le héros a en plus ses planches de combat (lot 8a,
-## « <clé>_combat.json ») : elles s'ajoutent à ses animations.
+## dessins fixes du lot 1. Le héros a en plus ses planches de mouvements (lot 10c,
+## « <clé>_moves.json » : elles remplacent sa marche, sa course et sa respiration du lot 3) et
+## de combat (lot 8a, « <clé>_combat.json ») : elles s'ajoutent dans cet ordre.
 static func character_frames(key: String) -> SpriteFrames:
 	var path := _path_for(key, true)
 	if not _frames_cache.has(path):
@@ -282,19 +294,34 @@ static func character_frames(key: String) -> SpriteFrames:
 			var atlas: Texture2D = load(CHARACTERS_DIR % [key, key.get_file() + "_atlas.png"])
 			var data := _read_json(json_path)
 			var extra_atlases := {}
-			var combat_path := CHARACTERS_DIR % [key, key.get_file() + "_combat.json"]
-			if FileAccess.file_exists(combat_path):
-				var combat := _read_json(combat_path)
+			for suffix: String in EXTRA_SHEETS:
+				var extra_path := CHARACTERS_DIR % [key, key.get_file() + suffix + ".json"]
+				if not FileAccess.file_exists(extra_path):
+					continue
+				var extra := _read_json(extra_path)
 				var animations: Dictionary = (data.get("animations", {}) as Dictionary).duplicate()
-				animations.merge(combat.get("animations", {}) as Dictionary)
+				# overwrite : une animation du même nom remplace celle du lot 3.
+				animations.merge(extra.get("animations", {}) as Dictionary, true)
 				data["animations"] = animations
-				var sheets: Dictionary = combat.get("atlases", {})
+				var sheets: Dictionary = extra.get("atlases", {})
 				for sheet: String in sheets:
 					extra_atlases[sheet] = load(CHARACTERS_DIR % [key, String(sheets[sheet])])
 			_store(path, atlas, data, extra_atlases)
 		else:
 			_store_still(path, key)
 	return _frames_cache[path]
+
+
+## La vitesse (pixels du monde par seconde) à laquelle cette animation, jouée à sa cadence, fait
+## avancer le corps sans que les pieds glissent : la planche dit la distance au sol d'un cycle
+## (« stride_px », en pixels du dessin). 0 si elle ne le dit pas.
+func natural_speed(action_name: StringName, direction: StringName = facing) -> float:
+	var strides: Dictionary = _strides.get(_model_path, {})
+	var animation_name := StringName("%s_%s" % [action_name, direction])
+	if not strides.has(action_name) or sprite_frames == null or not sprite_frames.has_animation(animation_name):
+		return 0.0
+	var cycle := sprite_frames.get_frame_count(animation_name) / sprite_frames.get_animation_speed(animation_name)
+	return float(strides[action_name]) * DISPLAY_SCALE / cycle
 
 
 ## Les animations d'un adversaire (lot 8b).
@@ -379,8 +406,11 @@ static func _store(path: String, atlas: Texture2D, data: Dictionary, extra_atlas
 	var model_anchor := _vector(data.get("anchor", first.get("anchor", [model_cell.x / 2.0, model_cell.y])))
 	_anchor_cache[path] = model_anchor
 	var anchors: Dictionary[StringName, Vector2] = {}
+	var strides: Dictionary[StringName, float] = {}
 	for action_name: String in animations:
 		var animation_data: Dictionary = animations[action_name]
+		if animation_data.has("stride_px"):
+			strides[StringName(action_name)] = float(animation_data["stride_px"])
 		var cell := _vector(animation_data.get("cell", data.get("cell", [32, 32])))
 		var anchor := _vector(animation_data.get("anchor", [model_anchor.x, model_anchor.y]))
 		var sheet: Texture2D = extra_atlases.get(animation_data.get("atlas", "main"), atlas)
@@ -400,6 +430,7 @@ static func _store(path: String, atlas: Texture2D, data: Dictionary, extra_atlas
 				frames.add_frame(animation_name, image)
 	_frames_cache[path] = frames
 	_animation_anchors[path] = anchors
+	_strides[path] = strides
 
 
 ## Un couple [x, y] d'un JSON, en Vector2.

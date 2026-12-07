@@ -148,4 +148,5 @@ Aucune couleur ajoutée à la palette (les rampes des tables partent de ses coul
 
 ## Pas encore fait (suite du lot 10)
 
-- **10c** : la marche du héros en 8 images, le regard au repos, le départ et l'arrêt.
+- **10c** : fait le 7 décembre 2026, voir `Design/FADY_lot10c_mouvements/` (la marche du
+  héros en 8 images, la respiration, le regard au repos, le départ et l'arrêt).

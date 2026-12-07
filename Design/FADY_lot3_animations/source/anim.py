@@ -57,9 +57,88 @@ class Pose:
     def __init__(s, **k):
         s.head = k.get('head', (0, 0)); s.torso = k.get('torso', (0, 0))
         s.legs = k.get('legs', ('stand', 0))          # ('stand',0) ('lift', side, n) ('stride', k, lift) ('sit_chair',) ('sit_mat',)
+                                                      # ('feet', A, B[, sway]) : lot 10c, voir compose
         s.arms = k.get('arms', {})                    # {'L': fn(G,S)->path, 'R': ...} absent = repos
         s.face = k.get('face', {})                    # mouth: open|smile ; eyes: closed|happy ; tear: 0/1/2
         s.props = k.get('props', [])                  # [('phone', 'R')]
+        # Ajouts du lot 10c (absents : le dessin du lot 3, au pixel près)
+        s.follow = k.get('follow', None)              # (dx, dy) : le décalage des cheveux qui pendent, du sac, du lamba
+        s.look = k.get('look', None)                  # (dx, dy) : les yeux (et de face, le visage) tournés
+        s.head_view = k.get('head_view', None)        # 'down' | 'right' | 'left' : la tête vue d'une autre direction
+
+
+# ───────── lot 10c : ce qui suit le corps, le regard ─────────
+# Les pièces qui suivent le corps avec une image de retard : les cheveux qui pendent sous la
+# tête (tresses), le sac à dos (sauf ses bretelles, devant), le bas du lamba.
+FOLLOWERS = {'backpack', 'lamba'}
+# Les bas qui restent d'une pièce quand on marche : seuls les pieds dépassent dessous.
+SKIRTS = {'wrap', 'long_skirt'}
+FEET_ROW = 27                                         # les pieds et les chaussures : lignes 27 et 28
+
+_LAYERS_INFO = {}
+def layers_info(spec, d):
+    """Pour chaque pixel du dessin debout : (calque du dessus, vrai s'il suit le corps, ce qu'il cache)."""
+    key = (repr(spec), d)
+    if key in _LAYERS_INFO: return _LAYERS_INFO[key]
+    spec = dict(spec); spec['acc'] = [a for a in spec.get('acc', []) if a[0] not in HAND_ITEMS]
+    res = sprite.build(spec, d)
+    G = res['_geo']; dd = 'right' if d == 'left' else d
+    tt, tb, lt = G['tt'], G['tb'], G['lt']
+    acc_px = {}
+    for a in spec['acc']:
+        if a[0] not in FOLLOWERS: continue
+        col = a[1] if len(a) > 1 else 'blanc'; col2 = a[2] if len(a) > 2 else 'ocre'
+        for lname, l in sprite.acc(sprite.body_geo(G['age'], spec.get('build', 'regular'), dd), a[0], col, col2,
+                                   skin=spec.get('skin', 'peau3')).items():
+            lg = l.mirror().g if d == 'left' else l.g
+            for y in range(N):
+                for x in range(N):
+                    if lg[y][x]: acc_px[(x, y, lname)] = a[0]
+    if dd == 'right':
+        ax = 15 + (1 if G['age'] == 'elder' else 0)
+        arm_cols = {ax, ax + 1} if d == 'right' else {N - 1 - ax, N - 2 - ax}
+    else:
+        arm_cols = {G['x0'] - 2, G['x0'] - 1, G['x1'] + 1, G['x1'] + 2}
+
+    def follows(k, x, y):
+        if y < tt or y >= lt or (x in arm_cols and tt < y <= tb + 1): return False
+        kind = acc_px.get((x, y, k))
+        if k == 'hair': return True
+        if kind == 'backpack': return k == 'back' or (k == 'over' and dd == 'up')
+        if kind == 'lamba': return y >= tt + 3
+        return False
+
+    top, mask, under = blank(), blank(), blank()
+    for y in range(N):
+        for x in range(N):
+            stack = [k for k in LAYERS if res[k].g[y][x]]
+            if not stack: continue
+            top[y][x] = stack[-1]
+            mask[y][x] = follows(stack[-1], x, y)
+            for k in reversed(stack):
+                if not follows(k, x, y): under[y][x] = res[k].g[y][x]; break
+    _LAYERS_INFO[key] = (top, mask, under)
+    return _LAYERS_INFO[key]
+
+
+def _look(g, G, spec, dd, dx, dy):
+    """Le regard : de face, le visage glisse d'un pixel (dx) et les yeux montent ou descendent
+    (dy) ; de profil, seul l'œil bouge."""
+    top = layers_info(spec, dd)[0]
+    y0, y1 = G['eye'] - 1, G['hy1']
+    x0, x1 = (G['hx0'] + 1, G['hx1'] - 1) if dd == 'down' else (G['hx0'] + 3, G['hx1'] + 1)
+    face = [(x, y) for y in range(y0, y1 + 1) for x in range(x0, x1 + 1) if top[y][x] == 'body']
+    skin = spec.get('skin', 'peau3')
+    eyes = [(x, y) for (x, y) in face if g[y][x] == 'encre' and G['eye'] <= y <= G['eye'] + 1]
+    if dd == 'down' and dx:
+        src = {(x, y): g[y][x] for (x, y) in face}
+        for (x, y) in face: g[y][x] = src.get((x - dx, y), skin)
+        eyes = [(x + dx, y) for (x, y) in eyes]
+    if dy or (dd != 'down' and dx):
+        ex, ey = (0 if dd == 'down' else dx), dy
+        for (x, y) in eyes: g[y][x] = skin
+        for (x, y) in eyes: put(g, x + ex, y + ey, 'encre')
+    return g
 
 
 def compose(spec, d, pose):
@@ -70,6 +149,10 @@ def compose(spec, d, pose):
     tt, tb, lt = G['tt'], G['tb'], G['lt']
     off = 1 if (G['age'] == 'elder' and dd == 'right') else 0
     side = dd == 'right'
+    if pose.head_view:
+        # lot 10c : il tourne la tête (la tête vue d'une autre direction, sur le même corps)
+        gh = raw(spec, pose.head_view)[0]
+        for y in range(tt): g0[y] = gh[y][:]
     # ── 1. prélever les bras puis les effacer
     arms = {}
     g = [row[:] for row in g0]
@@ -87,6 +170,8 @@ def compose(spec, d, pose):
             fill = get(g0, ax + 2, y) or get(g0, ax - 1, y)
             g[y][ax] = fill; g[y][ax + 1] = get(g0, ax + 2, y) or fill
         for x in (ax, ax + 1): g[tb + 1][x] = get(g0, 14 + off, tb + 1) if x == ax else get(g0, ax + 2, tb + 1)
+    if pose.look and not pose.head_view:
+        g = _look(g, G, spec, dd, *pose.look)
     # ── 2. régions
     out = blank()
     hd, td = pose.head, pose.torso
@@ -94,7 +179,34 @@ def compose(spec, d, pose):
     sit = legs[0] in ('sit_chair', 'sit_mat')
     drop = 4 if legs[0] == 'sit_chair' else (8 if legs[0] == 'sit_mat' else 0)
     # jambes d'abord (derrière le torse)
-    if legs[0] in ('stand', 'lift', 'stride'):
+    if legs[0] == 'feet':
+        # lot 10c : chaque jambe a son pied, décalé de dx (la hanche ne bouge pas, le pied si) et
+        # levé de lift (le bas de la jambe remonte). A : la jambe x >= 16 (de profil, la plus proche,
+        # dessinée devant) ; B : x < 16. Sous un pagne, seuls les pieds bougent ; le pagne reste
+        # d'une pièce, son bas penche de sway pixels.
+        A, B = legs[1], legs[2]
+        sway = legs[3] if len(legs) > 3 else 0
+        skirt = (spec.get('bottom') or ('',))[0] in SKIRTS
+        hem = FEET_ROW - 1
+        cloth = []
+        for which, (dx, lift) in (('B', B), ('A', A)):
+            for y in range(lt, N):
+                for x in range(N):
+                    v = g[y][x]
+                    if not v or (x >= 16 + off) != (which == 'A'): continue
+                    if skirt and y < FEET_ROW:
+                        cloth.append((x, y, v)); continue
+                    t = (y - lt) / max(1, (28 - lt))
+                    nx = x + round(dx * t)
+                    ny = y - (lift if (skirt or y >= lt + 2) else 0)
+                    put(out, nx, ny, v)
+                    # de profil, le pied de derrière a lui aussi sa pointe : la semelle avance d'un pixel
+                    if side and which == 'B' and y == 28 and x == 15 + off and not skirt:
+                        put(out, nx + 1, ny, v)
+        for x, y, v in cloth:
+            t = (y - lt) / max(1, hem - lt)
+            put(out, x + round(sway * t * t), y, v)
+    elif legs[0] in ('stand', 'lift', 'stride'):
         order = sorted([(x, y) for y in range(lt, N) for x in range(N) if g[y][x]], key=lambda p: (0 if (side and p[0] <= 15) else 1))
         for x, y in order:
             v = g[y][x]; nx, ny = x + td[0] * 0, y
@@ -140,13 +252,38 @@ def compose(spec, d, pose):
             for x in range(18, 21): put(out, x, y0 - 1, pc)
             put(out, 21, y0 + 2, foot); put(out, 22, y0 + 2, foot)
     # torse et tête
-    for y in range(N):
-        if y >= lt: break
-        for x in range(N):
-            v = g[y][x]
-            if not v: continue
-            if y < tt: put(out, x + hd[0] + td[0], y + hd[1] + td[1] + drop, v)
-            else: put(out, x + td[0], y + td[1] + drop, v)
+    if pose.follow is None:
+        for y in range(N):
+            if y >= lt: break
+            for x in range(N):
+                v = g[y][x]
+                if not v: continue
+                if y < tt: put(out, x + hd[0] + td[0], y + hd[1] + td[1] + drop, v)
+                else: put(out, x + td[0], y + td[1] + drop, v)
+    else:
+        # lot 10c : ce qui suit le corps (tresses, sac, bas du lamba) est posé à part, décalé de
+        # pose.follow ; à sa place reste ce qu'il cachait. Le sac de profil passe derrière le corps.
+        top, mask, under = layers_info(spec, dd)
+        fdx, fdy = pose.follow
+        behind, before = [], []
+        for y in range(tt, lt):
+            for x in range(N):
+                if g[y][x] and mask[y][x]: (behind if top[y][x] == 'back' else before).append((x, y, g[y][x]))
+        for x, y, v in behind: put(out, x + fdx, y + fdy + drop, v)
+        for y in range(N):
+            if y >= lt: break
+            for x in range(N):
+                v = g[y][x]
+                if v and y >= tt and mask[y][x]: v = under[y][x]
+                if not v: continue
+                if y < tt: put(out, x + hd[0] + td[0], y + hd[1] + td[1] + drop, v)
+                else: put(out, x + td[0], y + td[1] + drop, v)
+        for x, y, v in before: put(out, x + fdx, y + fdy + drop, v)
+    if legs[0] == 'feet' and td[1] < 0:
+        # lot 10c : le corps monte, les jambes s'allongent d'autant (pas de jour sous la ceinture)
+        for y in range(lt + td[1], lt):
+            for x in range(N):
+                if not out[y][x] and out[lt][x]: out[y][x] = out[lt][x]
     # le bas du torse qui dépasse dans la région jambes (jupe longue) est gardé par les jambes
     # ── 3. bras
     anchors = {}

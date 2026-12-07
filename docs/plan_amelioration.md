@@ -301,3 +301,51 @@ décor de plus (le linge). En tout, 1252 vérifications passent.
 
 **La priorité 4 est faite.** Prochaine étape : la priorité 5 (des mouvements plus doux,
 lot 10c).
+
+### 7 décembre 2026 (nuit, suite) : des mouvements plus doux (priorité 5)
+
+Le lot 10c (`Design/FADY_lot10c_mouvements/`) redessine le héros en mouvement, dans ses quatre
+tenues, avec le moteur d'animation du lot 3 (étendu sans rien changer à ses dessins : les 17
+personnages du lot 3 ressortent identiques, pixel pour pixel).
+
+**Ce qui était là :** une marche en 4 images, jouée à la même cadence quelle que soit la
+vitesse ; un héros qui démarrait et s'arrêtait d'un coup ; un repos figé.
+
+**Les nouvelles animations** (une planche de plus par tenue, `hero_*_moves`) :
+- **la marche en 8 images** : le pied se pose, le poids descend, la jambe passe et se plie, le
+  corps remonte ; les bras balancent à l'opposé des jambes ;
+- **la course en 8 images**, avec ses temps en l'air ;
+- **la respiration** (6 images) : la poitrine monte et descend, les vêtements suivent ;
+- **le regard autour de lui** (12 images), joué après 6 à 12 secondes d'immobilité : de face
+  les yeux vont d'un côté et de l'autre, de profil il tourne la tête vers nous, de dos on voit
+  sa joue ;
+- **le départ et l'arrêt** (2 images chacun) : le poids qui part, le poids qui se pose ;
+- **ce qui suit le corps** : les cheveux, le sac à dos et le bas du lamba suivent avec une image
+  de retard ; le pagne et la jupe longue bougent d'une pièce.
+
+Aucun saut de plus de 2 px d'une image à l'autre (boucles comprises), gauche = miroir de
+droite : c'est contrôlé par le script.
+
+**Dans le jeu**
+- `Figure` fusionne la nouvelle planche à celles du lot 3 et du combat. Chaque marche et chaque
+  course donne sa **longueur de pas** (`stride_px`), d'où sa vitesse naturelle
+  (`Figure.natural_speed`).
+- Quand il change de direction en marchant, le pas continue (il ne repart plus de la première
+  image).
+- Le héros enchaîne départ → marche → arrêt → respiration → regard. Il ne regarde pas ailleurs
+  quand il est figé (dialogue, scène, marche guidée). Les bruits de pas tombent quand un pied se
+  pose.
+- **Les pieds glissent encore un peu**, et c'est voulu : le héros avance à 175 px/s et une marche
+  aux pieds posés va à 48 px/s. Pour la caler, il faudrait la jouer près de 4 fois plus vite,
+  ce qui ressemble à une course saccadée. La cadence de la marche suit donc la vitesse sans
+  dépasser 1,2 fois la cadence dessinée. L'autre choix (jouer la course, qui va à 168 px/s,
+  sans glisser) est prêt si on le préfère.
+
+**Les vérifications** (`test_fx`) : les planches chargées pour les quatre tenues, le lot 3 et
+le combat intacts, les vitesses naturelles, le départ puis la marche en 8 images (cadence
+plafonnée), l'arrêt puis la respiration, le regard après l'immobilité et jamais quand il est
+figé, la marche guidée. `test_village` et `test_art` suivent la marche en 8 images et le pas
+qui continue quand il tourne. Des captures en jeu, image par image (départ, marche, arrêt, regard
+de dos et de face). En tout, 1263 vérifications passent.
+
+**La priorité 5 est faite.** Les cinq priorités du plan sont faites.

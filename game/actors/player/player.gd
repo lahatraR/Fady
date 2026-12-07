@@ -27,15 +27,21 @@ const SPEED := 175.0
 ## en douceur, sans à-coup, mais sans glisser comme sur de la glace.
 const START_TIME := 0.09
 const STOP_TIME := 0.12
-## La vitesse pour laquelle la marche du lot 3 est dessinée : jouée à cette vitesse, ses
-## pieds ne glissent pas sur le sol. Plus vite ou plus lentement, l'animation suit la vitesse.
+## La vitesse pour laquelle la marche est dessinée, quand sa planche ne la dit pas (le lot 3 ;
+## celle du lot 10c donne la longueur du pas : voir Figure.natural_speed).
 const WALK_NATURAL_SPEED := 146.0
+## La marche suit la vitesse du pas, mais sa cadence ne dépasse pas celle du dessin multipliée
+## par ceci : plus vite, les jambes s'affoleraient. Le héros va plus vite que ses jambes de
+## 7 pixels ne le permettent (175 px/s pour un pas de 32 px) : à pleine vitesse, ses pieds
+## glissent un peu. C'est le choix du jeu : une marche posée plutôt qu'un petit trot.
+const WALK_MAX_SCALE := 1.2
+## Immobile depuis tant de secondes (au hasard entre les deux), il regarde autour de lui ;
+## puis de nouveau, après chaque regard.
+const LOOK_AROUND_AFTER := Vector2(6.0, 12.0)
 ## En dessous de cette vitesse (quand il finit de s'arrêter), il ne marche plus : il respire.
 const IDLE_BELOW := 20.0
 ## La vitesse à laquelle les pieds de « combat_run » (lot 8a) ne glissent pas.
 const COMBAT_RUN_NATURAL_SPEED := 190.0
-## Les images de la marche où un pied touche le sol : un bruit de pas à chacune.
-const STEP_FRAMES: Array[int] = [0, 3]
 ## Quand une scène le mène quelque part (walk_to), il va d'un pas tranquille.
 const GUIDED_SPEED := 140.0
 ## Après la sortie d'un lieu saint, pendant combien de secondes revenir sur ses pas compte
@@ -101,6 +107,13 @@ var _wading := false
 var _feet_query := PhysicsPointQueryParameters2D.new()
 ## La vitesse de la marche, qui suit les touches en douceur (voir START_TIME et STOP_TIME).
 var _walk_velocity := Vector2.ZERO
+## Ce que fait le corps hors combat (lot 10c) : il reste, part, marche, s'arrête ou regarde
+## autour de lui. Partir, s'arrêter et regarder sont joués une fois, en entier.
+enum Gait { STILL, STARTING, WALKING, STOPPING, LOOKING }
+var _gait := Gait.STILL
+## Depuis combien de secondes il est immobile, et au bout de combien il regardera autour de lui.
+var _still_time := 0.0
+var _look_after := 0.0
 ## Vrai pendant qu'une scène le mène quelque part (walk_to) : le joueur n'a plus la main.
 var _guided := false
 var _guided_target := Vector2.ZERO
@@ -117,6 +130,7 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	_figure.show_model(character, true)
 	_figure.frame_changed.connect(_on_figure_frame_changed)
+	_look_after = randf_range(LOOK_AROUND_AFTER.x, LOOK_AROUND_AFTER.y)
 	# On ne cherche que des zones (Area2D) : la rivière en est une, les murs n'en sont pas.
 	_feet_query.collide_with_areas = true
 	_feet_query.collide_with_bodies = false
@@ -135,7 +149,8 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 		_walk_velocity = Vector2.ZERO
 		if not combat.is_busy():
-			_animate(Vector2.ZERO)
+			# Figé par un écran ou une conversation : il ne regarde pas ailleurs.
+			_animate(Vector2.ZERO, delta, false)
 		return
 	var direction := _move_direction()
 	_walk_velocity = _steer(direction * SPEED, delta)
@@ -147,7 +162,7 @@ func _physics_process(delta: float) -> void:
 		_slip_around_corner(direction, delta)
 	_set_wading(_feet_in_water())
 	if not combat.is_busy():
-		_animate(direction)
+		_animate(direction, delta)
 	_check_turning_back(direction, delta)
 
 
@@ -214,6 +229,8 @@ func look(direction: Vector2) -> void:
 	if direction.length_squared() < 0.0001:
 		return
 	_facing = direction
+	_gait = Gait.STILL
+	_figure.speed_scale = 1.0
 	_figure.act(&"idle", Figure.facing_of(direction))
 
 
@@ -224,38 +241,105 @@ func _walk_guided(delta: float) -> void:
 		global_position = _guided_target
 		_guided = false
 		velocity = Vector2.ZERO
-		_animate(Vector2.ZERO)
+		_animate(Vector2.ZERO, 0.0, false)
 		arrived.emit()
 		return
 	global_position += to_target.normalized() * step
-	_figure.speed_scale = GUIDED_SPEED / WALK_NATURAL_SPEED
 	_facing = to_target.normalized()
+	_gait = Gait.WALKING
+	_figure.speed_scale = _walk_scale(GUIDED_SPEED)
 	_figure.act(&"walk", Figure.facing_of(to_target))
 
 
-## Marche dans la direction du mouvement, ou reste immobile (il respire) en gardant la
-## direction où il regardait. La marche est jouée à la vitesse du pas : plus lente au départ
-## et à l'arrêt, pour que les pieds ne glissent jamais.
+## Le corps suit le mouvement (lot 10c) : le poids part (start), il marche, le poids se pose
+## (stop), il respire ; immobile un moment, il regarde autour de lui. La marche est jouée à la
+## vitesse du pas (voir WALK_MAX_SCALE). may_look : faux quand il ne doit pas regarder ailleurs
+## (un écran, une conversation, une scène).
 ##
 ## Près d'un adversaire (ou juste après s'être battu), il tient son bâton : en garde à l'arrêt,
 ## et il court bâton en main (lot 8a).
-func _animate(direction: Vector2) -> void:
+func _animate(direction: Vector2, delta: float, may_look := true) -> void:
 	var speed := _walk_velocity.length()
-	var armed := combat.is_alert() and combat.has_combat_art()
-	if direction == Vector2.ZERO and speed < IDLE_BELOW:
-		_figure.speed_scale = 1.0
-		_figure.act(&"combat_idle" if armed else &"idle")
+	if combat.is_alert() and combat.has_combat_art():
+		_gait = Gait.STILL
+		if direction == Vector2.ZERO and speed < IDLE_BELOW:
+			_figure.speed_scale = 1.0
+			_figure.act(&"combat_idle")
+			return
+		var heading := direction if direction != Vector2.ZERO else _walk_velocity
+		_facing = heading
+		_figure.speed_scale = maxf(speed, IDLE_BELOW * 2.0) / COMBAT_RUN_NATURAL_SPEED
+		_figure.act(&"combat_run", Figure.facing_of(heading))
 		return
-	var heading := direction if direction != Vector2.ZERO else _walk_velocity
-	_facing = heading
-	var natural := COMBAT_RUN_NATURAL_SPEED if armed else WALK_NATURAL_SPEED
-	_figure.speed_scale = maxf(speed, IDLE_BELOW * 2.0) / natural
-	_figure.act(&"combat_run" if armed else &"walk", Figure.facing_of(heading))
+	if direction != Vector2.ZERO:
+		_facing = direction
+		_walk_on(Figure.facing_of(direction), speed)
+	else:
+		_stand(delta, may_look)
 
 
-## Le bruit des pas suit l'image : il sonne quand le pied dessiné touche le sol.
+## Il marche : d'abord le poids qui part (deux images, sans attendre la marche), puis la marche.
+func _walk_on(facing: StringName, speed: float) -> void:
+	if _gait in [Gait.STILL, Gait.LOOKING, Gait.STOPPING] and _figure.can(&"start"):
+		_play_once(Gait.STARTING, &"start", facing)
+		return
+	if _gait == Gait.STARTING and _is_playing(&"start"):
+		_figure.turn(facing)
+		return
+	_gait = Gait.WALKING
+	_figure.speed_scale = _walk_scale(speed)
+	_figure.act(&"walk", facing)
+
+
+## Il ne marche plus : le poids se pose (un dernier pas), puis il respire ; immobile un moment,
+## il regarde autour de lui.
+func _stand(delta: float, may_look: bool) -> void:
+	if _gait in [Gait.WALKING, Gait.STARTING] and _figure.can(&"stop"):
+		_play_once(Gait.STOPPING, &"stop", _figure.facing)
+		_step_down()
+		return
+	if (_gait == Gait.STOPPING and _is_playing(&"stop")) or (_gait == Gait.LOOKING and _is_playing(&"idle_look")):
+		return
+	if _gait != Gait.STILL or not may_look:
+		_gait = Gait.STILL
+		_still_time = 0.0
+	_still_time += delta
+	if _still_time >= _look_after and _figure.can(&"idle_look"):
+		_look_after = randf_range(LOOK_AROUND_AFTER.x, LOOK_AROUND_AFTER.y)
+		_play_once(Gait.LOOKING, &"idle_look", _figure.facing)
+		return
+	_figure.speed_scale = 1.0
+	_figure.act(&"idle")
+
+
+## Un mouvement joué une fois, à sa cadence (partir, s'arrêter, regarder autour de soi).
+func _play_once(gait: Gait, action_name: StringName, facing: StringName) -> void:
+	_gait = gait
+	_figure.speed_scale = 1.0
+	_figure.act(action_name, facing)
+
+
+func _is_playing(action_name: StringName) -> bool:
+	return _figure.action == action_name and _figure.is_playing()
+
+
+## La cadence de la marche : celle du pas, pour que les pieds posés ne glissent pas, sans
+## dépasser WALK_MAX_SCALE.
+func _walk_scale(speed: float) -> float:
+	var natural := _figure.natural_speed(&"walk")
+	if natural <= 0.0:
+		natural = WALK_NATURAL_SPEED
+	return clampf(speed / natural, 0.5, WALK_MAX_SCALE)
+
+
+## Le bruit des pas suit l'image : il sonne quand le pied dessiné touche le sol, au début de
+## chaque moitié du cycle (images 0 et 4 d'une marche de 8, 0 et 3 d'une course de 6).
 func _on_figure_frame_changed() -> void:
-	if (_figure.action == &"walk" or _figure.action == &"combat_run") and STEP_FRAMES.has(_figure.frame):
+	var action := _figure.action
+	if action != &"walk" and action != &"run" and action != &"combat_run":
+		return
+	var half := maxi(_figure.sprite_frames.get_frame_count(_figure.animation) / 2, 1)
+	if _figure.frame % half == 0:
 		_step_down()
 
 

@@ -55,3 +55,11 @@ Chaque paire est livrée trois fois : l'aperçu `<a>__<b>_<anim>.png` (cases de 
 ## Limites
 
 Les animations sont construites par poses, à partir des sprites du lot 1 : bras redessinés, tête, torse et jambes décalés. C'est lisible et cohérent pour un prototype, mais un animateur reprendra le mouvement (rebonds, chevauchements, anticipation).
+
+## Ajouté au moteur par le lot 10c
+
+Le lot 10c (`Design/FADY_lot10c_mouvements/`) a étendu `source/anim.py` pour les mouvements du
+héros, sans rien changer aux planches de ce lot (elles ressortent identiques, pixel pour
+pixel) : une jambe par pied (`legs=('feet', A, B[, balancement])`), ce qui suit le corps avec
+une image de retard (`Pose.follow` : cheveux, sac à dos, bas du lamba) et le regard
+(`Pose.look`, `Pose.head_view`).
