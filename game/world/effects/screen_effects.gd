@@ -1,8 +1,9 @@
 class_name ScreenEffects
 extends CanvasLayer
-## Les effets qui touchent tout l'écran : l'ambiance selon le tody (le « monde en colère »,
-## avec les ombres qui rampent au bord de l'écran), l'éclair d'une transgression, et le
-## tremblement de la caméra.
+## Les effets qui touchent tout l'écran : les couleurs de l'heure (l'or du soir, le bleu de la
+## nuit, le lilas de l'aube : les tables de couleurs de WorldClock), l'ambiance selon le tody (le
+## « monde en colère », avec les ombres qui rampent au bord de l'écran), l'éclair d'une
+## transgression, et le tremblement de la caméra.
 ##
 ## Cette couche est dessinée AU-DESSUS du monde mais SOUS le HUD : le monde se désature,
 ## l'interface reste nette et lisible. Elle ne connaît aucune règle : la carte lui dit quoi
@@ -29,6 +30,9 @@ const SHADOW_FPS := 6.0
 
 ## La caméra à faire trembler. Se branche dans l'Inspecteur.
 @export var camera: Camera2D
+## L'horloge du monde : elle dit quelles tables de couleurs appliquer (le soir, la nuit, l'aube).
+## Sans horloge, l'écran garde les couleurs du jour.
+@export var clock: WorldClock
 
 ## Le palier actuellement affiché.
 var current_tier: TodyRules.Tier = TodyRules.Tier.AT_PEACE
@@ -44,6 +48,10 @@ var _shadow_frames: Array[Texture2D] = []
 ## La bande du bas et celle du haut (retournée).
 var _shadows: Array[TextureRect] = []
 var _shadow_time := 0.0
+## Ce que montre la couche des couleurs (Mood) : l'ambiance du tody (désaturation,
+## assombrissement des bords) et le poids des tables de l'heure (dorée, crépuscule, nuit, aube).
+var _tody_mood := Vector2.ZERO
+var _hours := Vector4.ZERO
 
 @onready var _mood: ColorRect = $Mood
 @onready var _flash: ColorRect = $Flash
@@ -119,8 +127,16 @@ func shake(strength: float = 6.0, duration: float = 0.35) -> void:
 	_shake_time_left = duration
 
 
+## Le poids des tables de couleurs de l'heure : x = heure dorée, y = crépuscule, z = nuit,
+## w = aube (zéro partout : le jour).
+func hours() -> Vector4:
+	return _hours
+
+
 func _process(delta: float) -> void:
 	_animate_shadows(delta)
+	if clock != null:
+		_show_hours(clock.light())
 	if camera == null or _shake_time_left <= 0.0:
 		return
 	_shake_time_left -= delta
@@ -137,8 +153,25 @@ func _apply_mood(mood: Vector2) -> void:
 	var material := _mood.material as ShaderMaterial
 	material.set_shader_parameter("desaturation", mood.x)
 	material.set_shader_parameter("darkness", mood.y)
-	# En paix, la couche est cachée : inutile de faire travailler la carte graphique pour rien.
-	_mood.visible = mood != Vector2.ZERO
+	_tody_mood = mood
+	_update_mood_visibility()
+
+
+## Les tables de couleurs de l'heure, d'après la lumière de l'horloge (WorldClock.light()).
+func _show_hours(light: PackedFloat32Array) -> void:
+	var hours_now := Vector4(light[WorldClock.Moment.GOLDEN], light[WorldClock.Moment.DUSK],
+			light[WorldClock.Moment.NIGHT], light[WorldClock.Moment.DAWN])
+	if hours_now == _hours:
+		return
+	_hours = hours_now
+	(_mood.material as ShaderMaterial).set_shader_parameter("hours", hours_now)
+	_update_mood_visibility()
+
+
+## En plein jour et en paix, la couche est cachée : inutile de faire travailler la carte
+## graphique pour rien.
+func _update_mood_visibility() -> void:
+	_mood.visible = _tody_mood != Vector2.ZERO or _hours != Vector4.ZERO
 
 
 ## Les deux bandes d'ombre, sous l'éclair (l'éclair d'une transgression passe par-dessus).

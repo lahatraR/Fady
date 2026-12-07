@@ -8,6 +8,9 @@ extends StaticBody2D
 
 ## Le vent, partagé par tout ce qui se balance : régler sa force règle toute la forêt.
 const WIND := preload("res://world/effects/wind_sway.tres")
+## Le même vent, pour les plantes qu'on traverse (fougères, herbes hautes : pas d'empreinte au
+## sol) : elles s'écartent aussi devant le héros (la végétation lui dit où il est).
+const WIND_PARTING := preload("res://world/effects/wind_parting.tres")
 
 ## Le dessin (game/art/objects/).
 @export var texture: Texture2D
@@ -19,9 +22,16 @@ const WIND := preload("res://world/effects/wind_sway.tres")
 @export var footprint := Vector2(10, 4)
 ## Le feuillage bouge dans le vent (arbres, fougères). Pas les maisons ni les rochers.
 @export var sways_in_wind := false
+## Le dessin est fait de plusieurs images côte à côte, de la plus calme à la plus agitée (le
+## linge qui sèche) : elles se suivent au rythme du vent, celui qui balance les arbres.
+@export_range(1, 8) var wind_frames := 1
 ## Le dessin devient transparent quand le héros passe derrière (les grands arbres, les
 ## maisons) : on ne le perd jamais de vue.
 @export var fades_behind := false
+## Ce qui s'allume la nuit (les fenêtres d'une maison) : un dessin de la même taille, transparent
+## sauf ses carreaux allumés, posé sur le dessin. Les lumières de la nuit (NightLights) l'allument
+## quand le jour baisse.
+@export var night_texture: Texture2D
 
 ## La transparence du dessin quand le héros est derrière, et la vitesse du fondu.
 const BEHIND_ALPHA := 0.45
@@ -44,7 +54,15 @@ var _pixels: Image
 func _ready() -> void:
 	PixelArt.setup_sprite(_sprite, texture, pixel_scale)
 	if sways_in_wind:
-		_sprite.material = WIND
+		_sprite.material = WIND_PARTING if footprint == Vector2.ZERO else WIND
+	set_process(wind_frames > 1)
+	if wind_frames > 1:
+		# Une seule image à la fois : les pieds sont au milieu du bas d'une image.
+		_sprite.hframes = wind_frames
+		var frame_size := Vector2(texture.get_width() / wind_frames, texture.get_height())
+		_sprite.offset = -Vector2(floorf(frame_size.x / 2.0), frame_size.y - 1.0)
+	if night_texture != null:
+		_add_night_glow()
 	set_physics_process(fades_behind)
 	if fades_behind and texture != null:
 		if not _pixels_of.has(texture):
@@ -62,6 +80,32 @@ func _ready() -> void:
 	collision.shape = shape
 	collision.position = Vector2(0.0, -shape.size.y / 2.0)
 	add_child(collision)
+
+
+## Le linge au vent : l'image suit le même vent que les arbres (wind_sway.gdshader), avec le
+## même rythme propre à chaque endroit. Le calme : la première image ; le plus fort : la dernière.
+func _process(_delta: float) -> void:
+	var speed: float = WIND.get_shader_parameter(&"speed")
+	var phase := global_position.x * 0.013 + global_position.y * 0.007
+	var time := Time.get_ticks_msec() / 1000.0
+	var wind := sin(time * speed + phase) * 0.65 + sin(time * speed * 2.7 + phase * 1.9) * 0.35
+	_sprite.frame = clampi(roundi((wind * 0.5 + 0.5) * (wind_frames - 1)), 0, wind_frames - 1)
+
+
+## Les fenêtres allumées : un dessin posé sur la maison (enfant de son dessin : il s'efface avec
+## elle quand le héros passe derrière). Éteint jusqu'à ce que NightLights l'allume.
+func _add_night_glow() -> void:
+	assert(texture != null and night_texture.get_size() == texture.get_size(),
+			"%s : le dessin de nuit doit avoir la taille du dessin" % name)
+	var glow := Sprite2D.new()
+	glow.name = "NightGlow"
+	glow.texture = night_texture
+	glow.centered = false
+	glow.offset = _sprite.offset
+	glow.self_modulate.a = 0.0
+	glow.visible = false
+	glow.add_to_group(NightLights.GLOW_GROUP)
+	_sprite.add_child(glow)
 
 
 ## Le héros est-il derrière le dessin ? Plus haut que son pied, et caché par ses pixels pleins

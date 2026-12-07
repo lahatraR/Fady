@@ -101,9 +101,51 @@ sol sans aplats. Ces tons s'intercalent entre ceux de la bible, sans en changer 
 
 Aucune couleur ajoutée.
 
+### La suite de 10b (priorité 4 de `docs/plan_amelioration.md`)
+
+- **Les heures du jour par tables de couleurs.** L'horloge passe par cinq moments (jour, heure
+  dorée, crépuscule, nuit, aube). Chacun a une teinte du monde (la lumière qui baisse) et, sauf
+  le jour, une table de couleurs appliquée à tout l'écran (`game/world/effects/world_mood.gdshader`,
+  le même shader que la colère des ancêtres, qui garde son gris cendre et ses bords sombres).
+  Les tables sont calculées par `source/paint_hours.py`, couleur par couleur, avec des règles
+  écrites en clair : l'or ajouté dans les lumières de l'heure dorée (les verts restent verts),
+  le rose du chaud et le vert-bleu du froid au crépuscule, la rampe de lune de la nuit tirée de
+  la palette (nuit, tôle, ciel), la lampe qui reste chaude dans le bleu, le lilas et la brume de
+  l'aube. Les teintes du monde sont lues dans `game/world/world_clock.gd` (une seule source).
+- **Les fenêtres éclairées** des quatre maisons qui en ont (lampe jaune ; feu orange chez
+  l'ombiasy) : `source/paint_night_windows.py` repeint chaque maison avec les scripts du lot 10d
+  pour connaître ses carreaux (`Sheet.pane`), sans rien changer à son dessin, et allume ses
+  vitres. Le jeu les pose sur la maison et les allume avec le soir (`NightLights`).
+- **La vie** (`source/paint_life.py`) : un oiseau (un drongo) et une roussette (fanihy) en vol,
+  un poisson qui saute, le linge qui sèche sur sa corde (4 images, du calme au plus fort du
+  vent). Les herbes qui s'écartent devant le héros et les ronds dans l'eau sont faits en code
+  (le shader du vent, les ronds des pas du héros) : pas de dessin à fournir.
+
+| Fichier | Rôle |
+|---|---|
+| `ambiance/hours_lut.png` | Les 4 tables : heure dorée, crépuscule, nuit, aube (256 × 64) |
+| `ambiance/_apercu_heures.png` | Toute la carte à chaque moment, et les tables × 2 |
+| `ambiance/night_*.png` | Les fenêtres allumées de chaque maison (taille de la maison) |
+| `ambiance/_apercu_fenetres.png` | Chaque maison de jour, puis de nuit avec ses fenêtres, × 3 |
+| `ambiance/bird.png`, `fanihy.png` | L'oiseau (3 × 7 × 5) et la roussette (3 × 11 × 6) en vol |
+| `ambiance/fish.png` | Le poisson qui saute (3 × 6 × 5) |
+| `ambiance/laundry_line.png` | Le linge sur sa corde (4 × 46 × 28) |
+| `ambiance/_apercu_vie.png` | Le linge, l'oiseau, la roussette, le poisson, × 4 |
+| `source/carte_jour.png` | Une capture du jeu de jour, sans interface : la base des aperçus des heures |
+
+Pour tout refaire (depuis `source/`) :
+
+```
+python paint_hours.py ../ambiance
+python paint_night_windows.py ../ambiance
+python paint_life.py ../ambiance
+```
+
+Dans le jeu, `hours_lut.png`, `bird.png`, `fanihy.png`, `fish.png` et `laundry_line.png` vont
+dans `game/art/ambiance/`, les `night_*.png` dans `game/art/places/props/`, à côté des maisons.
+
+Aucune couleur ajoutée à la palette (les rampes des tables partent de ses couleurs).
+
 ## Pas encore fait (suite du lot 10)
 
-- **10b, la suite** : les heures du jour par tables de couleurs (aube, heure dorée, crépuscule,
-  colère des ancêtres) au lieu de la teinte actuelle ; les fenêtres éclairées ; les oiseaux,
-  le linge qui sèche.
 - **10c** : la marche du héros en 8 images, le regard au repos, le départ et l'arrêt.

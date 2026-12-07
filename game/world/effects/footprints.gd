@@ -1,7 +1,8 @@
 class_name Footprints
 extends Node2D
 ## Les traces du héros : des empreintes dans la terre, qui s'effacent peu à peu, et des ronds
-## dans l'eau quand il marche dans la rivière.
+## dans l'eau quand il marche dans la rivière. Les autres ronds de la rivière (une goutte, un
+## poisson : RiverLife) se dessinent ici aussi (add_ripple) : un seul dessin pour tous.
 ##
 ## On voit dans la poussière s'il était chaussé ou pieds nus : une semelle, ou des orteils.
 ## Se place dans la carte entre le sol et les personnages (juste avant « World ») : les traces
@@ -146,11 +147,19 @@ func _ripple_while_standing(delta: float) -> void:
 		_add_ripple(player.global_position)
 
 
+## Un rond sous les pieds du héros.
 func _add_ripple(where: Vector2) -> void:
+	add_ripple(where)
+	_idle_ripple_left = IDLE_RIPPLE_INTERVAL
+
+
+## Un rond dans l'eau, ici. size : sa taille (1 = celui d'un pas ; un poisson qui retombe en
+## fait un plus grand).
+func add_ripple(where: Vector2, size := 1.0) -> void:
 	var ripple := Ripple.new()
 	ripple.position = where.round()
+	ripple.size = size
 	_ripples.append(ripple)
-	_idle_ripple_left = IDLE_RIPPLE_INTERVAL
 	queue_redraw()
 
 
@@ -167,7 +176,7 @@ func _draw() -> void:
 	for ripple: Ripple in _ripples:
 		var progress := ripple.age / RIPPLE_LIFETIME
 		# Il s'élargit vite puis ralentit, en s'effaçant.
-		var radius := lerpf(RIPPLE_RADIUS.x, RIPPLE_RADIUS.y, 1.0 - pow(1.0 - progress, 2.0))
+		var radius := lerpf(RIPPLE_RADIUS.x, RIPPLE_RADIUS.y, 1.0 - pow(1.0 - progress, 2.0)) * ripple.size
 		var color := Color(RIPPLE_COLOR, RIPPLE_COLOR.a * (1.0 - progress))
 		for cell: Vector2i in _ring_cells(radius):
 			draw_rect(Rect2(ripple.position + (Vector2(cell) - Vector2(0.5, 0.5)) * pixel, pixel), color)
@@ -211,7 +220,8 @@ class Print:
 	var age := 0.0
 
 
-## Un rond dans l'eau.
+## Un rond dans l'eau : où, depuis combien de temps, et sa taille (1 = celui d'un pas).
 class Ripple:
 	var position: Vector2
 	var age := 0.0
+	var size := 1.0

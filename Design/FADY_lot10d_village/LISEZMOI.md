@@ -123,6 +123,10 @@ Chaque script se lance ainsi : `python -B paint_xxx.py ../houses ../../../game/c
 
 Dans le jeu : `game/art/places/props/` (les bâtiments) et `game/world/interiors/` (les pièces).
 
+Les scripts retiennent aussi les carreaux des fenêtres (`Sheet.pane`) : le lot 10b s'en sert
+pour les fenêtres éclairées de la nuit (`Design/FADY_lot10_paysages/source/paint_night_windows.py`).
+Le dessin des bâtiments n'en change pas d'un pixel.
+
 ## Couleurs ajoutées (à valider)
 
 | Nom | Couleur | Rôle |

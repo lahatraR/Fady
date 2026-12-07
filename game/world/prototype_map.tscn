@@ -63,6 +63,13 @@
 [ext_resource type="Texture2D" path="res://art/places/props/prop_tomb_on_hill.png" id="t_tomb_on_hill"]
 [ext_resource type="Texture2D" path="res://art/places/props/prop_grocery.png" id="t_grocery"]
 [ext_resource type="Texture2D" path="res://art/places/props/prop_brick_house.png" id="t_brick_house"]
+[ext_resource type="Texture2D" path="res://art/places/props/night_family_house.png" id="t_night_family_house"]
+[ext_resource type="Texture2D" path="res://art/places/props/night_brick_house.png" id="t_night_brick_house"]
+[ext_resource type="Texture2D" path="res://art/places/props/night_elder_house.png" id="t_night_elder_house"]
+[ext_resource type="Texture2D" path="res://art/places/props/night_ombiasy_house.png" id="t_night_ombiasy_house"]
+[ext_resource type="Texture2D" path="res://art/ambiance/laundry_line.png" id="t_laundry"]
+[ext_resource type="Script" path="res://world/life/river_life.gd" id="river_life"]
+[ext_resource type="Script" path="res://world/life/birds.gd" id="birds"]
 [ext_resource type="Texture2D" path="res://art/places/props/prop_ravinala.png" id="t_ravinala"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_ombiasy"]
@@ -311,6 +318,15 @@ polygon = PackedVector2Array(-120, -195, -40, -205, 60, -190, 130, -150, 150, -6
 script = ExtResource("18_footprints")
 player = NodePath("../World/Player")
 
+[node name="RiverLife" type="Node2D" parent="." node_paths=PackedStringArray("water", "traces")]
+script = ExtResource("river_life")
+water = NodePath("../River/Shape")
+traces = NodePath("../Footprints")
+
+[node name="Birds" type="Node2D" parent="." node_paths=PackedStringArray("clock")]
+script = ExtResource("birds")
+clock = NodePath("../WorldClock")
+
 [node name="World" type="Node2D" parent="."]
 y_sort_enabled = true
 
@@ -526,18 +542,21 @@ position = Vector2(170, 230)
 texture = ExtResource("t_family_house")
 footprint = Vector2(124, 24)
 fades_behind = true
+night_texture = ExtResource("t_night_family_house")
 
 [node name="OmbiasyHouse" parent="World/Decor" instance=ExtResource("9_decor")]
 position = Vector2(800, 555)
 texture = ExtResource("t_ombiasy_house")
 footprint = Vector2(67, 16)
 fades_behind = true
+night_texture = ExtResource("t_night_ombiasy_house")
 
 [node name="ElderHouse" parent="World/Decor" instance=ExtResource("9_decor")]
 position = Vector2(140, 800)
 texture = ExtResource("t_elder_house")
 footprint = Vector2(62, 26)
 fades_behind = true
+night_texture = ExtResource("t_night_elder_house")
 
 [node name="Granary" parent="World/Decor" instance=ExtResource("9_decor")]
 position = Vector2(350, 215)
@@ -577,6 +596,13 @@ position = Vector2(470, 990)
 texture = ExtResource("t_brick_house")
 footprint = Vector2(61, 30)
 fades_behind = true
+night_texture = ExtResource("t_night_brick_house")
+
+[node name="Laundry" parent="World/Decor" instance=ExtResource("9_decor")]
+position = Vector2(176, 512)
+texture = ExtResource("t_laundry")
+footprint = Vector2(44, 2)
+wind_frames = 4
 
 [node name="RavinalaA" parent="World/Decor" instance=ExtResource("9_decor")]
 sways_in_wind = true
@@ -989,7 +1015,7 @@ clock = NodePath("../WorldClock")
 [node name="NightLights" type="Node2D" parent="." node_paths=PackedStringArray("clock")]
 script = ExtResource("night_lights")
 clock = NodePath("../WorldClock")
-flickering = Array[StringName]([&"KitchenFire", &"OmbiasyDoor"])
+flickering = Array[StringName]([&"KitchenFire", &"OmbiasyDoor", &"OmbiasyHouse"])
 
 [node name="KitchenFire" type="PointLight2D" parent="NightLights"]
 position = Vector2(90, 322)
@@ -1000,21 +1026,21 @@ texture_scale = 2.0
 
 [node name="HouseDoor" type="PointLight2D" parent="NightLights"]
 position = Vector2(170, 198)
-color = Color(1, 0.8, 0.52, 1)
+color = Color(1, 0.74, 0.44, 1)
 energy = 0.55
 texture = ExtResource("halo")
 texture_scale = 2.0
 
 [node name="GroceryLamp" type="PointLight2D" parent="NightLights"]
 position = Vector2(430, 442)
-color = Color(1, 0.8, 0.52, 1)
+color = Color(1, 0.74, 0.44, 1)
 energy = 0.65
 texture = ExtResource("halo")
 texture_scale = 2.0
 
 [node name="BrickHouseDoor" type="PointLight2D" parent="NightLights"]
 position = Vector2(470, 962)
-color = Color(1, 0.8, 0.52, 1)
+color = Color(1, 0.74, 0.44, 1)
 energy = 0.55
 texture = ExtResource("halo")
 texture_scale = 2.0
@@ -1028,7 +1054,7 @@ texture_scale = 1.5
 
 [node name="ElderDoor" type="PointLight2D" parent="NightLights"]
 position = Vector2(140, 752)
-color = Color(1, 0.8, 0.52, 1)
+color = Color(1, 0.74, 0.44, 1)
 energy = 0.55
 texture = ExtResource("halo")
 texture_scale = 1.5
@@ -1109,9 +1135,10 @@ script = ExtResource("15_inner_voice")
 player = NodePath("../World/Player")
 clock = NodePath("../WorldClock")
 
-[node name="ScreenEffects" parent="." node_paths=PackedStringArray("camera") instance=ExtResource("11_screen_effects")]
+[node name="ScreenEffects" parent="." node_paths=PackedStringArray("camera", "clock") instance=ExtResource("11_screen_effects")]
 unique_name_in_owner = true
 camera = NodePath("../World/Player/Camera")
+clock = NodePath("../WorldClock")
 
 [node name="Hud" parent="." instance=ExtResource("6_hud")]
 unique_name_in_owner = true

@@ -233,3 +233,71 @@ joue jusqu'au bout sans blocage. Ce qu'il a montré, et ce qui a changé :
 
 **La priorité 3 est faite.** Prochaine étape : la priorité 4 (la lumière et la vie, suite du
 lot 10b).
+
+### 7 décembre 2026 (nuit) : la lumière et la vie (priorité 4)
+
+**Ce que montraient les captures, à chaque heure** (village, rivière, forêt ; le jour, l'heure
+dorée, le crépuscule, la nuit, l'aube, la colère), et pourquoi :
+- **L'heure dorée rendait les verts kaki**, le crépuscule boueux, la nuit était un voile bleu-vert
+  uni qui ternissait aussi les bulles, et l'aube se voyait à peine. Cause : la lumière n'était
+  qu'une seule teinte multipliée sur tout l'écran (le CanvasModulate). Multiplier du vert par de
+  l'orange donne du kaki, et une teinte ne sait pas bleuir les ombres en gardant une lampe chaude.
+- **Les fenêtres restaient éteintes la nuit** : le carreau peint (bleu nuit) était simplement
+  assombri avec le reste. Les halos des lampes, eux, marchaient.
+- **Le monde était immobile entre les personnages** : rien dans le ciel, rien sur la rivière (à
+  part les ronds sous les pas du héros), les herbes hautes ignoraient le héros qui les traversait.
+
+**Ce qu'il ne fallait pas casser** : les lampes de la nuit (des PointLight2D, qui ont besoin du
+monde assombri), l'ambiance du tody (désaturation, bords sombres, couche cachée en paix), le
+calcul de l'obscurité (`darkness()`, lu par les lampes et les nuages), une partie reprise la
+nuit (la nuit tout de suite), le vent dans les arbres, les ronds sous les pas du héros, et les
+dessins des maisons.
+
+**Les heures du jour par tables de couleurs**
+- L'horloge passe par **cinq moments** : le jour, l'heure dorée (fin d'après-midi), le
+  crépuscule (début de soirée), la nuit, l'aube. La lumière est un mélange de moments qui
+  change en douceur (`WorldClock.light()`).
+- Chaque moment a **une teinte** (surtout la lumière qui baisse ; les lampes éclairent
+  par-dessus, comme avant) et, sauf le jour, **une table de couleurs** (256 × 16, dessinée par
+  `paint_hours.py`) appliquée à tout l'écran. Elle est dans le même shader que le monde en colère :
+  une seule lecture de l'écran, pas de second système.
+- **L'heure dorée** ajoute du chaud au lieu de multiplier (les verts restent verts) et bleuit
+  les ombres. **Le crépuscule** fait virer au rose ce qui est chaud (terre, peau, bois) et au
+  vert-bleu ce qui est froid (herbe, feuilles) : plus de gris boueux. **La nuit** est une lune
+  bleue tirée de la palette, qui garde un peu de la couleur d'origine ; un pixel éclairé par une
+  lampe ou un foyer reste chaud. **L'aube** est rose et lilas, avec un peu de brume.
+- Le jour et en paix, la couche reste cachée : l'image est telle qu'elle est peinte.
+- La colère garde sa désaturation et ses bords sombres, qui se lisaient déjà bien.
+
+**Les fenêtres éclairées**
+- Quatre maisons ont leurs fenêtres allumées : la maison de famille, la maison en briques et
+  l'ancien (une lampe jaune), la case de l'ombiasy (un feu orange qui vacille). Ce sont des
+  dessins posés sur les maisons (`Decor.night_texture`), faits à partir des carreaux que
+  retiennent les scripts des maisons (le dessin des maisons ne change pas d'un pixel). La nuit ne
+  les assombrit pas, et elles s'effacent avec la maison quand le héros passe derrière.
+- Les lampes jaunes des portes sont un peu plus chaudes, pour ne pas faire de rond vert sur
+  l'herbe.
+
+**La vie**
+- **Le linge sèche** sur une corde au sud-ouest de la cour (un lamba rayé, une chemise, un tissu
+  bleu, une serviette). Il bouge au rythme du vent des arbres (4 images), et on ne passe pas à
+  travers.
+- **Les oiseaux et leur ombre** : de temps en temps, une petite volée traverse la carte, haut
+  dans le ciel, et son ombre glisse au sol (sous les arbres). Le soir et la nuit, ce sont des
+  roussettes (fanihy), sans ombre.
+- **Les herbes s'écartent** : les plantes qu'on traverse (fougères, herbes hautes) se couchent
+  sous les pas du héros et penchent de chaque côté de lui, puis se redressent. C'est le même
+  shader que le vent, avec un second matériau.
+- **Les ronds dans l'eau** : de temps en temps un rond s'ouvre sur la rivière, et parfois un
+  poisson saute (ventre argenté) et retombe dans une gerbe et un grand rond. Ce sont les ronds
+  déjà dessinés sous les pas du héros (`Footprints.add_ripple`) : un seul dessin pour tous.
+
+**Les vérifications** (`test_life`) : les tables de l'écran à chaque moment, le crépuscule
+avant la nuit, l'aube à la fin de la nuit, une partie reprise la nuit, les fenêtres éteintes le
+jour et allumées la nuit sans être assombries ; le linge qui bouge, la volée et son ombre, les
+roussettes sans ombre, les 40 touffes d'herbe qui s'écartent (pas les arbres), les ronds dans la
+rivière et pas sur la berge, le poisson qui saute et retombe. `test_art` compte un élément de
+décor de plus (le linge). En tout, 1252 vérifications passent.
+
+**La priorité 4 est faite.** Prochaine étape : la priorité 5 (des mouvements plus doux,
+lot 10c).

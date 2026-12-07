@@ -117,6 +117,7 @@ def window(s, x0, y0, w, h, shutter=EAU, shutter_dark=EAU_PROFONDE, frame=CREME,
     x1, y1 = x0 + w - 1, y0 + h - 1
     s.rect(x0 - 1, y0 - 1, x1 + 1, y1 + 1, frame)
     s.rect(x0, y0, x1, y1, NUIT)
+    s.pane(x0, y0, x1, y1)
     s.rect(x0, y0, x1, y0, EAU_PROFONDE)
     s.put(x1 - 1, y0 + 2, EAU_CLAIRE)
     if w > 4:

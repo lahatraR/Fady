@@ -2,9 +2,12 @@
 
 [ext_resource type="Script" path="res://world/effects/screen_effects.gd" id="1_effects"]
 [ext_resource type="Shader" path="res://world/effects/world_mood.gdshader" id="2_mood"]
+[ext_resource type="Texture2D" path="res://art/ambiance/hours_lut.png" id="3_hours"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mood"]
 shader = ExtResource("2_mood")
+shader_parameter/hours_lut = ExtResource("3_hours")
+shader_parameter/hours = Vector4(0, 0, 0, 0)
 shader_parameter/desaturation = 0.0
 shader_parameter/darkness = 0.0
 shader_parameter/ash_color = Color(0.557, 0.541, 0.502, 1)

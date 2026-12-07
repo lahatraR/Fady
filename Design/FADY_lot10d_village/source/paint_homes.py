@@ -173,6 +173,7 @@ def ombiasy_house():
     wy0, wy1 = row(0, plinth + 19), row(0, plinth + 12)
     s.rect(wx0 - 1, wy0 - 1, wx1 + 1, wy1 + 1, BOIS)
     s.rect(wx0, wy0, wx1, wy1, NUIT)
+    s.pane(wx0, wy0, wx1, wy1)
     s.put(wx0 + 2, wy1, LAT_OMBRE)
     s.rect(wx0 - 1, wy0 - 4, wx1 + 1, wy0 - 2, LITIERE)                         # le volet relevé
     s.rect(wx0 - 1, wy0 - 4, wx1 + 1, wy0 - 4, PAILLE)
@@ -357,6 +358,7 @@ def elder_house():
         wy0, wy1 = row(wall_d, stilts + 15), row(wall_d, stilts + 7)
         s.rect(wx0 - 1, wy0 - 1, wx1 + 1, wy1 + 1, BOIS)
         s.rect(wx0, wy0, wx1, wy1, NUIT)
+        s.pane(wx0, wy0, wx1, wy1)
         s.rect(wx0, wy0, wx1, wy0, EAU_PROFONDE)
         s.put(wx1 - 1, wy0 + 2, EAU_CLAIRE)
         s.rect(cx, wy0, cx, wy1, BOIS)

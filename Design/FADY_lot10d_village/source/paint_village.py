@@ -45,6 +45,9 @@ class Sheet:
     def __init__(self, w, h):
         self.w, self.h = w, h
         self.a = np.zeros((h, w, 4), np.uint8)
+        # Les carreaux des fenêtres (x0, y0, x1, y1, bornes comprises) : la nuit, ils s'allument
+        # (Design/FADY_lot10_paysages/source/paint_night_windows.py dessine leur lumière).
+        self.panes = []
 
     def put(self, x, y, color, alpha=OPAQUE):
         if 0 <= x < self.w and 0 <= y < self.h:
@@ -77,6 +80,10 @@ class Sheet:
         """Peint seulement là où il n'y a encore rien (une ombre sous le dessin)."""
         empty = self.a[:, :, 3] == 0
         self.a[mask & empty] = (*color, alpha)
+
+    def pane(self, x0, y0, x1, y1):
+        """Retient un carreau de fenêtre (bornes comprises), pour l'allumer la nuit."""
+        self.panes.append((x0, y0, x1, y1))
 
     def save(self, path):
         Image.fromarray(self.a, "RGBA").save(path)
@@ -156,6 +163,7 @@ def family_house():
         wy0, wy1 = wall_top + 7, wall_top + 18
         s.rect(wx0 - 1, wy0 - 1, wx1 + 1, wy1 + 1, CREME)
         s.rect(wx0, wy0, wx1, wy1, NUIT)
+        s.pane(wx0, wy0, wx1, wy1)
         s.rect(wx0, wy0, wx1, wy0 + 1, EAU_PROFONDE)  # le haut du carreau, sous le linteau
         for i in range(3):
             s.put(wx0 + 1 + i, wy1 - 2 - i, EAU_PROFONDE)
