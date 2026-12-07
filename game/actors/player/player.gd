@@ -124,12 +124,19 @@ var _guided_target := Vector2.ZERO
 @onready var _notes: WhistleNotes = $WhistleNotes
 @onready var _thought: SpeechBubble = $Thought
 @onready var _splash: Splash = $Splash
+## L'objet porté, tenu au-dessus de la tête (lot 9).
+var _carried: CarriedSprite
 
 
 func _ready() -> void:
 	add_to_group(GROUP)
 	_figure.show_model(character, true)
 	_figure.frame_changed.connect(_on_figure_frame_changed)
+	_carried = CarriedSprite.new()
+	_carried.name = "Carried"
+	_figure.add_child(_carried)
+	item_changed.connect(_on_item_changed)
+	_on_item_changed(carried_item)
 	_look_after = randf_range(LOOK_AROUND_AFTER.x, LOOK_AROUND_AFTER.y)
 	# On ne cherche que des zones (Area2D) : la rivière en est une, les murs n'en sont pas.
 	_feet_query.collide_with_areas = true
@@ -334,6 +341,13 @@ func _walk_scale(speed: float) -> float:
 
 ## Le bruit des pas suit l'image : il sonne quand le pied dessiné touche le sol, au début de
 ## chaque moitié du cycle (images 0 et 4 d'une marche de 8, 0 et 3 d'une course de 6).
+## Il porte un autre objet (ou plus rien) : il le tient au-dessus de sa tête, et la bulle de ses
+## pensées monte d'autant pour ne pas le cacher.
+func _on_item_changed(item: StringName) -> void:
+	_carried.item = item
+	_thought.lift = CarriedSprite.HEIGHT if _carried.visible else 0.0
+
+
 func _on_figure_frame_changed() -> void:
 	var action := _figure.action
 	if action != &"walk" and action != &"run" and action != &"combat_run":

@@ -71,6 +71,10 @@
 [ext_resource type="Script" path="res://world/life/river_life.gd" id="river_life"]
 [ext_resource type="Script" path="res://world/life/birds.gd" id="birds"]
 [ext_resource type="Texture2D" path="res://art/places/props/prop_ravinala.png" id="t_ravinala"]
+[ext_resource type="Texture2D" path="res://art/places/props/prop_lalao_basket.png" id="t_lalao_basket"]
+[ext_resource type="Texture2D" path="res://art/places/props/prop_lalao_stall.png" id="t_lalao_stall"]
+[ext_resource type="Script" path="res://world/life/follower.gd" id="follower"]
+[ext_resource type="Script" path="res://world/life/lalao_market.gd" id="lalao_market"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_ombiasy"]
 radius = 70.0
@@ -258,6 +262,29 @@ colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
 [sub_resource type="Gradient" id="Gradient_steam"]
 offsets = PackedFloat32Array(0, 0.2, 1)
 colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.45, 1, 1, 1, 0)
+
+[sub_resource type="Resource" id="ActOption_lalao_basket_take"]
+script = ExtResource("8_act_option")
+label = "Prendre le panier"
+verb = 12
+target = &"lalao_basket"
+message = "Tu portes le panier de Nenitoa Lalao au-dessus de ta tête."
+gives_item = &"lalao_basket"
+
+[sub_resource type="Resource" id="ActOption_lalao_stall_put"]
+script = ExtResource("8_act_option")
+label = "Poser le panier"
+verb = 8
+target = &"lalao_stall"
+message = "Tu poses le panier sur la natte. Nenitoa Lalao déballe tout, en chantonnant."
+requires_item = &"lalao_basket"
+consumes_item = true
+
+[sub_resource type="Resource" id="ActOption_lalao_stall_observe"]
+script = ExtResource("8_act_option")
+label = "Regarder"
+emits_act = false
+message = "Le coin de Nenitoa Lalao, les jours de marché."
 
 [node name="PrototypeMap" type="Node2D"]
 script = ExtResource("1_map")
@@ -533,6 +560,23 @@ position = Vector2(0, -92)
 script = ExtResource("14_talker")
 voice = &"villager"
 voice_notes = Vector2i(2, 3)
+
+[node name="LalaoBasket" parent="World/Objects" instance=ExtResource("7_world_object")]
+position = Vector2(372, 942)
+subject = &"lalao_basket"
+display_name = "Panier de Lalao"
+texture = ExtResource("t_lalao_basket")
+color = Color(0.8, 0.65, 0.35, 1)
+options = Array[ExtResource("8_act_option")]([SubResource("ActOption_lalao_basket_take")])
+
+[node name="LalaoStall" parent="World/Objects" instance=ExtResource("7_world_object")]
+position = Vector2(474, 612)
+subject = &"lalao_stall"
+display_name = "Natte de Lalao"
+texture = ExtResource("t_mat")
+footprint = Vector2(44, 8)
+color = Color(0.8, 0.65, 0.35, 1)
+options = Array[ExtResource("8_act_option")]([SubResource("ActOption_lalao_stall_put"), SubResource("ActOption_lalao_stall_observe")])
 
 [node name="Decor" type="Node2D" parent="World"]
 y_sort_enabled = true
@@ -861,6 +905,22 @@ voice = &"villager"
 voice_notes = Vector2i(1, 2)
 greet_gesture = &""
 
+[node name="Lalao" parent="World/Family" instance=ExtResource("20_villager")]
+position = Vector2(345, 935)
+character = "aunt_lalao"
+display_name = "Nenitoa Lalao"
+relation = "ta tante"
+model = "aunt_lalao_village"
+voice = &"family"
+voice_notes = Vector2i(1, 2)
+radius = 0.0
+facing = &"left"
+
+[node name="Follow" type="Node" parent="World/Family/Lalao"]
+script = ExtResource("follower")
+offset = Vector2(-56, -12)
+active = false
+
 [node name="Animals" type="Node2D" parent="World"]
 y_sort_enabled = true
 
@@ -1148,3 +1208,10 @@ script = ExtResource("19_narration_cues")
 narrator = NodePath("../Hud/Narrator")
 clock = NodePath("../WorldClock")
 player = NodePath("../World/Player")
+
+[node name="LalaoMarket" type="Node" parent="." node_paths=PackedStringArray("lalao", "basket", "stall")]
+script = ExtResource("lalao_market")
+lalao = NodePath("../World/Family/Lalao")
+basket = NodePath("../World/Objects/LalaoBasket")
+stall = NodePath("../World/Objects/LalaoStall")
+stall_texture = ExtResource("t_lalao_stall")

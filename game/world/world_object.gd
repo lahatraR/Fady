@@ -82,6 +82,18 @@ func _ready() -> void:
 	_place_name_above(PixelArt.height_above_feet(PixelArt.SCALE, texture))
 
 
+## Change son dessin (et son nom) en cours de partie : la natte de Lalao devient son étal.
+func set_drawing(new_texture: Texture2D, new_name := "") -> void:
+	texture = new_texture
+	if not new_name.is_empty():
+		display_name = new_name
+		_name_label.text = display_name
+	PixelArt.setup_sprite(_sprite, texture)
+	_sprite.show()
+	_body.hide()
+	_place_name_above(PixelArt.height_above_feet(PixelArt.SCALE, texture))
+
+
 ## Un objet solide : un obstacle sur son empreinte, et une portée qui en fait le tour (un
 ## rectangle autour de l'empreinte au lieu d'un cercle autour de ses pieds).
 func _make_solid() -> void:

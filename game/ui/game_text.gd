@@ -51,6 +51,7 @@ const ITEM_NAMES := {
 	&"coins": "pièces",
 	&"betsabetsa": "betsabetsa",
 	&"toaka_gasy": "toaka gasy",
+	&"lalao_basket": "panier de Lalao",
 }
 
 const CIRCUMSTANCES := {
@@ -904,6 +905,12 @@ const FAMILY_TALK := {
 	],
 	"nephew_tsiry": [
 		[{"who": "nephew_tsiry", "mood": &"embarrassment", "say": "« … »", "do": "Il se cache derrière le grenier, puis te regarde en souriant."}],
+	],
+	"aunt_lalao": [
+		[{"who": "aunt_lalao", "mood": &"joy", "say": "« Les mofo gasy sont encore tièdes. Pour toi, c'est gratuit. Pour ton frère, c'est le double ! »",
+			"do": "Elle rit en couvrant son panier d'un torchon."}],
+		[{"who": "aunt_lalao", "mood": &"neutral", "say": "« À Tana, on oublie le goût des bananes d'ici. J'en remonterai plein le taxi-brousse. »"}],
+		[{"who": "aunt_lalao", "mood": &"anger", "say": "« Cet homme de la ville qui achète des terres... S'il vient ici, ne signe rien. Et ne laisse personne signer. »"}],
 	],
 }
 

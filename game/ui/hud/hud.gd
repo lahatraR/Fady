@@ -33,6 +33,7 @@ const SHOES_ICONS := {
 ## L'icône de chaque objet que le joueur peut porter.
 const ITEM_ICONS := {
 	&"honey": preload("res://art/icons/icon_honey.png"),
+	&"lalao_basket": preload("res://art/icons/icon_lalao_basket.png"),
 }
 ## Le souffle (lot 8a) : une perle pleine, une perle éteinte, et la perle qui se brise.
 const BREATH_FULL := preload("res://ui/fady/combat/breath_full.png")

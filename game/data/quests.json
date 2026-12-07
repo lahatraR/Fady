@@ -156,6 +156,34 @@
 			],
 			"done": "Mamy t'a parlé sans colère pour la première fois depuis ton retour.",
 			"reward": { "hasina": 1 }
+		},
+		{
+			"id": "lalao_market",
+			"kind": "family",
+			"chapter": 0,
+			"title": "Le panier de Nenitoa Lalao",
+			"giver": "aunt_lalao",
+			"starts": "talk",
+			"summary": "Nenitoa Lalao est venue de Tana vendre au marché du village. Le taxi-brousse l'a laissée au bord de la route, avec un panier bien trop lourd.",
+			"offer": [
+				{ "who": "aunt_lalao", "mood": "joy", "say": "« Zanako ! Je t'avais dit qu'on se reverrait au village. »" },
+				{ "who": "aunt_lalao", "mood": "embarrassment", "say": "« Le taxi-brousse m'a laissée ici avec mon panier. Mes bras de Tana ne le portent plus jusqu'à la place... »", "do": "Elle montre la sobika, pleine à ras bord." },
+				{ "who": "aunt_lalao", "mood": "neutral", "say": "« Tu me le portes jusqu'à ma natte, sur la place ? Je te suis. »" }
+			],
+			"steps": [
+				{ "goal": "Porte le panier de Nenitoa Lalao jusqu'à sa natte, sur la place du village.", "until": "acted:give:lalao_stall:lalao_basket" },
+				{
+					"goal": "Parle à Nenitoa Lalao, à son étal.",
+					"talk": "aunt_lalao",
+					"lines": [
+						{ "who": "aunt_lalao", "mood": "joy", "say": "« Misaotra, zanako ! Tiens, des mofo gasy, comme promis à Tana. »" },
+						{ "who": "aunt_lalao", "mood": "neutral", "say": "« Au marché, à Tana, on ne parle que d'un homme qui achète des terres dans l'Est. Poli, bien habillé, des chaussures qui brillent. »" },
+						{ "who": "aunt_lalao", "mood": "sadness", "say": "« Il dit aux familles que leurs terres sont fatiguées, et qu'il les paiera bien. S'il vient par ici, ouvre l'œil. »" }
+					]
+				}
+			],
+			"done": "Nenitoa Lalao a son étal sur la place. À Tana, on parle d'un homme de la ville qui achète des terres dans l'Est.",
+			"reward": { "money": 2000 }
 		}
 	]
 }

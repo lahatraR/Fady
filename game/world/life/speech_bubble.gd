@@ -61,6 +61,9 @@ const READ_MAX := 8.0
 var _tween: Tween
 ## La phrase en cours, sans les retours à la ligne ajoutés pour la mise en page.
 var _raw_text := ""
+## De combien la bulle monte au-dessus de sa place prévue, en pixels (le héros qui porte un
+## objet au-dessus de sa tête).
+var lift := 0.0
 ## La position prévue de la pointe (au-dessus de la tête), avant tout empilement.
 var _anchor := Vector2.ZERO
 ## La hauteur entre le bas de la bulle et la pointe de sa queue.
@@ -89,7 +92,7 @@ func say(text: String, gloss: String = "") -> void:
 	var bubble_size := _panel.get_combined_minimum_size()
 	_panel.size = bubble_size
 	_panel.position = Vector2(-bubble_size.x / 2.0, -bubble_size.y - _tail_height).round()
-	position = _anchor
+	position = _anchor - Vector2(0.0, lift)
 	_avoid_other_bubbles()
 	show()
 	if _tween != null:

@@ -220,13 +220,15 @@ Le contenu du chapitre 1 *(proposition à valider)* :
 | Ce que la forêt n'oublie pas (principale) | Bebe Soa, dès le chapitre | L'écouter ; trouver les fady de la forêt et les nommer devant l'Arbre ; revenir la voir | Une lettre du père : il n'a pas brisé le fady dont on l'accuse, quelqu'un voulait voir la famille partir |
 | Le miel de l'Ancien | Toky | Prendre du miel à la ruche, l'offrir à l'Ancien | 1 hasina ; l'Ancien entre dans l'arbre |
 | Le sanglier des rizières | Dadatoa Haja | Chasser le sanglier | 5 000 Ar |
+| Le panier de Nenitoa Lalao | Nenitoa Lalao | Porter son panier, du bord de la route jusqu'à sa natte | 2 000 Ar ; la rumeur de l'homme qui achète des terres |
 | Une offrande pour Dadabe | Nenitoa Voahangy | Déposer une offrande au tombeau | 2 hasina |
 | Les nuits d'Ony | Nirina | Consulter le sikidy, rassurer Nirina | Ony entre dans l'arbre |
 | La confiance de Mamy | Mamy | Confirmer deux fady dans le carnet | 1 hasina |
 
 Pour qui a passé le prologue, l'arbre se complète aussi en chemin : s'approcher de l'Ancien (près
 des zébus) ou de Fara (sur la place) les fait entrer dans l'arbre ; Ony est dans les bras de
-Nirina. Seule Nenitoa Lalao reste à placer au village.
+Nirina. Nenitoa Lalao, elle, arrive de Tana par le taxi-brousse : elle attend au bord de la
+route, son panier à ses pieds, puis tient son étal près de la place (lot 9).
 
 **Le chapitre en cours est sauvegardé** : Quitter puis Continuer reprend le même jour, avec le
 même souffle, le même hasina, les mêmes graines, les indices et les consultations du carnet, et

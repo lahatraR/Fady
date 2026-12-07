@@ -18,6 +18,9 @@ extends Area2D
 @export var display_name := ""
 ## Qui il est pour le héros, affiché après le nom (« ta grand-mère »). Facultatif.
 @export var relation := ""
+## Son dessin, s'il n'est pas celui de son personnage (Nenitoa Lalao en tenue de marché :
+## « aunt_lalao_village »). Son visage dans les dialogues reste celui du personnage.
+@export var model := ""
 
 @export_group("Voix")
 ## Qui parle : une entrée de GameText.VOICES. Vide : il ne dit rien (il salue de la main).
@@ -61,7 +64,7 @@ var _player: Player
 ## démarrent.
 func _enter_tree() -> void:
 	var figure := $Figure as Figure
-	figure.character = character
+	figure.character = character if model.is_empty() else model
 	figure.action = rest_action
 	figure.facing = facing
 	var wander := $Wander as Wanderer
