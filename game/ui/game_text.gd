@@ -538,6 +538,20 @@ const MEMORIES: Array[String] = [
 const PROLOGUE_TITLE := "Prologue"
 const PROLOGUE_NAME := "Le retour"
 const PROLOGUE_SKIP := "Passer le prologue"
+## « Ton but » dans les tableaux où l'on joue : ce qu'il y a à faire maintenant (un repère
+## montre aussi où aller). Court : le panneau est petit, et le Conteur a déjà raconté.
+const GOAL_AIRPORT_BAG := "Récupère ta valise sur le tapis à bagages."
+const GOAL_AIRPORT_EXIT := "Sors : de l'autre côté des barrières, quelqu'un t'attend."
+const GOAL_TANA := "Descends au marché, en bas des escaliers, avec Nenitoa Lalao."
+const GOAL_STATION_TICKET := "Achète un billet pour l'Est au guichet."
+const GOAL_STATION_BOARD := "Monte dans le taxi-brousse de l'Est : celui qu'on charge."
+const GOAL_HALT_REPAIR := "Le chauffeur répare la roue. En attendant : le hotely, les bananes."
+const GOAL_HALT_WAIT := "Attends que le chauffeur ait fini."
+const GOAL_HALT_BOARD := "Le chauffeur appelle : remonte dans le taxi-brousse."
+const GOAL_ARRIVAL := "Salue ta famille : encore %d personnes."
+const GOAL_ARRIVAL_ONE := "Salue ta famille : encore une personne."
+const GOAL_VIGIL_LISTEN := "Écoute l'Ancien : il va prendre la parole."
+const GOAL_VIGIL_REST := "Va te reposer jusqu'à l'aube."
 
 ## Ce que raconte le Conteur, tableau par tableau (voir GameText.tale).
 const PROLOGUE_TALES := {
@@ -808,10 +822,6 @@ const REUNIONS := {
 		"thought": "Je ne connaissais pas cette histoire.",
 	},
 }
-## Combien de parents il reste à saluer.
-const ARRIVAL_LEFT := "Encore %d personnes à saluer."
-const ARRIVAL_LEFT_ONE := "Encore une personne à saluer."
-
 ## La veillée.
 const VIGIL_KABARY_PROMPT := "E : Écouter l'Ancien"
 const VIGIL_KABARY: Array[Dictionary] = [

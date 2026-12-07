@@ -27,6 +27,9 @@ var prologue: Prologue
 var dialogue: DialoguePanel
 
 var _finished := false
+## Les parents retrouvés pendant la conversation en cours : le message les nomme quand elle
+## finit (un message en haut pendant qu'on lit le dialogue, ce serait deux choses à lire).
+var _found_names := PackedStringArray()
 
 
 ## Le tableau commence (il est sorti du noir). À remplacer dans chaque tableau.
@@ -90,22 +93,24 @@ func converse(lines: Array, answers: Array = []) -> int:
 	return choice
 
 
-## La conversation est finie : le panneau de dialogue s'en va.
+## La conversation est finie : le panneau de dialogue s'en va, et le message dit qui l'on a
+## retrouvé.
 func end_conversation() -> void:
 	if dialogue != null:
 		dialogue.close()
+	if not _found_names.is_empty():
+		notify(GameText.FAMILY_FOUND % ", ".join(_found_names))
+		_found_names.clear()
 
 
-## Le héros a retrouvé ces parents (clés de GameText.PEOPLE) : l'arbre « La famille » se
-## remplit, et un message le dit. Ceux déjà retrouvés ne comptent pas deux fois.
+## Le héros a retrouvé ces parents (clés de GameText.PEOPLE), juste avant de leur parler :
+## l'arbre « La famille » se remplit tout de suite, et un message le dit à la fin de la
+## conversation (end_conversation). Ceux déjà retrouvés ne comptent pas deux fois.
 func find_relatives(keys: Array[String]) -> void:
-	var names := PackedStringArray()
 	for key: String in keys:
 		if not Campaign.has_found(key):
 			Campaign.find_relative(key)
-			names.append(GameText.person(key))
-	if not names.is_empty():
-		notify(GameText.FAMILY_FOUND % ", ".join(names))
+			_found_names.append(GameText.person(key))
 
 
 ## Quelqu'un parle dans le panneau de dialogue (who : sa clé, par exemple « aunt_lalao »).
@@ -117,6 +122,13 @@ func _on_line_spoken(_who: String) -> void:
 ## Attend quelques secondes de jeu (le temps s'arrête pendant la pause).
 func wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds, false).timeout
+
+
+## « Ton but » : ce qu'il y a à faire maintenant dans ce tableau (vide : plus rien). Un
+## tableau où l'on joue montre aussi où aller (target, voir PlaceTableau).
+func set_goal(text: String, _target: Node2D = null, _height := GoalMarker.HEAD) -> void:
+	if prologue != null and not is_stopped():
+		prologue.set_goal(text)
 
 
 ## Un petit message en haut de l'écran (« Tu as ton billet »).

@@ -45,6 +45,12 @@ var _hiding_explained := false
 var _shown_hasina := -1
 ## Les fady brisés depuis l'aube : leur picto reste rouge et fêlé jusqu'au jour suivant.
 var _broken_today: Array[StringName] = []
+## Le repère du but : il montre à qui parler, ou où aller (voir _point_marker).
+var _marker: GoalMarker
+## Ce que le but du moment demande de montrer (avant de savoir où est le héros), ou null.
+var _goal_target: Node2D
+## Les habitants, par personnage (« grandma_soa ») : ceux à qui une quête demande de parler.
+var _villagers: Dictionary[String, Villager] = {}
 
 @onready var _player: Player = %Player
 @onready var _clock: WorldClock = %WorldClock
@@ -118,6 +124,7 @@ func _ready() -> void:
 	_add_family_talk()
 	_add_sites()
 	_add_combat()
+	_add_goal_marker()
 	_refresh_status()
 	_hud.notify(GameText.WELCOME)
 	# Après le message d'accueil : la quête principale du chapitre commence (la première fois).
@@ -409,6 +416,57 @@ func _add_sites() -> void:
 
 ## Le combat : les coups font trembler l'écran, le premier adversaire qui attaque rappelle
 ## les touches, et le héros à bout de souffle se réveille chez Bebe Soa.
+## Le repère du but (un chevron ocre au-dessus de la personne ou de l'endroit). Il suit le
+## héros d'un lieu à l'autre : dans une maison, il ne montre que ce qui s'y trouve.
+func _add_goal_marker() -> void:
+	_marker = GoalMarker.new()
+	_marker.name = "GoalMarker"
+	_marker.hero = _player
+	add_child(_marker)
+	for node: Node in get_node(^"World").find_children("*", "Area2D", true, false):
+		var villager := node as Villager
+		if villager != null and not villager.character.is_empty():
+			_villagers[villager.character] = villager
+	_travel.entered.connect(_point_marker.unbind(1))
+	_travel.left.connect(_point_marker.unbind(1))
+
+
+## À qui parler, ou où aller, pour le but du moment. Rien quand il faut chercher (explorer,
+## relever des indices, noter) : là, le joueur garde l'initiative.
+func _target_for(step: QuestStep, status: HudStatus) -> Node2D:
+	if step != null and not step.talk.is_empty():
+		return _villagers.get(step.talk)
+	if not status.investigating:
+		return null
+	match status.next_step:
+		Guidance.Step.CONSULT:
+			return _ombiasy
+		Guidance.Step.GO_TO_TREE:
+			return _guardian
+	return null
+
+
+## Le repère montre le but s'il est là où se trouve le héros. L'ombiasy est chez lui : de la
+## carte, le repère montre sa porte. Dans un lieu, le héros sait par où ressortir : le repère
+## ne montre rien de la carte.
+func _point_marker() -> void:
+	if _marker == null:
+		return
+	var target := _goal_target
+	var place := _travel.current
+	if target == _ombiasy:
+		if place == null:
+			target = _travel.doors.get("ombiasy_house")
+		elif place != _travel.interiors.get("ombiasy_house"):
+			target = null
+	elif place != null:
+		target = null
+	if target == null:
+		_marker.clear()
+	else:
+		_marker.point_at(target)
+
+
 func _add_combat() -> void:
 	_player.combat.hurt.connect(_on_hero_hurt)
 	_player.combat.struck.connect(_on_hero_struck)
@@ -703,3 +761,5 @@ func _fill_goal(status: HudStatus) -> void:
 		# Pas encore de quête (juste avant qu'elle commence) : le but du chapitre.
 		status.goal_text = GameText.GOAL_MAIN % status.fady_count
 		status.investigating = true
+	_goal_target = _target_for(step, status)
+	_point_marker()

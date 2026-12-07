@@ -191,3 +191,45 @@ l'arrêt.
   arrive à la rivière, aucune plante ne pousse sur un chemin.
 
 **La priorité 2 est finie.** Prochaine étape : la priorité 3 (le prologue et les missions).
+
+### 7 décembre 2026 (soir) : le prologue et les missions (priorité 3)
+
+Un robot a joué tout le prologue comme un joueur (il lit chaque phrase, marche, appuie sur E,
+répond), puis le début du chapitre 1, avec un journal horodaté et des captures. Le prologue se
+joue jusqu'au bout sans blocage. Ce qu'il a montré, et ce qui a changé :
+
+- **On ne savait pas quoi faire une fois le Conteur tu**, ni où aller : à Ivato, la valise ; à
+  la gare routière, quel guichet, quel taxi-brousse ; à l'arrivée, qui saluer dans la foule.
+  → Le prologue a maintenant son panneau **« Ton but »** (en haut à droite, comme au chapitre),
+  rempli par chaque tableau où l'on joue, et un **repère** : un petit chevron ocre (dessiné en
+  pixels, aux couleurs de la palette) au-dessus de ce qu'il faut voir. À l'arrivée, il montre
+  le parent le plus proche qui n'a pas encore été salué ; le panneau dit combien il en reste
+  (il remplace les messages « Encore N personnes à saluer »).
+- **Au chapitre 1, le même repère** montre la personne à qui une étape de quête demande de
+  parler, la porte de l'ombiasy quand il faut le consulter, l'Arbre des razana quand on peut
+  aller au jugement. Pendant l'enquête, il se tait. Il ne passe jamais sous l'interface : un but
+  caché sous la barre d'état est montré de côté, un but hors de l'écran depuis le bord.
+- **Les transitions coupaient tout de suite** : un tableau fini partait au noir à l'instant, et
+  le Conteur (qui met le monde en pause) parlait dès la sortie du noir. → La dernière image reste
+  0,8 s avant le fondu ; le lieu vit 1 s, sorti du noir, avant que le Conteur parle. Un prologue
+  passé pendant ce temps ne relance plus le tableau suivant.
+- **Les bulles des habitants encombraient l'écran** (« Veloma » à chaque passant, trois saluts à
+  la fois en arrivant dans la cour). → Un habitant ne dit plus au revoir à quelqu'un qui ne fait
+  que passer (il faut s'être arrêté 1,5 s) ; il ne murmure pas, ni ne dit au revoir, quand une
+  autre bulle parle à côté ; son salut attend que le voisin ait fini (1 s au plus, et les
+  pensées du héros ne comptent pas). S'écrier devant un fady brisé passe toujours.
+- **Deux choses à lire à la fois** quand on retrouve un parent : le message « Dans l'arbre de la
+  famille » arrivait avec le dialogue. → Le parent entre dans l'arbre dès qu'il parle, comme
+  avant, mais le message vient à la fin de la conversation.
+- **Les déclencheurs** étaient déjà des zones (sorties, endroits où appuyer sur E) : rien à
+  changer. Les gestes pendant les dialogues (celui qui parle parle des mains, les gestes à deux
+  des retrouvailles) restent ceux du lot 3.
+- **Les vérifications** : le panneau et le repère (guichet puis taxi-brousse, valise puis
+  sortie, Bebe Soa, l'enquête silencieuse, le bord de l'écran, l'effacement tout près), le temps
+  de regarder avant et après le fondu, les règles des bulles (pas d'au revoir au passant, le
+  salut qui attend son tour). Le robot de partie (`shot_playthrough.gd`, `shot_chapter.gd`) reste
+  dans le dossier de travail, pas dans le jeu. En tout, 1228 vérifications passent (18 de
+  plus).
+
+**La priorité 3 est faite.** Prochaine étape : la priorité 4 (la lumière et la vie, suite du
+lot 10b).

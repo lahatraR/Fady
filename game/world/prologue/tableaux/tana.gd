@@ -22,9 +22,11 @@ func _ready() -> void:
 func begin() -> void:
 	await tell(GameText.tale(&"tana"))
 	say(_lalao, GameText.TANA_LALAO_STREET)
+	set_goal(GameText.GOAL_TANA, _exit, GoalMarker.EXIT)
 
 
 func _at_market() -> void:
+	set_goal("")
 	player.frozen = true
 	player.look(_lalao.global_position - player.global_position)
 	await wait(0.6)

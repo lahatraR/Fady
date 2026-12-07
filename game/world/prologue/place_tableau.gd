@@ -32,6 +32,8 @@ const TALK_GESTURE := 2.4
 var backdrop: LocationBackdrop
 var player: Player
 var camera: Camera2D
+## Le repère du but : il montre où aller (voir set_goal).
+var marker: GoalMarker
 
 
 func _ready() -> void:
@@ -47,6 +49,10 @@ func _ready() -> void:
 	player.position = player_start
 	add_child(player)
 	player.look(player_facing)
+	marker = GoalMarker.new()
+	marker.name = "GoalMarker"
+	marker.hero = player
+	add_child(marker)
 	camera = Camera2D.new()
 	camera.name = "Camera"
 	camera.position = LocationBackdrop.SIZE / 2.0
@@ -63,6 +69,16 @@ func _fit_camera() -> void:
 	var view := get_viewport_rect().size
 	var zoom := maxf(view.x / LocationBackdrop.SIZE.x, view.y / LocationBackdrop.SIZE.y)
 	camera.zoom = Vector2.ONE * maxf(zoom, 1.0)
+
+
+## « Ton but », et le repère vers target (quelqu'un, un objet, une sortie) : height, la
+## hauteur du repère au-dessus de lui (GoalMarker.HEAD pour quelqu'un).
+func set_goal(text: String, target: Node2D = null, height := GoalMarker.HEAD) -> void:
+	super(text, target, height)
+	if target == null or text.is_empty():
+		marker.clear()
+	else:
+		marker.point_at(target, height)
 
 
 ## Les paroles de quelqu'un, dans une bulle au-dessus de sa tête. Renvoie le temps qu'il

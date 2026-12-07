@@ -206,6 +206,13 @@ commence compte aussi.
 Le journal s'ouvre avec **L** ou depuis le menu pause. Le panneau « Ton but » montre l'étape en
 cours de la quête principale ; le carnet et le conseil n'y apparaissent que pendant l'enquête.
 
+Un **repère** discret (un petit chevron ocre) montre où aller quand le but est précis : la
+personne à qui parler, la porte de l'ombiasy quand il faut le consulter, l'Arbre des razana
+quand on peut aller au jugement. Hors de l'écran, il attend au bord, tourné vers le but ; il
+s'efface tout près (le message « E » prend le relais) et pendant les scènes. Pendant l'enquête
+(explorer, relever des indices), il se tait : c'est au joueur de chercher. Le prologue a le même
+panneau et le même repère dans les tableaux où l'on joue.
+
 Le contenu du chapitre 1 *(proposition à valider)* :
 
 | Quête | Confiée par | Ce qu'il faut faire | Ce qu'elle rapporte |

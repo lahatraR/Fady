@@ -41,6 +41,7 @@ func _ready() -> void:
 
 func begin() -> void:
 	await tell(GameText.tale(&"arrival"))
+	_update_goal()
 
 
 ## Combien de gens il reste à saluer.
@@ -55,6 +56,7 @@ func _greet(path: NodePath) -> void:
 		return
 	_busy = true
 	player.frozen = true
+	marker.clear()
 	var person := get_node(path) as Node2D
 	var spot := person.get_node(^"Greet")
 	spot.queue_free()
@@ -92,13 +94,29 @@ func _greet(path: NodePath) -> void:
 	_greeted.append(key)
 	_busy = false
 	player.frozen = false
+	if left_to_greet() == 0:
+		set_goal("")
+		await _evening()
+	else:
+		_update_goal()
+
+
+## « Ton but » : combien il reste de gens à saluer ; le repère montre le plus proche.
+func _update_goal() -> void:
 	var left := left_to_greet()
 	if left == 0:
-		await _evening()
-	elif left == 1:
-		notify(GameText.ARRIVAL_LEFT_ONE)
-	else:
-		notify(GameText.ARRIVAL_LEFT % left)
+		set_goal("")
+		return
+	var nearest: Node2D = null
+	for path: NodePath in GREETINGS:
+		if _greeted.has(GREETINGS[path]["key"]):
+			continue
+		var person := get_node(path) as Node2D
+		if nearest == null or player.global_position.distance_to(person.global_position) \
+				< player.global_position.distance_to(nearest.global_position):
+			nearest = person
+	var text := GameText.GOAL_ARRIVAL_ONE if left == 1 else GameText.GOAL_ARRIVAL % left
+	set_goal(text, nearest)
 
 
 func _evening() -> void:

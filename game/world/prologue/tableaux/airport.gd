@@ -37,6 +37,7 @@ func _ready() -> void:
 
 func begin() -> void:
 	await tell(GameText.tale(&"airport"))
+	_update_goal()
 
 
 ## Vrai une fois la valise récupérée (pour les tests).
@@ -51,6 +52,7 @@ func _on_bag_taken(_player: Player) -> void:
 	player.think(GameText.AIRPORT_BAG_THOUGHT)
 	_bag.queue_free()
 	_exit.open = true
+	_update_goal()
 
 
 func _on_exchange(_player: Player) -> void:
@@ -62,9 +64,18 @@ func _on_exchange(_player: Player) -> void:
 	_exchange.queue_free()
 
 
+## « Ton but » : la valise, puis la sortie (le bureau de change reste au choix du joueur).
+func _update_goal() -> void:
+	if _has_bag:
+		set_goal(GameText.GOAL_AIRPORT_EXIT, _exit, GoalMarker.EXIT)
+	else:
+		set_goal(GameText.GOAL_AIRPORT_BAG, _bag, GoalMarker.OBJECT)
+
+
 ## Les retrouvailles à la sortie : Nenitoa Lalao fait signe, parle (on lui répond) ; Toky
 ## aussi, et il avance de l'argent si l'on n'en a pas changé.
 func _meet_family() -> void:
+	set_goal("")
 	player.frozen = true
 	await lead_player(MEETING_POINT)
 	player.look(Vector2.RIGHT)

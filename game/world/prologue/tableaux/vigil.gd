@@ -27,6 +27,7 @@ func _ready() -> void:
 func begin() -> void:
 	await tell(GameText.tale(&"vigil"))
 	notify(GameText.VIGIL_SONG)
+	_update_goal()
 
 
 ## Vrai une fois le kabary écouté (pour les tests).
@@ -35,6 +36,7 @@ func has_heard() -> bool:
 
 
 func _listen() -> void:
+	set_goal("")
 	_kabary.queue_free()
 	player.frozen = true
 	player.look(_elder.global_position - player.global_position)
@@ -44,6 +46,15 @@ func _listen() -> void:
 	_heard = true
 	_rest.open = true
 	player.frozen = false
+	_update_goal()
+
+
+## « Ton but » : écouter l'Ancien, puis aller se reposer (le café reste au choix du joueur).
+func _update_goal() -> void:
+	if _heard:
+		set_goal(GameText.GOAL_VIGIL_REST, _rest, GoalMarker.EXIT)
+	else:
+		set_goal(GameText.GOAL_VIGIL_LISTEN, _elder)
 
 
 func _drink() -> void:
@@ -53,6 +64,7 @@ func _drink() -> void:
 
 
 func _until_dawn() -> void:
+	set_goal("")
 	player.frozen = true
 	backdrop.set_night(false, 4.0)
 	await wait(4.0)

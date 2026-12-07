@@ -19,6 +19,12 @@ const FADE := 0.7
 const PLACE_CARD_TIME := 3.2
 ## Combien de temps un message reste à l'écran, en secondes.
 const NOTICE_TIME := 2.6
+## Le temps de regarder : le lieu vit un moment, sorti du noir, avant que le Conteur ne
+## parle (il met le monde en pause) ; et la dernière image reste un moment avant le fondu.
+const LOOK_AFTER_FADE := 1.0
+const LOOK_BEFORE_FADE := 0.8
+## Le temps d'apparaître ou de s'effacer du panneau « Ton but », en secondes.
+const GOAL_FADE := 0.35
 
 ## Les tableaux, dans l'ordre de l'histoire.
 @export var tableaux: Array[PackedScene] = []
@@ -35,6 +41,9 @@ var _ending := false
 var _memory: Dictionary[StringName, bool] = {}
 var _notice_tween: Tween
 var _card_tween: Tween
+var _goal_tween: Tween
+## Le but demandé (le texte du panneau change à la fin de son fondu).
+var _goal_shown := ""
 
 @onready var narrator: Narrator = %Narrator
 @onready var dialogue: DialoguePanel = %Dialogue
@@ -44,6 +53,8 @@ var _card_tween: Tween
 @onready var _place_title: Label = %PlaceTitle
 @onready var _place_subtitle: Label = %PlaceSubtitle
 @onready var _notice: Label = %Notice
+@onready var _goal: Control = %Goal
+@onready var _goal_text: Label = %GoalText
 @onready var _pause_menu: PauseMenu = %PauseMenu
 @onready var _help_panel: HelpPanel = %HelpPanel
 @onready var _family_panel: FamilyPanel = %FamilyPanel
@@ -65,6 +76,7 @@ func _ready() -> void:
 	_help_panel.closed.connect(_on_help_closed)
 	_place_card.modulate.a = 0.0
 	_notice.modulate.a = 0.0
+	_goal.modulate.a = 0.0
 	_curtain.show()
 	_curtain.modulate.a = 1.0
 	play_from(first)
@@ -119,6 +131,31 @@ func notice_text() -> String:
 	return _notice.text if _notice.modulate.a > 0.0 else ""
 
 
+## « Ton but », en haut à droite : ce qu'il y a à faire dans le tableau. Vide : le panneau
+## s'efface. Un nouveau but remplace l'ancien en passant par un petit fondu (on voit qu'il a
+## changé).
+func set_goal(text: String) -> void:
+	if text == goal_text():
+		return
+	if _goal_tween != null:
+		_goal_tween.kill()
+	# Le Conteur met le monde en pause : le panneau, lui, continue.
+	_goal_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	if _goal.modulate.a > 0.0:
+		_goal_tween.tween_property(_goal, "modulate:a", 0.0, GOAL_FADE)
+	_goal_shown = text
+	if text.is_empty():
+		_goal_tween.tween_callback(_goal_text.set_text.bind(""))
+		return
+	_goal_tween.tween_callback(_goal_text.set_text.bind(text))
+	_goal_tween.tween_property(_goal, "modulate:a", 1.0, GOAL_FADE)
+
+
+## Le but affiché (ou qui s'affiche), vide s'il n'y en a pas (pour les tests).
+func goal_text() -> String:
+	return _goal_shown
+
+
 func _next() -> void:
 	# Le prologue est passé : ce que le tableau finissait ne mène plus nulle part.
 	if _ending:
@@ -127,13 +164,19 @@ func _next() -> void:
 	if index >= tableaux.size():
 		_end()
 		return
+	# Le tableau est fini : plus de but à montrer.
+	set_goal("")
 	var tween := create_tween()
 	if current != null:
+		tween.tween_interval(LOOK_BEFORE_FADE)
 		tween.tween_property(_curtain, "modulate:a", 1.0, FADE)
 	tween.tween_callback(_show_tableau)
 
 
 func _show_tableau() -> void:
+	# Passé pendant le fondu : le tableau suivant ne vient pas.
+	if _ending:
+		return
 	if current != null:
 		current.queue_free()
 	current = tableaux[index].instantiate() as Tableau
@@ -153,6 +196,9 @@ func _on_tableau_shown(tableau: Tableau) -> void:
 		return
 	if not tableau.place_title.is_empty():
 		_show_place_card(tableau.place_title, tableau.place_subtitle)
+	await get_tree().create_timer(LOOK_AFTER_FADE, false).timeout
+	if tableau != current or _ending:
+		return
 	tableau.begin()
 
 

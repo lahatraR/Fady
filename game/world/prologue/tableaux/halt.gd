@@ -37,6 +37,7 @@ func _ready() -> void:
 func begin() -> void:
 	await tell(GameText.tale(&"halt"))
 	_repairing = true
+	_update_goal()
 
 
 func _process(delta: float) -> void:
@@ -56,9 +57,25 @@ func is_ready_to_go() -> bool:
 
 func _call_passengers() -> void:
 	_ready_to_go = true
+	_update_goal()
 	Figure.of(_driver).gesture(&"wave", 2.0)
 	for line: Array in GameText.HALT_DRIVER_CALL:
 		await say_and_wait(_driver, line[0], line[1])
+
+
+## « Ton but » : pendant la réparation, le hotely puis les bananes (au choix du joueur) ;
+## quand le chauffeur appelle, remonter.
+func _update_goal() -> void:
+	if not _repairing:
+		return
+	if _ready_to_go:
+		set_goal(GameText.GOAL_HALT_BOARD, _board, GoalMarker.OBJECT)
+	elif not _ate:
+		set_goal(GameText.GOAL_HALT_REPAIR, _hotely, GoalMarker.OBJECT)
+	elif not _bought:
+		set_goal(GameText.GOAL_HALT_REPAIR, _fruit, GoalMarker.OBJECT)
+	else:
+		set_goal(GameText.GOAL_HALT_WAIT, _driver)
 
 
 func _on_hotely(_player: Player) -> void:
@@ -69,6 +86,7 @@ func _on_hotely(_player: Player) -> void:
 	Sfx.play(&"seeds")
 	player.think(GameText.HALT_HOTELY_THOUGHT)
 	_hotely.queue_free()
+	_update_goal()
 
 
 func _on_fruit(_player: Player) -> void:
@@ -82,12 +100,14 @@ func _on_fruit(_player: Player) -> void:
 	if prologue != null:
 		prologue.remember(&"bananas")
 	_fruit.queue_free()
+	_update_goal()
 
 
 func _on_board(_player: Player) -> void:
 	if not _ready_to_go:
 		player.think(GameText.HALT_NOT_READY_THOUGHT)
 		return
+	set_goal("")
 	_board.queue_free()
 	player.frozen = true
 	var hide_hero := create_tween()

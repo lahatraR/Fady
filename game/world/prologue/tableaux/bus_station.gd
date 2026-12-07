@@ -37,6 +37,7 @@ func _ready() -> void:
 func begin() -> void:
 	backdrop.set_night(false, DAWN)
 	await tell(GameText.tale(&"bus_station"))
+	_update_goal()
 
 
 func _process(delta: float) -> void:
@@ -56,6 +57,14 @@ func has_ticket() -> bool:
 	return _has_ticket
 
 
+## « Ton but » : le billet au guichet, puis le taxi-brousse de l'Est.
+func _update_goal() -> void:
+	if _has_ticket:
+		set_goal(GameText.GOAL_STATION_BOARD, _board, GoalMarker.OBJECT)
+	else:
+		set_goal(GameText.GOAL_STATION_TICKET, _ticket, GoalMarker.OBJECT)
+
+
 func _on_ticket(_player: Player) -> void:
 	if not Campaign.spend(TICKET_PRICE):
 		player.think(GameText.NOT_ENOUGH_MONEY_THOUGHT)
@@ -67,12 +76,14 @@ func _on_ticket(_player: Player) -> void:
 	notify(GameText.STATION_TICKET_DONE)
 	player.think(GameText.STATION_TICKET_THOUGHT)
 	_ticket.queue_free()
+	_update_goal()
 
 
 func _on_board(_player: Player) -> void:
 	if not _has_ticket:
 		player.think(GameText.STATION_NO_TICKET_THOUGHT)
 		return
+	set_goal("")
 	_board.queue_free()
 	set_process(false)
 	player.frozen = true
