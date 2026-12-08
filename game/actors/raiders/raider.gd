@@ -41,6 +41,9 @@ const SPOT_SCENE := preload("res://world/prologue/spot.tscn")
 const STONE_HEIGHT := 30.0
 
 @export var weapon := Weapon.STAFF
+## De près (au bâton) : à quelle distance du héros il frappe. La corde du voleur de zébus
+## (lot 9) porte plus loin qu'un bâton.
+@export var reach: float = CombatRules.RAIDER_STAFF_REACH
 
 var state := State.ROAM
 
@@ -142,7 +145,7 @@ func _approach() -> void:
 		_enter(State.ROAM)
 		return
 	var to_hero := _to_hero()
-	var wanted := CombatRules.RAIDER_STAFF_REACH if weapon == Weapon.STAFF else CombatRules.RAIDER_SLING_DISTANCE
+	var wanted := reach if weapon == Weapon.STAFF else CombatRules.RAIDER_SLING_DISTANCE
 	var gap := to_hero.length() - wanted
 	if absf(gap) <= (8.0 if weapon == Weapon.STAFF else 50.0) or (weapon == Weapon.STAFF and gap < 0.0):
 		_aim = to_hero.normalized()

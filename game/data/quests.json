@@ -184,6 +184,198 @@
 			],
 			"done": "Nenitoa Lalao a son étal sur la place. À Tana, on parle d'un homme de la ville qui achète des terres dans l'Est.",
 			"reward": { "money": 2000 }
+		},
+		{
+			"id": "village_zebu",
+			"kind": "village",
+			"chapter": 0,
+			"title": "Le zébu perdu",
+			"giver": "rabe",
+			"starts": "talk",
+			"summary": "Ingahy Rabe, le vieux bouvier, a compté ses zébus ce matin : il en manque un, le plus jeune, à la robe claire. Un zébu ne se perd pas comme ça.",
+			"offer": [
+				{ "who": "rabe", "mood": "neutral", "say": "« Manao ahoana, zanako. Tu as de bons yeux, toi ? Les miens comptent mal, ce matin. »" },
+				{ "who": "rabe", "mood": "sadness", "say": "« Il me manque un zébu. Le jeune, celui à la robe claire. Hier soir, il était là, avec les autres. »", "do": "Il serre son bâton de bouvier." },
+				{ "who": "rabe", "mood": "anger", "say": "« Un zébu ne s'en va pas tout seul. Regarde la route, près du parc : la terre se souvient de qui passe. »" }
+			],
+			"steps": [
+				{
+					"goal": "Examine les traces sur la route, près du parc à zébus.",
+					"until": "acted:touch:zebu_tracks",
+					"reminder": [
+						{ "who": "rabe", "mood": "neutral", "say": "« La route, près du parc. Regarde par terre, zanako. »" }
+					]
+				},
+				{
+					"goal": "Suis les traces de l'autre côté du gué, à l'orée de la forêt. Quelqu'un garde le zébu.",
+					"until": "drove_off:zebu_thief",
+					"reminder": [
+						{ "who": "rabe", "mood": "anger", "say": "« Des pieds nus à côté des sabots ? Alors quelqu'un l'a emmené. Sois prudent, zanako. »" }
+					]
+				},
+				{
+					"goal": "Prends la corde du zébu et ramène-le au poteau du parc.",
+					"until": "acted:give:zebu_post:zebu_rope",
+					"reminder": [
+						{ "who": "rabe", "mood": "neutral", "say": "« Ramène-le au poteau, près du parc. Il a peur, mais il te suivra. »" }
+					]
+				},
+				{
+					"goal": "Parle à Ingahy Rabe.",
+					"talk": "rabe",
+					"lines": [
+						{ "who": "rabe", "mood": "joy", "say": "« Le voilà ! Regarde-le : il me reconnaît. »", "do": "Le jeune zébu souffle dans la main du vieil homme." },
+						{ "who": "rabe", "mood": "neutral", "say": "« Un homme payé pour vider les parcs... Avant, un voleur de zébus volait pour lui. Celui-là vole pour un autre. »" },
+						{ "who": "rabe", "mood": "sadness", "say": "« Une famille sans zébus ne peut plus labourer. Alors un jour, elle vend sa terre. Qui veut nos terres, zanako ? »" }
+					]
+				}
+			],
+			"done": "Le jeune zébu d'Ingahy Rabe est rentré au parc. Le voleur était payé pour vider les parcs du village.",
+			"reward": { "money": 3000, "hasina": 1 }
+		},
+		{
+			"id": "village_boundary",
+			"kind": "village",
+			"chapter": 0,
+			"title": "La limite de la rizière",
+			"giver": "bezaka",
+			"starts": "talk",
+			"summary": "Ingahy Bezaka et sa voisine, Ramatoa Hanta, ne se parlent plus : la pierre qui sépare leurs rizières a bougé, et chacun accuse l'autre.",
+			"offer": [
+				{ "who": "bezaka", "mood": "anger", "say": "« Tu vois la pierre, là, au bout de la diguette ? Elle a bougé d'un pas. D'un grand pas. Vers MA rizière. »" },
+				{ "who": "bezaka", "mood": "anger", "say": "« Ça ne peut être qu'elle, Ramatoa Hanta. Qui d'autre gagnerait à grignoter mon riz ? »", "do": "Il ne regarde pas vers sa voisine." },
+				{ "who": "bezaka", "mood": "sadness", "say": "« Nos pères ont posé cette pierre ensemble. Regarde-la, toi. Moi, je n'arrive plus à être juste. »" }
+			],
+			"steps": [
+				{
+					"goal": "Examine la pierre de limite, au bout de la diguette des rizières.",
+					"until": "acted:touch:boundary_stone",
+					"reminder": [
+						{ "who": "bezaka", "mood": "neutral", "say": "« La pierre, au bout de la diguette. Regarde bien autour. »" }
+					]
+				},
+				{
+					"goal": "Parle à Ramatoa Hanta.",
+					"talk": "hanta",
+					"lines": [
+						{ "who": "hanta", "mood": "anger", "say": "« Moi, déplacer la pierre ? Je n'ai pas la force de soulever ce caillou, et encore moins l'envie de voler un voisin. »" },
+						{ "who": "hanta", "mood": "surprise", "say": "« Des chaussures de ville ? Ici, on va pieds nus dans la boue... »" },
+						{ "who": "hanta", "mood": "neutral", "say": "« L'autre nuit, j'ai vu une lampe près des rizières. J'ai cru que c'était Bezaka qui venait tricher. S'il revient, ce sera la nuit. »" }
+					]
+				},
+				{
+					"goal": "Guette la pierre de limite, la nuit.",
+					"until": "drove_off:henchman",
+					"reminder": [
+						{ "who": "bezaka", "mood": "neutral", "say": "« La nuit, dis-tu ? Alors guette la nuit. Moi, je n'ai plus l'âge de veiller. »" }
+					]
+				},
+				{
+					"goal": "Parle à Ingahy Bezaka.",
+					"talk": "bezaka",
+					"lines": [
+						{ "who": "bezaka", "mood": "surprise", "say": "« Un homme payé pour nous fâcher ? Pour qu'on se dispute... et qu'on vende ? »" },
+						{ "who": "hanta", "mood": "embarrassment", "say": "« Bezaka... Je t'ai traité de voleur devant tout le village. »", "do": "Ramatoa Hanta s'est approchée, sans bruit." },
+						{ "who": "bezaka", "mood": "embarrassment", "say": "« Et moi, je t'ai crue capable de tricher. Pardonne-moi, Hanta. »" },
+						{ "who": "bezaka", "mood": "joy", "say": "« Demain, on remet la pierre à sa place, ensemble. Comme nos pères. »" }
+					]
+				}
+			],
+			"done": "Ingahy Bezaka et Ramatoa Hanta se sont réconciliés. Un homme était payé pour déplacer les pierres de limite, et fâcher les voisins.",
+			"reward": { "money": 3000, "hasina": 1 }
+		},
+		{
+			"id": "village_fever",
+			"kind": "village",
+			"chapter": 0,
+			"title": "L'enfant malade",
+			"giver": "fanja",
+			"starts": "talk",
+			"summary": "Kiady, le fils de Ramatoa Fanja, a de la fièvre depuis deux jours. Il ne joue plus, il ne mange plus. Sa mère n'ose pas le laisser seul.",
+			"offer": [
+				{ "who": "fanja", "mood": "sadness", "say": "« Kiady a de la fièvre depuis deux jours. Il ne mange plus, lui qui vide toujours la marmite. »", "do": "Elle regarde son fils, couché sur sa natte." },
+				{ "who": "fanja", "mood": "neutral", "say": "« L'ombiasy connaît les plantes qui font tomber la fièvre. Mais je ne peux pas laisser Kiady seul pour aller jusque chez lui. »" },
+				{ "who": "fanja", "mood": "sadness", "say": "« Tu irais pour moi, zanako ? Il vit passé le gué, à l'orée de la forêt. »" }
+			],
+			"steps": [
+				{
+					"goal": "Va chez l'ombiasy, passé le gué, demander des plantes contre la fièvre.",
+					"talk": "ombiasy",
+					"lines": [
+						{ "who": "ombiasy", "mood": "neutral", "say": "« Le fils de Fanja ? Je sais. Le vent m'a dit qu'il ne jouait plus. »" },
+						{ "who": "ombiasy", "mood": "neutral", "say": "« Prends ce bouquet : du ravintsara et de la citronnelle. En infusion, ce soir, et un linge mouillé sur son front. »", "do": "Il te montre un bouquet de feuilles, noué d'un brin de paille." },
+						{ "who": "ombiasy", "mood": "neutral", "say": "« Et écoute-moi bien : si la fièvre ne tombe pas demain, qu'elle l'emmène au centre de santé. Les plantes soignent, le médecin aussi. Il n'y a pas de honte à frapper aux deux portes. »" }
+					]
+				},
+				{
+					"goal": "Prends les plantes de l'ombiasy et porte-les à Kiady, sur sa natte près du lavoir.",
+					"until": "acted:give:kiady:healing_herbs",
+					"reminder": [
+						{ "who": "fanja", "mood": "neutral", "say": "« Tu les as ? Donne-les à Kiady, je mets l'eau à chauffer. »" }
+					]
+				},
+				{
+					"goal": "Parle à Ramatoa Fanja.",
+					"talk": "fanja",
+					"lines": [
+						{ "who": "fanja", "mood": "joy", "say": "« Il a bu toute l'infusion. Regarde : il dort, et son front est moins chaud. »" },
+						{ "who": "fanja", "mood": "neutral", "say": "« Demain matin, je l'emmène quand même au centre de santé, comme l'a dit l'ombiasy. Les deux portes. »" },
+						{ "who": "fanja", "mood": "joy", "say": "« Misaotra betsaka, zanako. Que les razana te bénissent. »" }
+					]
+				}
+			],
+			"done": "Kiady a bu l'infusion de l'ombiasy : sa fièvre tombe. Demain, sa mère l'emmène au centre de santé.",
+			"reward": { "hasina": 2 }
+		},
+		{
+			"id": "miantra_map",
+			"kind": "village",
+			"chapter": 0,
+			"title": "La carte de Miantra",
+			"giver": "miantra",
+			"starts": "talk",
+			"summary": "Miantra Vahantrasoa, ton amie d'enfance, est développeuse d'applications. Elle dessine la carte des terres du village, pour que chaque famille puisse demander son certificat foncier.",
+			"offer": [
+				{ "who": "miantra", "mood": "surprise", "say": "« ... C'est bien toi ? Tu as grandi. Enfin, moi aussi. »", "do": "Elle referme à moitié son ordinateur." },
+				{ "who": "miantra", "mood": "embarrassment", "say": "« Pardon, je te fixe. La dernière fois qu'on s'est vus, on se battait pour la dernière mangue du grand manguier. Tu avais perdu. »" },
+				{ "who": "miantra", "mood": "neutral", "say": "« Je dessine la carte des terres du village : les rizières, les tombeaux, les lieux fady qu'on ne doit pas fouler. Avec une carte, chaque famille peut demander son certificat foncier au guichet de la commune. »" },
+				{ "who": "miantra", "mood": "joy", "say": "« Il me manque trois pierres de limite. Prends mon téléphone et pose-le sur chacune : il relève le point tout seul. Moi, je reste ici, c'est le seul endroit où le réseau passe. »", "do": "Elle te tend son téléphone." }
+			],
+			"steps": [
+				{
+					"goal": "Relève la pierre de limite au bord de la route, au sud du village, avec le téléphone de Miantra.",
+					"until": "acted:touch:survey_road:miantra_phone",
+					"reminder": [
+						{ "who": "miantra", "mood": "neutral", "say": "« La première pierre est au bord de la route, au sud. Pose le téléphone dessus, il fait le reste. »" }
+					]
+				},
+				{
+					"goal": "Relève la pierre de la rizière, au bout de la diguette.",
+					"until": "acted:touch:survey_rice:miantra_phone",
+					"reminder": [
+						{ "who": "miantra", "mood": "neutral", "say": "« La deuxième, c'est la pierre de la rizière, au bout de la diguette. »" }
+					]
+				},
+				{
+					"goal": "Relève la pierre près du grand manguier, au nord du village.",
+					"until": "acted:touch:survey_mango:miantra_phone",
+					"reminder": [
+						{ "who": "miantra", "mood": "embarrassment", "say": "« La dernière est près du grand manguier. Tu sauras la trouver : on y a passé notre enfance. »" }
+					]
+				},
+				{
+					"goal": "Rapporte son téléphone à Miantra, à côté de l'épicerie.",
+					"talk": "miantra",
+					"lines": [
+						{ "who": "miantra", "mood": "joy", "say": "« Trois points ! Regarde : la carte se dessine. »", "do": "Elle tourne l'écran vers toi : les rizières en vert, la rivière, le tombeau, les lieux fady en rouge." },
+						{ "who": "miantra", "mood": "surprise", "say": "« Attends... Au guichet foncier de la commune, une demande est affichée depuis trois jours. Quelqu'un demande les rizières d'en bas. Et la terre de ta famille. »" },
+						{ "who": "miantra", "mood": "anger", "say": "« Personne ici n'a rien vendu ! On a quinze jours pour s'y opposer. Avec ma carte, chaque famille pourra montrer ce qui est à elle. »" },
+						{ "who": "miantra", "mood": "embarrassment", "say": "« Merci. C'était comme avant, quand on comptait les galets de la rivière pour savoir qui avait gagné. Tu trichais déjà. »", "do": "Elle reprend son téléphone. Ses doigts effleurent les tiens." }
+					]
+				}
+			],
+			"done": "La carte de Miantra est presque finie. Au guichet foncier, quelqu'un demande les rizières d'en bas et la terre de ta famille : on a quinze jours pour s'y opposer.",
+			"reward": { "hasina": 1 }
 		}
 	]
 }

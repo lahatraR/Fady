@@ -1,0 +1,26 @@
+{
+ "buyer_car": {
+  "label": "Voiture de l'acheteur (bleu nuit, neuve)",
+  "cell": [
+   56,
+   34
+  ],
+  "anchor": [
+   28,
+   31
+  ],
+  "animations": {
+   "move": {
+    "frames": 4,
+    "fps": 8,
+    "loop": true,
+    "rows": {
+     "down": 0,
+     "left": 1,
+     "right": 2,
+     "up": 3
+    }
+   }
+  }
+ }
+}

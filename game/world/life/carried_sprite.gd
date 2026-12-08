@@ -71,7 +71,9 @@ func head_row() -> int:
 
 
 func _refresh() -> void:
-	texture = null if item.is_empty() else load(ART % item) as Texture2D
+	# Un objet qu'on ne porte pas sur la tête (la corde du zébu, tenue à la main) n'a pas de dessin.
+	var path := ART % item
+	texture = null if item.is_empty() or not ResourceLoader.exists(path) else load(path) as Texture2D
 	visible = texture != null
 	if visible and is_inside_tree():
 		position.y = target_y()

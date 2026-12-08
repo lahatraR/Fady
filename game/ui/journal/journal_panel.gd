@@ -1,7 +1,7 @@
 class_name JournalPanel
 extends PanelContainer
 ## L'écran du journal des quêtes (touche L, ou le menu pause) : la quête principale du
-## chapitre, puis celles de la famille. Pour chacune : qui l'a confiée, ce qu'elle raconte, les
+## chapitre, puis celles de la famille, puis celles du village. Pour chacune : qui l'a confiée, ce qu'elle raconte, les
 ## étapes déjà faites, et ce qu'il reste à faire. Une quête accomplie garde ce qu'elle a
 ## appris au héros (une lettre, une parole...).
 ##
@@ -69,7 +69,12 @@ func refresh() -> void:
 		child.queue_free()
 	var quests: Array[QuestDefinition] = QuestLog.started_quests()
 	var fady_count: int = FadyEngine.active_fady.size()
-	for section: Array in [[QuestDefinition.Kind.MAIN, GameText.JOURNAL_MAIN], [QuestDefinition.Kind.FAMILY, GameText.JOURNAL_FAMILY]]:
+	var sections: Array[Array] = [
+		[QuestDefinition.Kind.MAIN, GameText.JOURNAL_MAIN, GameText.JOURNAL_EMPTY],
+		[QuestDefinition.Kind.FAMILY, GameText.JOURNAL_FAMILY, GameText.JOURNAL_EMPTY],
+		[QuestDefinition.Kind.VILLAGE, GameText.JOURNAL_VILLAGE, GameText.JOURNAL_EMPTY_VILLAGE],
+	]
+	for section: Array in sections:
 		_add_label(section[1], Color.TRANSPARENT, SECTION_SIZE).theme_type_variation = &"Heading"
 		var shown := 0
 		for quest: QuestDefinition in quests:
@@ -77,7 +82,7 @@ func refresh() -> void:
 				_add_quest(quest, fady_count)
 				shown += 1
 		if shown == 0:
-			_add_label(GameText.JOURNAL_EMPTY, MUTED_COLOR)
+			_add_label(section[2], MUTED_COLOR)
 
 
 ## Le texte de tout le journal (pour les tests).

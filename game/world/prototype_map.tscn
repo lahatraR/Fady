@@ -76,6 +76,19 @@
 [ext_resource type="Script" path="res://world/life/follower.gd" id="follower"]
 [ext_resource type="Script" path="res://world/life/lalao_market.gd" id="lalao_market"]
 
+[ext_resource type="Texture2D" path="res://art/places/props/prop_boundary_stone.png" id="t_boundary_stone"]
+[ext_resource type="Texture2D" path="res://art/places/props/prop_shoe_prints.png" id="t_shoe_prints"]
+[ext_resource type="Texture2D" path="res://art/places/props/prop_zebu_tracks.png" id="t_zebu_tracks"]
+[ext_resource type="Texture2D" path="res://art/places/props/prop_zebu_post.png" id="t_zebu_post"]
+[ext_resource type="Texture2D" path="res://art/offerings/carried_healing_herbs.png" id="t_healing_herbs"]
+[ext_resource type="Script" path="res://world/life/zebu_theft.gd" id="zebu_theft"]
+[ext_resource type="Script" path="res://world/life/boundary_dispute.gd" id="boundary_dispute"]
+[ext_resource type="Script" path="res://world/life/sick_child.gd" id="sick_child"]
+[ext_resource type="Texture2D" path="res://art/places/props/prop_low_bench.png" id="t_low_bench"]
+[ext_resource type="Texture2D" path="res://art/places/props/prop_survey_stone.png" id="t_survey_stone"]
+[ext_resource type="Script" path="res://world/life/miantra_map.gd" id="miantra_map"]
+[ext_resource type="Script" path="res://world/life/buyer_arrival.gd" id="buyer_arrival"]
+
 [sub_resource type="CircleShape2D" id="CircleShape2D_ombiasy"]
 radius = 70.0
 
@@ -286,6 +299,81 @@ label = "Regarder"
 emits_act = false
 message = "Le coin de Nenitoa Lalao, les jours de marché."
 
+[sub_resource type="Resource" id="ActOption_zebu_tracks"]
+script = ExtResource("8_act_option")
+label = "Examiner les traces"
+verb = 1
+target = &"zebu_tracks"
+message = "Des sabots fendus, frais, qui remontent la route vers le gué. Et à côté, des pieds nus d'homme : quelqu'un menait le zébu."
+
+[sub_resource type="Resource" id="ActOption_zebu_rope"]
+script = ExtResource("8_act_option")
+label = "Prendre la corde du zébu"
+verb = 12
+target = &"zebu_rope"
+message = "Tu prends la corde. Le jeune zébu souffle, hésite, puis te suit."
+gives_item = &"zebu_rope"
+
+[sub_resource type="Resource" id="ActOption_zebu_post_tie"]
+script = ExtResource("8_act_option")
+label = "Attacher le zébu"
+verb = 8
+target = &"zebu_post"
+message = "Tu attaches le zébu au poteau. Il rejoint les autres en meuglant."
+requires_item = &"zebu_rope"
+consumes_item = true
+
+[sub_resource type="Resource" id="ActOption_zebu_post_look"]
+script = ExtResource("8_act_option")
+label = "Regarder"
+emits_act = false
+message = "Le poteau où Ingahy Rabe attache ses zébus, le soir."
+
+[sub_resource type="Resource" id="ActOption_boundary_stone"]
+script = ExtResource("8_act_option")
+label = "Examiner la pierre"
+verb = 1
+target = &"boundary_stone"
+message = "Au pied de la pierre, la terre rouge est fraîchement retournée : on l'a déplacée. Et dans la boue, des traces de chaussures de ville, à crampons."
+
+[sub_resource type="Resource" id="ActOption_ombiasy_herbs"]
+script = ExtResource("8_act_option")
+label = "Prendre les plantes"
+verb = 12
+target = &"ombiasy_herbs"
+message = "Un bouquet de ravintsara et de citronnelle, noué d'un brin de paille. Il sent bon la forêt."
+gives_item = &"healing_herbs"
+
+[sub_resource type="Resource" id="ActOption_survey_road"]
+script = ExtResource("8_act_option")
+label = "Relever le point"
+verb = 1
+target = &"survey_road"
+message = "Tu poses le téléphone de Miantra sur la pierre. Il vibre : le point est relevé."
+requires_item = &"miantra_phone"
+
+[sub_resource type="Resource" id="ActOption_survey_rice"]
+script = ExtResource("8_act_option")
+label = "Relever le point"
+verb = 1
+target = &"survey_rice"
+message = "Tu poses le téléphone de Miantra sur la pierre. Il vibre : le point est relevé."
+requires_item = &"miantra_phone"
+
+[sub_resource type="Resource" id="ActOption_survey_mango"]
+script = ExtResource("8_act_option")
+label = "Relever le point"
+verb = 1
+target = &"survey_mango"
+message = "Tu poses le téléphone de Miantra sur la pierre. Il vibre : le point est relevé."
+requires_item = &"miantra_phone"
+
+[sub_resource type="Resource" id="ActOption_survey_look"]
+script = ExtResource("8_act_option")
+label = "Regarder"
+emits_act = false
+message = "Une vieille pierre de limite, posée là par les anciens. L'herbe a repoussé à son pied."
+
 [node name="PrototypeMap" type="Node2D"]
 script = ExtResource("1_map")
 
@@ -314,6 +402,38 @@ footprint = Vector2(0, 0)
 [node name="CourtyardMat" parent="Ground/Rugs" instance=ExtResource("9_decor")]
 position = Vector2(250, 420)
 texture = ExtResource("t_mat")
+footprint = Vector2(0, 0)
+
+[node name="KiadyMat" parent="Ground/Rugs" instance=ExtResource("9_decor")]
+position = Vector2(62, 562)
+texture = ExtResource("t_mat")
+footprint = Vector2(0, 0)
+
+[node name="ZebuTrail" type="Node2D" parent="Ground/Rugs"]
+
+[node name="TrailA" parent="Ground/Rugs/ZebuTrail" instance=ExtResource("9_decor")]
+position = Vector2(372, 652)
+texture = ExtResource("t_zebu_tracks")
+footprint = Vector2(0, 0)
+
+[node name="TrailB" parent="Ground/Rugs/ZebuTrail" instance=ExtResource("9_decor")]
+position = Vector2(464, 704)
+texture = ExtResource("t_zebu_tracks")
+footprint = Vector2(0, 0)
+
+[node name="TrailC" parent="Ground/Rugs/ZebuTrail" instance=ExtResource("9_decor")]
+position = Vector2(552, 716)
+texture = ExtResource("t_zebu_tracks")
+footprint = Vector2(0, 0)
+
+[node name="TrailD" parent="Ground/Rugs/ZebuTrail" instance=ExtResource("9_decor")]
+position = Vector2(690, 704)
+texture = ExtResource("t_zebu_tracks")
+footprint = Vector2(0, 0)
+
+[node name="ShoePrints" parent="Ground/Rugs" instance=ExtResource("9_decor")]
+position = Vector2(346, 818)
+texture = ExtResource("t_shoe_prints")
 footprint = Vector2(0, 0)
 
 [node name="OmbiasyYard" parent="Ground/Rugs" instance=ExtResource("9_decor")]
@@ -578,6 +698,65 @@ footprint = Vector2(44, 8)
 color = Color(0.8, 0.65, 0.35, 1)
 options = Array[ExtResource("8_act_option")]([SubResource("ActOption_lalao_stall_put"), SubResource("ActOption_lalao_stall_observe")])
 
+[node name="ZebuTracks" parent="World/Objects" instance=ExtResource("7_world_object")]
+position = Vector2(296, 740)
+subject = &"zebu_tracks"
+display_name = "Traces de sabots"
+texture = ExtResource("t_zebu_tracks")
+color = Color(0.42, 0.26, 0.15, 1)
+options = Array[ExtResource("8_act_option")]([SubResource("ActOption_zebu_tracks")])
+
+[node name="ZebuRope" parent="World/Objects" instance=ExtResource("7_world_object")]
+position = Vector2(735, 774)
+subject = &"zebu_rope"
+display_name = "Zébu d'Ingahy Rabe"
+part_of_scenery = true
+options = Array[ExtResource("8_act_option")]([SubResource("ActOption_zebu_rope")])
+
+[node name="ZebuPost" parent="World/Objects" instance=ExtResource("7_world_object")]
+position = Vector2(44, 820)
+subject = &"zebu_post"
+display_name = "Poteau du parc"
+texture = ExtResource("t_zebu_post")
+footprint = Vector2(6, 3)
+color = Color(0.42, 0.26, 0.15, 1)
+options = Array[ExtResource("8_act_option")]([SubResource("ActOption_zebu_post_tie"), SubResource("ActOption_zebu_post_look")])
+
+[node name="BoundaryStone" parent="World/Objects" instance=ExtResource("7_world_object")]
+position = Vector2(328, 802)
+subject = &"boundary_stone"
+display_name = "Pierre de limite"
+texture = ExtResource("t_boundary_stone")
+footprint = Vector2(8, 3)
+color = Color(0.56, 0.54, 0.5, 1)
+options = Array[ExtResource("8_act_option")]([SubResource("ActOption_boundary_stone"), SubResource("ActOption_survey_rice")])
+
+[node name="OmbiasyHerbs" parent="World/Objects" instance=ExtResource("7_world_object")]
+position = Vector2(4056, 388)
+subject = &"ombiasy_herbs"
+display_name = "Plantes de l'ombiasy"
+texture = ExtResource("t_healing_herbs")
+color = Color(0.18, 0.42, 0.27, 1)
+options = Array[ExtResource("8_act_option")]([SubResource("ActOption_ombiasy_herbs")])
+
+[node name="SurveyRoad" parent="World/Objects" instance=ExtResource("7_world_object")]
+position = Vector2(280, 964)
+subject = &"survey_road"
+display_name = "Vieille pierre de limite"
+texture = ExtResource("t_survey_stone")
+footprint = Vector2(8, 3)
+color = Color(0.56, 0.54, 0.5, 1)
+options = Array[ExtResource("8_act_option")]([SubResource("ActOption_survey_road"), SubResource("ActOption_survey_look")])
+
+[node name="SurveyMango" parent="World/Objects" instance=ExtResource("7_world_object")]
+position = Vector2(512, 276)
+subject = &"survey_mango"
+display_name = "Vieille pierre de limite"
+texture = ExtResource("t_survey_stone")
+footprint = Vector2(8, 3)
+color = Color(0.56, 0.54, 0.5, 1)
+options = Array[ExtResource("8_act_option")]([SubResource("ActOption_survey_mango"), SubResource("ActOption_survey_look")])
+
 [node name="Decor" type="Node2D" parent="World"]
 y_sort_enabled = true
 
@@ -634,6 +813,11 @@ position = Vector2(460, 470)
 texture = ExtResource("t_grocery")
 footprint = Vector2(54, 18)
 fades_behind = true
+
+[node name="MiantraBench" parent="World/Decor" instance=ExtResource("9_decor")]
+position = Vector2(518, 541)
+texture = ExtResource("t_low_bench")
+footprint = Vector2(0, 0)
 
 [node name="BrickHouse" parent="World/Decor" instance=ExtResource("9_decor")]
 position = Vector2(470, 990)
@@ -921,6 +1105,64 @@ script = ExtResource("follower")
 offset = Vector2(-56, -12)
 active = false
 
+[node name="Villagers" type="Node2D" parent="World"]
+y_sort_enabled = true
+
+[node name="Rabe" parent="World/Villagers" instance=ExtResource("20_villager")]
+position = Vector2(240, 792)
+character = "rabe"
+display_name = "Ingahy Rabe"
+relation = "le bouvier"
+voice = &"villager"
+voice_notes = Vector2i(0, 1)
+facing = &"left"
+
+[node name="Bezaka" parent="World/Villagers" instance=ExtResource("20_villager")]
+position = Vector2(366, 746)
+character = "bezaka"
+display_name = "Ingahy Bezaka"
+relation = "riziculteur"
+voice = &"villager"
+voice_notes = Vector2i(0, 1)
+
+[node name="Hanta" parent="World/Villagers" instance=ExtResource("20_villager")]
+position = Vector2(506, 746)
+character = "hanta"
+display_name = "Ramatoa Hanta"
+relation = "sa voisine de rizière"
+voice = &"villager"
+voice_notes = Vector2i(2, 3)
+radius = 16.0
+speed = 18.0
+
+[node name="Fanja" parent="World/Villagers" instance=ExtResource("20_villager")]
+position = Vector2(116, 552)
+character = "fanja"
+display_name = "Ramatoa Fanja"
+relation = "la mère de Kiady"
+voice = &"villager"
+voice_notes = Vector2i(2, 3)
+facing = &"left"
+
+[node name="Kiady" parent="World/Villagers" instance=ExtResource("20_villager")]
+position = Vector2(62, 550)
+character = "kiady"
+display_name = "Kiady"
+relation = "le fils de Ramatoa Fanja"
+rest_action = &"lie"
+greet_gesture = &""
+
+[node name="Miantra" parent="World/Villagers" instance=ExtResource("20_villager")]
+position = Vector2(506, 544)
+character = "miantra"
+display_name = "Miantra"
+relation = "ton amie d'enfance"
+voice = &"villager"
+voice_notes = Vector2i(2, 3)
+rest_action = &"laptop"
+greet_gesture = &""
+radius = 0.0
+
 [node name="Animals" type="Node2D" parent="World"]
 y_sort_enabled = true
 
@@ -941,6 +1183,28 @@ walk_action = &"walk"
 radius = 30.0
 speed = 10.0
 facing = &"left"
+
+[node name="ZebuRabe" parent="World/Animals" instance=ExtResource("21_animal")]
+position = Vector2(768, 772)
+animal = "zebu_peau3"
+rest_action = &"pull"
+walk_action = &"walk"
+radius = 0.0
+speed = 10.0
+facing = &"left"
+
+[node name="Follow" type="Node" parent="World/Animals/ZebuRabe"]
+script = ExtResource("follower")
+offset = Vector2(-72, -10)
+active = false
+rest_action = &"graze"
+walk_action = &"walk"
+speed = 170.0
+
+[node name="TieLine" type="Line2D" parent="World/Animals/ZebuRabe"]
+points = PackedVector2Array(-40, -46, -54, -34, -66, -26)
+width = 2.0
+default_color = Color(0.788, 0.639, 0.369, 1)
 
 [node name="ChickenA" parent="World/Animals" instance=ExtResource("21_animal")]
 position = Vector2(250, 380)
@@ -1215,3 +1479,43 @@ lalao = NodePath("../World/Family/Lalao")
 basket = NodePath("../World/Objects/LalaoBasket")
 stall = NodePath("../World/Objects/LalaoStall")
 stall_texture = ExtResource("t_lalao_stall")
+
+[node name="ZebuTheft" type="Node" parent="." node_paths=PackedStringArray("zebu", "tie_line", "rope", "tracks", "trail", "thief_spot", "park_spot")]
+script = ExtResource("zebu_theft")
+zebu = NodePath("../World/Animals/ZebuRabe")
+tie_line = NodePath("../World/Animals/ZebuRabe/TieLine")
+rope = NodePath("../World/Objects/ZebuRope")
+tracks = NodePath("../World/Objects/ZebuTracks")
+trail = NodePath("../Ground/Rugs/ZebuTrail")
+thief_spot = NodePath("ThiefSpot")
+park_spot = NodePath("ParkSpot")
+
+[node name="ThiefSpot" type="Marker2D" parent="ZebuTheft"]
+position = Vector2(808, 724)
+
+[node name="ParkSpot" type="Marker2D" parent="ZebuTheft"]
+position = Vector2(122, 864)
+
+[node name="BoundaryDispute" type="Node" parent="." node_paths=PackedStringArray("bezaka", "hanta", "stone", "prints", "henchman_spot")]
+script = ExtResource("boundary_dispute")
+bezaka = NodePath("../World/Villagers/Bezaka")
+hanta = NodePath("../World/Villagers/Hanta")
+stone = NodePath("../World/Objects/BoundaryStone")
+prints = NodePath("../Ground/Rugs/ShoePrints")
+henchman_spot = NodePath("HenchmanSpot")
+
+[node name="HenchmanSpot" type="Marker2D" parent="BoundaryDispute"]
+position = Vector2(312, 846)
+
+[node name="SickChild" type="Node" parent="." node_paths=PackedStringArray("kiady", "herbs")]
+script = ExtResource("sick_child")
+kiady = NodePath("../World/Villagers/Kiady")
+herbs = NodePath("../World/Objects/OmbiasyHerbs")
+
+[node name="MiantraMap" type="Node" parent="." node_paths=PackedStringArray("miantra")]
+script = ExtResource("miantra_map")
+miantra = NodePath("../World/Villagers/Miantra")
+
+[node name="BuyerArrival" type="Node" parent="." node_paths=PackedStringArray("miantra")]
+script = ExtResource("buyer_arrival")
+miantra = NodePath("../World/Villagers/Miantra")

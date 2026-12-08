@@ -6,6 +6,10 @@ extends Interactable
 ## message « E » et du signal interacted) et y ajoute une liste de choix (ActOption).
 ## Tout se règle dans l'Inspecteur : ajouter un objet au monde ne demande aucun code.
 
+## Un choix vient d'être appliqué (perform) : une quête peut y répondre (guetter la pierre de
+## limite jusqu'à la nuit...).
+signal performed(option: ActOption)
+
 ## Groupe qui réunit tous les objets du monde, pour les retrouver depuis la carte.
 const GROUP := &"world_objects"
 
@@ -152,5 +156,6 @@ func perform(option: ActOption, player: Player) -> void:
 	if not option.gives_item.is_empty():
 		player.carried_item = option.gives_item
 		Sfx.play(&"item_take")
+	performed.emit(option)
 	if option.removes_object:
 		queue_free()

@@ -52,6 +52,9 @@ const ITEM_NAMES := {
 	&"betsabetsa": "betsabetsa",
 	&"toaka_gasy": "toaka gasy",
 	&"lalao_basket": "panier de Lalao",
+	&"healing_herbs": "plantes de l'ombiasy",
+	&"zebu_rope": "corde du zébu",
+	&"miantra_phone": "téléphone de Miantra",
 }
 
 const CIRCUMSTANCES := {
@@ -129,6 +132,74 @@ const RAIDER_CONFESSIONS := {
 	"raider_staff": "« Ne nous livre pas... On nous paie pour creuser. Un homme de la ville, avec des chaussures qui brillent. »",
 	"raider_sling": "« Il veut ce qu'il y a dans les tombeaux. Il ne dit jamais pourquoi, et il paie bien. »",
 }
+## Les hommes payés du village (lot 9, quêtes du village) : le voleur de zébus et l'homme de
+## main. Ils se battent comme les pilleurs, et avouent, ligotés, ce qu'on les paie pour faire.
+const VILLAGE_FOE_NOTICED := {
+	"zebu_thief": "Le voleur de zébus ! Il fait tournoyer sa corde : esquive-la (Espace) ou pare-la (K), puis frappe. À genoux, ligote-le (E).",
+	"henchman": "Un homme près de la pierre, dans le noir ! Il charge de l'épaule : pare (K) ou esquive (Espace). À genoux, ligote-le (E).",
+}
+const VILLAGE_FOE_SURRENDERS := {
+	"zebu_thief": "Le voleur se rend, à genoux. Ligote-le (E) avant qu'il s'enfuie.",
+	"henchman": "L'homme de main se rend, à genoux. Ligote-le (E) avant qu'il s'enfuie.",
+}
+const VILLAGE_FOE_FLED := {
+	"zebu_thief": "Le voleur s'enfuit dans la forêt. Le zébu est resté attaché.",
+	"henchman": "L'homme de main s'enfuit dans la nuit, vers la route.",
+}
+## Ligotés, ils avouent (un dialogue, avec leur visage).
+const VILLAGE_CONFESSIONS := {
+	"zebu_thief": [
+		{"who": "zebu_thief", "mood": &"sadness", "say": "« Ne me livre pas aux gendarmes... Je ne vole pas pour moi. »"},
+		{"who": "zebu_thief", "mood": &"embarrassment", "say": "« On me paie pour vider les parcs. Un zébu de moins, puis un autre, et un jour la famille vend sa terre. »"},
+		{"who": "zebu_thief", "mood": &"neutral", "say": "« Qui ? Un homme de la ville. Je ne sais pas son nom. Il paie en billets neufs. »"},
+	],
+	"henchman": [
+		{"who": "henchman", "mood": &"anger", "say": "« Lâche-moi ! Ce n'est qu'une pierre... »"},
+		{"who": "henchman", "mood": &"embarrassment", "say": "« On me paie pour déplacer les pierres de limite, la nuit. Les voisins se disputent, et un jour ils en ont assez : ils vendent. »"},
+		{"who": "henchman", "mood": &"neutral", "say": "« Qui me paie ? Un monsieur poli, de la ville. Il a des papiers pour tout. »"},
+	],
+}
+## Ce qui arrive à un homme ligoté, quand la quête est finie.
+const VILLAGE_FOE_TAKEN := "Le chef du fokontany est venu chercher l'homme ligoté."
+## Guetter la pierre de limite jusqu'à la nuit (l'homme de main ne vient que la nuit).
+const WATCH_LABEL := "Guetter jusqu'à la nuit"
+const WATCH_TILL_NIGHT := "Tu t'assois dans l'ombre de la diguette, et tu guettes. Le soleil se couche sur les rizières..."
+const WATCH_NIGHT_FALLS := "La nuit est tombée. Une lampe s'approche des rizières."
+## Le zébu d'Ingahy Rabe suit le héros qui tient sa corde ; s'il la lâche, le zébu l'attend.
+const ZEBU_DROPPED := "Tu lâches la corde : le zébu s'arrête et t'attend."
+## Kiady, fiévreux, sur sa natte : on lui donne les plantes de l'ombiasy.
+const KIADY_GIVE := "E : Donner les plantes"
+const KIADY_DRINKS := "Ramatoa Fanja fait infuser les feuilles. Kiady boit en grimaçant, puis se rendort, plus calme."
+## Miantra prête son téléphone pour relever les pierres de limite (« La carte de Miantra »).
+const MIANTRA_LENDS := "Miantra te prête son téléphone. Pose-le sur chaque pierre de limite (E)."
+const MIANTRA_LENDS_AGAIN := "Miantra te redonne son téléphone."
+const MIANTRA_PHONE_LEFT := "Les mains pleines, tu rends son téléphone à Miantra. Redemande-le-lui, devant l'épicerie."
+## La fin du chapitre 1 : l'acheteur arrive au village (BuyerArrival).
+const BUYER_ENGINE := "Un bruit de moteur monte de la piste. Une voiture, jusqu'ici ?"
+const BUYER_RELATION := "un homme de la ville"
+const BUYER_TALK: Array[Dictionary] = [
+	{"who": "buyer", "mood": &"joy", "say": "« Bonjour, bonjour ! Ne vous levez pas, Bebe Soa. J'ai apporté ma chaise. »",
+		"do": "Un homme en costume clair s'est assis au milieu de la cour, sur une chaise pliante."},
+	{"who": "buyer", "mood": &"sadness", "say": "« Andriamatoa Rakotobe. On m'a dit les malheurs de la famille : la rizière, les zébus... Je compatis, sincèrement. »"},
+	{"who": "buyer", "mood": &"joy", "say": "« Je suis venu vous proposer de racheter ces terres fatiguées. Un bon prix, et comptant. Vous seriez enfin tranquilles. »"},
+	{"who": "hero_m", "mood": &"neutral", "say": "« ... »",
+		"do": "Tu regardes ses chaussures. Elles brillent, dans la poussière rouge."},
+]
+const BUYER_PAPERS: Array[Dictionary] = [
+	{"who": "miantra", "mood": &"neutral", "say": "« Bonjour, Andriamatoa. Ces terres, vous les avez vues sur quel plan ? On peut voir vos papiers ? »",
+		"do": "Miantra a quitté son banc. Elle se tient à côté de toi."},
+	{"who": "buyer", "mood": &"joy", "say": "« Bien sûr, mademoiselle. J'ai des papiers pour tout. »",
+		"do": "Il sourit. Il ne sort rien de sa veste."},
+	{"who": "buyer", "mood": &"neutral", "say": "« Réfléchissez. Rien ne presse... pour l'instant. Bonne journée, Bebe Soa. »",
+		"do": "Il replie sa chaise, sans cesser de sourire."},
+]
+const BUYER_GONE_TALK: Array[Dictionary] = [
+	{"who": "miantra", "mood": &"anger", "say": "« Des papiers pour tout, il dit. Il n'a rien montré. Ne signez rien, d'accord ? Rien du tout. »"},
+	{"who": "miantra", "mood": &"embarrassment", "say": "« Bon. Je retourne à mon banc. Si tu as besoin de moi... tu sais où me trouver. »"},
+]
+const BUYER_THOUGHT := "« Ne vends jamais la terre des ancêtres. »"
+const BUYER_GONE := "La voiture redescend la piste. Dans la cour, la poussière rouge retombe."
+
 ## Le kalanoro : il chipe, il se cache, on le débusque.
 const KALANORO_SEARCH := "E : Fouiller le buisson"
 const KALANORO_STOLE := "Le kalanoro te chipe ce que tu portais (%s) et file se cacher !"
@@ -282,7 +353,9 @@ const GOAL_CHAPTER_DONE := "Le chapitre est terminé. Aide ta famille (L : journ
 const JOURNAL_TITLE := "Journal"
 const JOURNAL_MAIN := "L'histoire"
 const JOURNAL_FAMILY := "La famille"
+const JOURNAL_VILLAGE := "Le village"
 const JOURNAL_EMPTY := "Rien pour l'instant. Parle à ta famille, au village."
+const JOURNAL_EMPTY_VILLAGE := "Rien pour l'instant. Parle aux habitants du village."
 const JOURNAL_FROM := "Confiée par %s"
 const JOURNAL_DONE := "Accomplie"
 const JOURNAL_CLOSE := "Fermer"
@@ -855,6 +928,17 @@ const PEOPLE := {
 	"nephew_tsiry": "Tsiry",
 	"baby_ony": "Ony",
 	"neighbour": "Le voisin",
+	"ombiasy": "L'ombiasy",
+	# Les habitants du village et les hommes de l'acheteur (lot 9).
+	"rabe": "Ingahy Rabe",
+	"bezaka": "Ingahy Bezaka",
+	"hanta": "Ramatoa Hanta",
+	"fanja": "Ramatoa Fanja",
+	"kiady": "Kiady",
+	"miantra": "Miantra",
+	"buyer": "Andriamatoa Rakotobe",
+	"henchman": "L'homme de main",
+	"zebu_thief": "Le voleur de zébus",
 }
 
 ## L'écran « La famille » (lot 7) : l'arbre se remplit à mesure qu'on retrouve chacun.
@@ -911,6 +995,39 @@ const FAMILY_TALK := {
 			"do": "Elle rit en couvrant son panier d'un torchon."}],
 		[{"who": "aunt_lalao", "mood": &"neutral", "say": "« À Tana, on oublie le goût des bananes d'ici. J'en remonterai plein le taxi-brousse. »"}],
 		[{"who": "aunt_lalao", "mood": &"anger", "say": "« Cet homme de la ville qui achète des terres... S'il vient ici, ne signe rien. Et ne laisse personne signer. »"}],
+		[{"who": "aunt_lalao", "mood": &"joy", "say": "« Miantra demande souvent de tes nouvelles, tu sais... Enfin, je dis ça, je ne dis rien. »",
+			"do": "Elle te regarde du coin de l'œil, très contente d'elle."}],
+	],
+}
+
+## Les habitants du village (lot 9) : on leur parle comme à la famille, mais ils n'entrent pas
+## dans l'arbre. Ce qu'ils disent les jours ordinaires ; leurs quêtes passent d'abord (et celui
+## qui en a confié une la rappelle tant qu'elle n'est pas finie : voir QuestStep.reminder).
+const VILLAGE_TALK := {
+	"rabe": [
+		[{"who": "rabe", "mood": &"joy", "say": "« Le jeune zébu ne me quitte plus d'un pas. Il a eu peur, celui-là. »"}],
+		[{"who": "rabe", "mood": &"neutral", "say": "« Un zébu, c'est la richesse d'une famille. Et sa mémoire : on en offre aux razana, aux grands jours. »"}],
+	],
+	"bezaka": [
+		[{"who": "bezaka", "mood": &"joy", "say": "« La pierre est revenue à sa place. Hanta et moi, on l'a portée ensemble, comme nos pères. »"}],
+		[{"who": "bezaka", "mood": &"neutral", "say": "« Le riz demande de l'eau, de la patience, et de bons voisins. »",
+			"do": "Il essuie ses mains pleines de boue sur son short."}],
+	],
+	"hanta": [
+		[{"who": "hanta", "mood": &"neutral", "say": "« Le soir, toute la rizière chante. Les grenouilles, tu les entends ? »"}],
+		[{"who": "hanta", "mood": &"sadness", "say": "« Ma mère disait : le riz ne pousse pas sous la colère. »"}],
+	],
+	"fanja": [
+		[{"who": "fanja", "mood": &"joy", "say": "« Kiady s'est assis tout seul ce matin, et il a réclamé du riz. Bon signe ! »"}],
+		[{"who": "fanja", "mood": &"neutral", "say": "« Dans ce village, personne n'élève un enfant seul. Les voisins, les grands-mères... et maintenant toi. »"}],
+	],
+	# Miantra Vahantrasoa, l'amie d'enfance du héros (étape 5).
+	"miantra": [
+		[{"who": "miantra", "mood": &"joy", "say": "« Une barre de réseau, parfois deux. Ici, à côté de l'épicerie, c'est le meilleur bureau du village. »",
+			"do": "Elle lève son téléphone vers le ciel, l'air de défier quelqu'un."}],
+		[{"who": "miantra", "mood": &"neutral", "say": "« Mes clients sont à Tana, à Paris, à Montréal. Moi, je suis ici. Je n'ai jamais eu envie de partir. »"}],
+		[{"who": "miantra", "mood": &"embarrassment", "say": "« Tu te souviens du grand manguier ? Tu restais à la deuxième branche, et moi je te lançais les mangues. »",
+			"do": "Elle rit, puis regarde son écran un peu trop longtemps."}],
 	],
 }
 

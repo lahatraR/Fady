@@ -16,6 +16,10 @@ var talk := ""
 var lines: Array[Dictionary] = []
 ## La condition qui termine l'étape, ou null si l'étape se termine en parlant.
 var until: QuestCondition
+## Ce que dit celui qui a confié la quête si on lui parle pendant cette étape, quand elle se
+## joue ailleurs : il la rappelle (« La route, près du parc. Regarde par terre. »). Vide : il
+## dit ses mots de tous les jours.
+var reminder: Array[Dictionary] = []
 ## Vrai pendant l'enquête du chapitre : le panneau « Ton but » montre alors aussi le carnet
 ## et le conseil de la prochaine étape (Guidance).
 var investigate := false
@@ -32,6 +36,8 @@ static func from_reader(reader: DataReader) -> QuestStep:
 		step.lines = read_lines(reader, "lines")
 	if keys.has("until"):
 		step.until = QuestCondition.parse(reader.get_string("until"), reader, "until")
+	if keys.has("reminder"):
+		step.reminder = read_lines(reader, "reminder")
 	step.investigate = reader.get_bool("investigate", false)
 	reader.reject_unknown_keys()
 	return step

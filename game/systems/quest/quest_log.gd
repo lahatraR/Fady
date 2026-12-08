@@ -111,15 +111,17 @@ func progress(quest: QuestDefinition) -> Vector2i:
 
 
 ## Ce que cette personne a à dire pour une quête : les répliques de l'étape « parler à »
-## en cours, sinon celles de la quête qu'elle confie. Vide si elle n'a rien de tel à dire :
+## en cours, sinon celles de la quête qu'elle confie, sinon le rappel d'une quête qu'elle a
+## confiée et qui se joue ailleurs (QuestStep.reminder). Vide si elle n'a rien de tel à dire :
 ## elle dit alors ses mots de tous les jours.
 func lines_for(person: String) -> Array[Dictionary]:
 	var quest := _quest_waiting_for(person)
-	if quest == null:
-		return []
-	if is_active(quest.id):
-		return current_step(quest).lines
-	return quest.offer
+	if quest != null:
+		return current_step(quest).lines if is_active(quest.id) else quest.offer
+	for given: QuestDefinition in catalog.all():
+		if given.giver == person and is_active(given.id) and not current_step(given).reminder.is_empty():
+			return current_step(given).reminder
+	return []
 
 
 ## Le joueur a parlé à cette personne, et elle a dit ses répliques (lines_for) : l'étape

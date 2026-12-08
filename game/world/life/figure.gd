@@ -47,8 +47,9 @@ const FOE_PREFIX := "foe:"
 const EXTRA_SHEETS: Array[String] = ["_moves", "_combat"]
 const DIRECTIONS: Array[StringName] = [&"down", &"left", &"right", &"up"]
 ## Les animations où l'on est assis ou couché : on n'y fait pas de geste (pas de « parler
-## avec les mains » assis, les planches ne l'ont pas).
-const SEATED_PREFIXES: Array[String] = ["sit", "sleep"]
+## avec les mains » assis, les planches ne l'ont pas). « lie » : Kiady couché ; « laptop » :
+## Miantra assise devant son ordinateur (lot 9).
+const SEATED_PREFIXES: Array[String] = ["sit", "sleep", "lie", "laptop"]
 ## Coupe le dessin sous la ligne des pieds (une figure dans l'eau), ou le fait virer à une
 ## seule couleur un instant (un coup reçu).
 const FIGURE_SHADER := preload("res://world/life/figure.gdshader")

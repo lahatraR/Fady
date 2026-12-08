@@ -63,9 +63,168 @@ route, au sud du village, avec un panier trop lourd.
 - il pose le panier sur la natte : l'étal s'installe, elle va s'asseoir derrière ;
 - à son étal, elle le remercie (des mofo gasy) et raconte ce qu'on dit au marché de Tana :
   un homme qui achète des terres dans l'Est, poli, bien habillé, des chaussures qui brillent.
-  C'est le premier signe de l'acheteur (étape 5). 2 000 Ar ;
+  C'est le premier signe de l'acheteur (étape 6). 2 000 Ar ;
 - tout se déduit de la quête, qui est sauvegardée : une partie reprise la retrouve au bord de
   la route ou à son étal.
+
+## Étape 3 : l'acheteur et ses hommes
+
+**Andriamatoa Rakotobe, l'acheteur** (`buyer`) : la cinquantaine, les cheveux grisonnants, un
+costume léger couleur sable sur une chemise blanche, une montre dorée au poignet et des
+chaussures de ville sombres qui brillent (un éclat blanc sur chaque chaussure, à chaque image).
+- Ses animations : les douze du lot 3, plus « parler en montrant de la main » (`point`) et
+  « montrer un papier » (`show_paper` ; de dos, la feuille est cachée par son corps). Assis, il
+  prend « sit_chair », sur sa chaise pliante.
+- Ses visages : les six expressions, avec un sourire poli (bouche fermée, les yeux ne sourient
+  pas), et « le masque tombé » (`mask_off`) pour plus tard : le visage froid, les sourcils bas,
+  un coin de la bouche relevé.
+- Sa chaise pliante (`prop_folding_chair.png`, 22 × 15, redessinée à l'étape 6 aux proportions
+  d'un personnage assis) : posée juste derrière lui, le dossier dépasse derrière ses épaules,
+  l'assise est à ses hanches, les montants et les pieds croisés de chaque côté.
+
+**L'homme de main** (`henchman`) et **le voleur de zébus** (`zebu_thief`), adversaires au format
+des pilleurs du lot 8b : immobile, bouger, préparer, frapper, touché, se rendre, ligoté, fuir,
+dans les quatre directions ; la préparation et le coup en cases de 64 × 64 ; leurs fiches avec
+les zones de coup.
+- L'homme de main : costaud, casquette sombre, tee-shirt gris, jean et baskets (des chaussures de
+  ville : leurs traces le trahiront près de la pierre de limite). Il se ramasse, pousse des deux
+  mains, puis charge de l'épaule en soulevant la poussière (deux images qui frappent).
+- Le voleur : mince, pieds nus, un tissu bleu délavé sur le bas du visage, sa corde roulée à la
+  main. Il fait tournoyer sa corde au-dessus de sa tête, puis la lance : elle fouette le sol
+  devant lui (deux images qui frappent : la zone est celle de la corde).
+- Un portrait chacun (six expressions), pour leurs aveux ; le voleur garde son tissu.
+- Touché, ils ferment les yeux et reculent : le jeu les fait déjà clignoter.
+
+Les corps sont ceux du lot 1, posés par le moteur du lot 3 (les pilleurs du lot 8b avaient été
+faits avec un outil qui n'est plus dans le dépôt). `paint_foes.py` vérifie à chaque fois que la
+gauche est le miroir exact de la droite, et que dans les boucles ni la tête ni le corps ne
+sautent de plus de 2 pixels.
+
+## Étape 4 : les habitants et les quêtes du village
+
+**Les habitants**, décrits comme les personnages du lot 1 et animés par le moteur du lot 3
+(les douze animations, dans les quatre directions), avec leurs six visages :
+
+| Clé | Qui | Tenue |
+|---|---|---|
+| `rabe` | Ingahy Rabe, le vieux bouvier | Chemise grise, short, pieds nus, lamba paille et latérite, satroka (chapeau de paille tressée à calotte haute), bâton de bouvier |
+| `bezaka` | Ingahy Bezaka, le voisin | Costaud, débardeur ocre, short, pieds nus, chapeau de paille |
+| `hanta` | Ramatoa Hanta, la voisine | Foulard de paille, blouse latérite, pagne bleu et crème, pieds nus, boucles d'oreilles |
+| `fanja` | Ramatoa Fanja, la mère | Chignon, blouse violette (jacaranda), pagne crème, lamba blanc, pieds nus |
+| `kiady` | Kiady, son fils | Un enfant : tee-shirt jaune, short en jean, pieds nus |
+
+Kiady a une animation de plus, **couché** (`lie`, 2 images de sommeil agité) : l'image de face
+tournée d'un quart de tour, la tête à gauche, posée au bas de la case avec son ombre. La même
+dans les quatre directions.
+
+**Les objets des quêtes** (`paint_props.py`, contour d'encre comme les objets du lot 8b) :
+- la pierre de limite entre deux rizières, et la terre rouge retournée à son pied (14 × 15) ;
+- deux traces de chaussures de ville à crampons, dans la boue (15 × 11, au sol, sans ombre,
+  un peu transparentes) ;
+- des traces de sabots et, à côté, de pieds nus (24 × 11, au sol) ;
+- le poteau du parc à zébus et sa corde nouée (12 × 20) ;
+- les plantes de l'ombiasy, un bouquet de ravintsara et de citronnelle noué d'un brin de
+  paille : posé, porté au-dessus de la tête (12 × 12) et en icône (24 × 24) ;
+- la corde du zébu en icône (24 × 24) : le héros la tient à la main, rien au-dessus de sa tête.
+
+**Dans le jeu** : une troisième sorte de quête, **« village »**, avec sa section dans le
+journal. Les habitants parlent comme la famille, sans entrer dans l'arbre. Ils ont leurs mots
+de tous les jours, et quand ils ont confié une quête, ils rappellent ce qu'il reste à faire.
+Chaque quête place ses gens et ses objets selon l'étape où elle en est (la sauvegarde) : une
+partie reprise au milieu retrouve chacun à sa place.
+- **Le zébu perdu** (`world/life/zebu_theft.gd`) : Ingahy Rabe, près du parc. Les traces partent
+  de la route et passent le gué ; à l'orée de la forêt, le zébu tire sur sa corde, attaché à un
+  ravinala, gardé par le voleur. Ligoté, le voleur avoue (« on me paie pour vider les parcs ») ;
+  ligoté ou enfui, on prend la corde : le zébu suit le héros (il l'attend s'il s'éloigne trop,
+  s'arrête s'il prend autre chose). On l'attache au poteau du parc ; il y broute avec les autres.
+  3 000 Ar et 1 hasina.
+- **La limite de la rizière** (`world/life/boundary_dispute.gd`) : Ingahy Bezaka accuse sa
+  voisine. Au pied de la pierre, des traces de chaussures de ville ; Ramatoa Hanta a vu une
+  lampe, la nuit. Le jour, la pierre propose de « guetter jusqu'à la nuit » (un fondu, la nuit
+  tombe). La nuit, l'homme de main vient : ligoté, il avoue qu'on le paie pour fâcher les
+  voisins. Ramatoa Hanta rejoint Ingahy Bezaka ; ils se réconcilient et restent ensemble.
+  3 000 Ar et 1 hasina.
+- **L'enfant malade** (`world/life/sick_child.gd`) : Kiady est couché sur sa natte, près du
+  lavoir. L'ombiasy donne les plantes et conseille aussi le centre de santé (« les deux
+  portes »). Le héros porte le bouquet au-dessus de sa tête jusqu'à Kiady et le lui donne ; la
+  quête accomplie, Kiady s'assoit sur sa natte et salue. S'il lâche le bouquet en route, il en
+  trouve un autre chez l'ombiasy. Pas de combat. 2 hasina.
+- L'homme de main et le voleur se battent comme les pilleurs du lot 8b. Leurs aveux passent
+  dans le dialogue, avec leur visage.
+
+## Étape 5 : Miantra Vahantrasoa, l'amie d'enfance
+
+**Qui elle est** : l'amie d'enfance du héros, restée au village pendant qu'il vivait à
+l'étranger. Elle est développeuse d'applications et travaille depuis le village, pour des
+clients de Tana, de Paris, de Montréal. Leur amour naît en jouant : au chapitre 1, ce sont des
+retrouvailles un peu gênées et des souvenirs d'enfance (le grand manguier, les galets de la
+rivière).
+
+**Les dessins** :
+- **son personnage** (`miantra`) : ses tresses (randrana), un tee-shirt bleu ciel, une jupe
+  portefeuille en lambahoany vert bordé de jaune, des sandales, et **son sac d'ordinateur en
+  bandoulière** (une sacoche ardoise sur la hanche, la sangle en travers de la poitrine : un
+  accessoire que le lot 1 n'avait pas, ajouté par `paint_people.py`). Les douze animations du
+  lot 3, plus **« travailler sur l'ordinateur »** (`laptop`, 6 images, assise) : la tête
+  penchée vers l'écran, les mains qui tapent l'une après l'autre, un petit sourire. De face,
+  on voit le dos de l'écran (gris ardoise, un petit logo) ; de profil, le clavier sous ses
+  mains et l'écran allumé tourné vers elle ; de dos, son corps le cache ;
+- **ses six visages**, avec la sangle de son sac ;
+- **son petit banc** (`prop_low_bench.png`, 28 × 9) : elle s'assoit à un bout ;
+- **une vieille pierre de limite** (`prop_survey_stone.png`) : la même pierre que celle de la
+  rizière, mais l'herbe a repoussé à son pied (personne ne l'a déplacée) ;
+- **son téléphone** dans le bandeau du bas (`icon_miantra_phone.png`, 24 × 24), sa carte à
+  l'écran (les parcelles, la rivière, un repère).
+
+**Dans le jeu** (`world/life/miantra_map.gd`, quête « La carte de Miantra ») :
+- elle travaille assise sur son banc, à côté de l'épicerie : c'est le seul endroit du village
+  où le réseau passe (Toky le disait : « Ici, pas de réseau ») ; on lui parle comme aux
+  habitants, elle n'entre pas dans l'arbre de la famille. Assise, elle ne se lève pas pour
+  parler des mains ;
+- elle dessine la carte des terres du village (les rizières, les tombeaux, les lieux fady
+  qu'on ne doit pas fouler) pour que chaque famille puisse demander son **certificat foncier**
+  au guichet foncier de la commune ;
+- elle prête son téléphone au héros, qui le pose sur trois pierres de limite (« Relever le
+  point ») : au bord de la route, au sud ; au bout de la diguette (la pierre de « La limite de
+  la rizière », sans faire avancer cette quête-là) ; près du grand manguier. Le journal les
+  donne dans cet ordre, mais un point relevé en avance compte aussi ;
+- le téléphone se tient à la main (rien au-dessus de la tête). S'il prend autre chose, il le
+  lui rend ; il suffit de lui reparler pour qu'elle le lui redonne (de même dans une partie
+  reprise) ;
+- il le lui rapporte : sa carte révèle qu'**une demande de titre est affichée au guichet
+  foncier** : quelqu'un demande les rizières d'en bas, et la terre de la famille. Personne n'a
+  rien vendu ; on a quinze jours pour s'y opposer. 1 hasina ;
+- Nenitoa Lalao taquine le héros : « Miantra demande souvent de tes nouvelles... ».
+
+## Étape 6 : l'acheteur arrive (la fin du chapitre 1)
+
+**Les dessins** :
+- **sa voiture** (`vehicles/buyer_car_move.png`, et son entrée de `vehicles.json`) : la forme
+  du vieux taxi du lot 4 (4 directions, 4 images, case 56 × 34), repeinte par `paint_car.py`.
+  Une carrosserie bleu nuit, propre et brillante, au lieu du beige fatigué ; elle ne fume pas,
+  elle est neuve. Le repeint suit les ombres du lot 1 (beige → bleu jean, son ombre → nuit,
+  la ligne la plus sombre → encre, le reflet du toit → ciel) ;
+- **sa chaise pliante, redessinée** (22 × 15 au lieu de 22 × 21) : dans le jeu, l'assise
+  arrivait à ses épaules. Elle est maintenant aux proportions d'un personnage assis.
+
+**Dans le jeu** (`world/life/buyer_arrival.gd`) : la quête principale accomplie (Bebe Soa a
+donné la lettre du père), une scène courte.
+- Le temps de lire « Quête accomplie », puis un bruit de moteur : le héros va seul au bord de
+  la cour. La voiture monte la piste de terre rouge et se gare.
+- Andriamatoa Rakotobe en descend, entre dans la cour, déplie sa chaise et s'assoit face au
+  héros (son nom s'affiche : « un homme de la ville »). Il salue Bebe Soa par son nom, compatit
+  aux malheurs de la famille et propose de **« racheter ces terres fatiguées »**, comptant.
+- Le héros se tait : il regarde ses chaussures, qui brillent dans la poussière rouge.
+- Miantra a vu la voiture : elle quitte son banc, vient à côté du héros et demande à voir ses
+  papiers. « J'ai des papiers pour tout », sourit-il (les mots de l'homme de main), sans rien
+  sortir. « Rien ne presse... pour l'instant. »
+- Il replie sa chaise et repart ; la voiture fait demi-tour et redescend la piste. Miantra :
+  « Il n'a rien montré. Ne signez rien. » Puis, un peu gênée : « Si tu as besoin de moi... tu
+  sais où me trouver. » Elle retourne travailler sur son banc.
+- Le héros reprend la main et pense à la lettre : « Ne vends jamais la terre des ancêtres. »
+- La scène part de l'événement « quête accomplie », qui n'arrive qu'une fois dans une partie :
+  elle ne se rejoue pas dans une partie reprise, et rien n'est à remettre en place
+  (l'acheteur, sa chaise et sa voiture ne restent pas au village).
 
 ## Fichiers
 
@@ -80,14 +239,39 @@ route, au sud du village, avec un panier trop lourd.
 | `_apercu_objets_portes.png` | Les objets, seuls puis au-dessus du héros |
 | `_apercu_aunt_lalao_village.png` | L'atlas de Nenitoa Lalao, agrandi |
 | `_apercu_marche.png` | Le panier (porté, posé, icône) et l'étal |
+| `characters/buyer/` | L'acheteur : l'atlas, ses animations, ses sept visages |
+| `characters/henchman/`, `characters/zebu_thief/` | Les visages de l'homme de main et du voleur |
+| `foes/henchman/`, `foes/zebu_thief/` | Leurs planches (32 et 64) et leurs fiches |
+| `props/prop_folding_chair.png` | La chaise pliante de l'acheteur |
+| `_apercu_buyer.png`, `_apercu_portraits.png` | L'atlas de l'acheteur ; les visages des trois |
+| `_apercu_henchman_*.png`, `_apercu_zebu_thief_*.png` | Les planches des deux adversaires |
+| `characters/{rabe,bezaka,hanta,fanja,kiady}/` | Les habitants : l'atlas, les animations, les six visages |
+| `props/prop_{boundary_stone,shoe_prints,zebu_tracks,zebu_post}.png` | La pierre de limite, les traces de chaussures, les traces du zébu, le poteau du parc |
+| `props/carried_healing_herbs.png`, `props/icon_{healing_herbs,zebu_rope}.png` | Les plantes de l'ombiasy (portées, en icône) et la corde du zébu |
+| `_apercu_{rabe,bezaka,hanta,fanja,kiady}.png` | L'atlas de chaque habitant, agrandi |
+| `characters/miantra/` | Miantra : l'atlas (avec « travailler sur l'ordinateur »), les animations, les six visages |
+| `props/prop_low_bench.png`, `props/prop_survey_stone.png`, `props/icon_miantra_phone.png` | Son petit banc, la vieille pierre de limite, son téléphone |
+| `_apercu_miantra.png` | L'atlas de Miantra, agrandi |
+| `_apercu_objets.png` | La chaise pliante, les objets des quêtes du village et de Miantra |
+| `vehicles/buyer_car_move.png`, `vehicles/buyer_car.json` | La voiture de l'acheteur et son entrée de `vehicles.json` |
+| `_apercu_buyer_car.png` | La voiture, ses 4 directions, agrandie sur la terre rouge |
 | `source/paint_carried.py` | Le script des objets portés |
 | `source/paint_people.py` | Le script des personnages (lot 1 + moteur du lot 3) |
 | `source/paint_market.py` | Le script du panier et de l'étal |
+| `source/paint_portraits.py` | Le script des visages (lot 1) |
+| `source/paint_foes.py` | Le script des adversaires (format du lot 8b) |
+| `source/paint_props.py` | Le script des objets de l'histoire |
+| `source/paint_car.py` | Le script de la voiture (le taxi du lot 4, repeint) |
 
 Dans le jeu :
 - `carried_*.png` va dans `game/art/offerings/`, à côté des offrandes du lot 8b ;
 - `characters/aunt_lalao_village/` va dans `game/characters/` ;
-- `prop_lalao_*.png` va dans `game/art/places/props/`, `icon_lalao_basket.png` dans `game/art/icons/`.
+- `prop_lalao_*.png` et les `prop_*.png` de `props/` vont dans `game/art/places/props/`,
+  `carried_healing_herbs.png` dans `game/art/offerings/`, les icônes dans `game/art/icons/` ;
+- les habitants et Miantra (`characters/<clé>/`) vont dans `game/characters/` ;
+- `foes/<clé>/` va dans `game/foes/`, les visages avec les personnages dans `game/characters/` ;
+- `vehicles/buyer_car_move.png` va dans `game/vehicles/`, et l'entrée de `buyer_car.json` à la
+  fin de `game/vehicles/vehicles.json`.
 
 ## Régénérer
 
@@ -96,7 +280,13 @@ cd Design/FADY_lot9_intrigue/source
 python -B paint_carried.py ../carried --preview ..
 python -B paint_people.py ../characters --preview ..
 python -B paint_market.py ../market --preview ..
+python -B paint_portraits.py ../characters --preview ..
+python -B paint_foes.py ../foes --preview ..
+python -B paint_props.py ../props --preview ..
+python -B paint_car.py ../vehicles --preview ..
 ```
+
+`paint_car.py` lit le vieux taxi du lot 4 dans `Design/FADY_lot4_foules/vehicles/taxi_move.png`.
 
 `paint_market.py` lit la natte du village dans `game/art/places/props/prop_mat.png`.
 

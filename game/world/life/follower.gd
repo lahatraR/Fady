@@ -13,6 +13,9 @@ extends Node
 @export var speed := 190.0
 ## Vrai : il suit. Faux : il reste où il est (on peut l'arrêter le temps d'une scène).
 @export var active := true
+## Ce qu'il fait arrêté, et en marchant (un zébu : « graze » et « walk »).
+@export var rest_action := &"idle"
+@export var walk_action := &"walk"
 
 ## Celui qu'il suit (par défaut, le héros).
 var leader: Node2D
@@ -31,8 +34,8 @@ func _physics_process(delta: float) -> void:
 	var spot := leader.global_position + offset
 	var to_spot := spot - _body.global_position
 	if to_spot.length() <= slack:
-		_figure.act(&"idle", Figure.facing_of(leader.global_position - _body.global_position))
+		_figure.act(rest_action, Figure.facing_of(leader.global_position - _body.global_position))
 		return
 	var step := minf(speed * delta, to_spot.length())
 	_body.global_position += to_spot.normalized() * step
-	_figure.act(&"walk", Figure.facing_of(to_spot))
+	_figure.act(walk_action, Figure.facing_of(to_spot))

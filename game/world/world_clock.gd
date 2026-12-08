@@ -104,6 +104,16 @@ func skip_to_dawn() -> void:
 	phase_changed.emit(is_night)
 
 
+## Le héros a guetté jusqu'au soir (la pierre de limite, lot 9) : la nuit tombe tout de suite.
+## Rien ne change s'il fait déjà nuit.
+func skip_to_night() -> void:
+	if is_night:
+		return
+	is_night = true
+	_start_phase()
+	phase_changed.emit(is_night)
+
+
 func _on_timer_timeout() -> void:
 	is_night = not is_night
 	if not is_night:

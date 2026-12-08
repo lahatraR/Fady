@@ -225,6 +225,23 @@ Le contenu du chapitre 1 *(proposition à valider)* :
 | Les nuits d'Ony | Nirina | Consulter le sikidy, rassurer Nirina | Ony entre dans l'arbre |
 | La confiance de Mamy | Mamy | Confirmer deux fady dans le carnet | 1 hasina |
 
+Les quêtes du village (lot 9), confiées par des habitants qui ne sont pas de la famille, ont
+leur section dans le journal. Chacune rattache le village à l'intrigue : quelqu'un paie des
+hommes pour que les familles vendent leurs terres.
+
+| Quête | Confiée par | Ce qu'il faut faire | Ce qu'elle rapporte |
+|---|---|---|---|
+| Le zébu perdu | Ingahy Rabe, le vieux bouvier | Suivre les traces au-delà du gué, chasser ou ligoter le voleur, ramener le zébu au parc | 3 000 Ar et 1 hasina ; le voleur était payé pour vider les parcs |
+| La limite de la rizière | Ingahy Bezaka | Examiner la pierre, parler à Ramatoa Hanta, guetter la nuit, chasser ou ligoter l'homme de main | 3 000 Ar et 1 hasina ; les voisins se réconcilient |
+| L'enfant malade | Ramatoa Fanja | Demander des plantes à l'ombiasy, les porter à Kiady | 2 hasina ; l'ombiasy conseille aussi le centre de santé |
+| La carte de Miantra | Miantra Vahantrasoa, l'amie d'enfance | Relever trois pierres de limite avec son téléphone, le lui rapporter | 1 hasina ; une demande de titre sur les terres du village est affichée au guichet foncier |
+
+**La fin du chapitre 1** (lot 9) : la quête principale accomplie, une scène courte, jouée une
+seule fois. L'acheteur, Andriamatoa Rakotobe, arrive en voiture, s'assoit sur sa chaise pliante
+dans la cour et propose poliment de « racheter ces terres fatiguées ». Le héros regarde ses
+chaussures, qui brillent dans la poussière rouge ; Miantra demande à voir ses papiers. Il repart
+en souriant, sans rien avoir montré.
+
 Pour qui a passé le prologue, l'arbre se complète aussi en chemin : s'approcher de l'Ancien (près
 des zébus) ou de Fara (sur la place) les fait entrer dans l'arbre ; Ony est dans les bras de
 Nirina. Nenitoa Lalao, elle, arrive de Tana par le taxi-brousse : elle attend au bord de la

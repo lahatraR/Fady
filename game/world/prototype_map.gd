@@ -51,6 +51,8 @@ var _marker: GoalMarker
 var _goal_target: Node2D
 ## Les habitants, par personnage (« grandma_soa ») : ceux à qui une quête demande de parler.
 var _villagers: Dictionary[String, Villager] = {}
+## Les conversations au village (la famille, les habitants, l'ombiasy pour une quête).
+var _talk: FamilyTalk
 
 @onready var _player: Player = %Player
 @onready var _clock: WorldClock = %WorldClock
@@ -124,6 +126,7 @@ func _ready() -> void:
 	_add_family_talk()
 	_add_sites()
 	_add_combat()
+	_add_village_quests()
 	_add_goal_marker()
 	_refresh_status()
 	_hud.notify(GameText.WELCOME)
@@ -299,6 +302,9 @@ func _check_clue_spots() -> void:
 
 
 func _on_ombiasy_interacted(_by: Player) -> void:
+	# Une quête l'attend (les plantes pour Kiady) : il en parle d'abord. Sinon, le sikidy.
+	if _talk.talk_for_quest("ombiasy", _ombiasy):
+		return
 	_player.frozen = true
 	_hud.sikidy_panel.open()
 
@@ -363,13 +369,28 @@ func _on_verdict_closed() -> void:
 ## La famille, au village : on peut parler à chacun (FamilyTalk). Le retrouver l'ajoute à
 ## l'arbre, et un message le dit.
 func _add_family_talk() -> void:
-	var talk := FamilyTalk.new()
-	talk.name = "FamilyTalk"
-	talk.dialogue = _hud.dialogue
-	talk.player = _player
-	add_child(talk)
-	talk.attach(self)
+	_talk = FamilyTalk.new()
+	_talk.name = "FamilyTalk"
+	_talk.dialogue = _hud.dialogue
+	_talk.player = _player
+	add_child(_talk)
+	_talk.attach(self)
 	Campaign.relative_found.connect(_on_relative_found)
+
+
+## Les quêtes du village (lot 9 : le zébu perdu, la limite de la rizière, l'enfant malade, la
+## carte de Miantra) et la scène de l'acheteur : chacune place ses gens selon où elle en est ;
+## elles parlent par le dialogue et les messages.
+func _add_village_quests() -> void:
+	for node: Node in find_children("*", "Node", false, false):
+		var quest := node as VillageQuest
+		if quest == null:
+			continue
+		quest.dialogue = _hud.dialogue
+		quest.hud = _hud
+		quest.effects = _effects
+		quest.clock = _clock
+		quest.talk = _talk
 
 
 ## L'étal de l'épicier : on y achète une offrande pour les esprits (Offerings.SOLD). Il fait

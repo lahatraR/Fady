@@ -34,6 +34,9 @@ const SHOES_ICONS := {
 const ITEM_ICONS := {
 	&"honey": preload("res://art/icons/icon_honey.png"),
 	&"lalao_basket": preload("res://art/icons/icon_lalao_basket.png"),
+	&"healing_herbs": preload("res://art/icons/icon_healing_herbs.png"),
+	&"zebu_rope": preload("res://art/icons/icon_zebu_rope.png"),
+	&"miantra_phone": preload("res://art/icons/icon_miantra_phone.png"),
 }
 ## Le souffle (lot 8a) : une perle pleine, une perle éteinte, et la perle qui se brise.
 const BREATH_FULL := preload("res://ui/fady/combat/breath_full.png")

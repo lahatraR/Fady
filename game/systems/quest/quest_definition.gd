@@ -8,6 +8,7 @@ extends RefCounted
 enum Kind {
 	MAIN, ## Le fil de l'histoire, chapitre par chapitre.
 	FAMILY, ## Aider un parent : elle complète l'arbre de la famille.
+	VILLAGE, ## Aider un habitant du village (lot 9) : elle rattache le village à l'intrigue.
 }
 
 ## Comment elle commence.
@@ -16,7 +17,7 @@ enum Start {
 	TALK, ## Quand le joueur parle à celui qui la confie : il dit alors « offer ».
 }
 
-const KIND_NAMES := {"main": Kind.MAIN, "family": Kind.FAMILY}
+const KIND_NAMES := {"main": Kind.MAIN, "family": Kind.FAMILY, "village": Kind.VILLAGE}
 const START_NAMES := {"chapter": Start.CHAPTER, "talk": Start.TALK}
 
 var id: StringName
