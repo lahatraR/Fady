@@ -208,7 +208,7 @@ rivière).
   arrivait à ses épaules. Elle est maintenant aux proportions d'un personnage assis.
 
 **Dans le jeu** (`world/life/buyer_arrival.gd`) : la quête principale accomplie (Bebe Soa a
-donné la lettre du père), une scène courte.
+donné la lettre du père, et on l'a lue : étape 7), une scène courte.
 - Le temps de lire « Quête accomplie », puis un bruit de moteur : le héros va seul au bord de
   la cour. La voiture monte la piste de terre rouge et se gare.
 - Andriamatoa Rakotobe en descend, entre dans la cour, déplie sa chaise et s'assoit face au
@@ -225,6 +225,106 @@ donné la lettre du père), une scène courte.
 - La scène part de l'événement « quête accomplie », qui n'arrive qu'une fois dans une partie :
   elle ne se rejoue pas dans une partie reprise, et rien n'est à remettre en place
   (l'acheteur, sa chaise et sa voiture ne restent pas au village).
+
+## Étape 7 : la lettre du père et les objets de l'histoire
+
+**Les dessins** (`source/paint_story.py`, dossier `story/`) :
+- **la lettre dépliée** (`father_letter.png`, 576 × 324, le format du storyboard du lot 2 ;
+  `father_letter_x2.png`, telle qu'à l'écran) : posée sur une natte tressée, à la lumière d'une
+  fenêtre en haut à gauche. Le papier jauni, plié en six pour tenir dans l'enveloppe, les bords
+  mordus par le temps, une vieille auréole d'eau. Une écriture penchée à l'encre bleue,
+  illisible mais vraisemblable : le lieu et la date, « Mon fils », trois paragraphes, la phrase
+  **« Ne vends jamais la terre des ancêtres »** soulignée deux fois, la signature. La vieille
+  photo glissée dedans, aux bords dentelés : **le visage du père, enfin** (son portrait du
+  lot 1, `father_old_photo`, passé au sépia, une cassure au coin). L'enveloppe ouverte dépasse
+  dessous. Le tiers droit reste libre : le jeu y pose la transcription ;
+- **l'enveloppe usée** (`icon_father_letter.png`, 16 × 16 agrandi deux fois) : le coin déchiré
+  à l'ouverture, le pli du milieu, le nom écrit à l'encre bleue ;
+- **le plan de terrain froissé** (`land_plan.png`, 16 × 16, par terre) et **son gros plan**
+  (`land_plan_card.png`, 440 × 260 : 220 × 130 agrandi deux fois, une carte au format du
+  lot 7) : le papier en facettes, les rizières en parcelles, la rivière, la piste ; au crayon
+  rouge, deux parcelles hachurées, une croix sur la pierre de limite entre elles, un grand
+  cercle autour des terres de la famille et de son tombeau. Les mots écrits dessus sont posés
+  par le jeu, lisibles : « Projet : la vallée, parcelles 12 à 31 », « la pierre : la bouger, de
+  nuit », « tout racheter » ;
+- **les indices des pilleurs** (16 × 16) : leur corde neuve (`raider_rope.png`, un rouleau
+  torsadé, un bout qui traîne) et une **angady** abandonnée (`digging_tool.png`, la bêche à long
+  manche des rizières, la lame rouge de terre), aux couleurs de leur campement sur la berge.
+
+**Dans le jeu** :
+- **La lettre en plein écran** (`ui/letter/letter_screen.gd`) : Bebe Soa sort l'enveloppe de son
+  lamba (sa dernière réplique) ; la lettre s'ouvre aussitôt. On a le temps de regarder la photo,
+  puis la page de droite s'écrit au rythme d'une voix calme : « Mon fils, ... Je n'ai pas brisé
+  le fady dont on m'a accusé. Quelqu'un voulait nous voir partir... **Ne vends jamais la terre
+  des ancêtres.** » Espace referme la lettre ; « Quête accomplie » s'affiche ensuite, puis
+  l'acheteur arrive (étape 6).
+- **Relire la lettre** : dans le journal, sous la quête accomplie, un bouton avec l'enveloppe.
+  La lettre s'ouvre par-dessus le journal ; en la refermant, on y revient.
+- **Le plan de terrain** (« La limite de la rizière ») : l'homme de main ligoté (ou enfui), un
+  papier froissé tombe de sa poche. Une nouvelle étape : « Ramasse le papier ». Le ramasser
+  montre le plan en gros plan (il se range seul, rien n'est bloqué). Ingahy Bezaka le regarde :
+  « C'est un plan de nos rizières, tracé comme en ville. Et notre pierre, marquée d'une croix
+  rouge. » Dans une partie reprise à cette étape, le papier attend près de la pierre.
+- **Les indices de la berge** : les pilleurs ligotés ou enfuis, leur corde et leur angady
+  restent sur la berge. Les examiner donne deux indices, que le carnet garde : la corde a été
+  achetée en ville ; la lame de l'angady est rouge de la terre des tombeaux, pas de la boue des
+  rizières.
+
+## Étape 8 : l'équipement porté
+
+**Les calques** (`source/paint_gear.py`, dossier `gear/`) : pour les 4 tenues du héros
+(`hero_m_abroad`, `hero_m_local`, `hero_f_abroad`, `hero_f_local`) et pour chacune de leurs
+quatre planches (la marche et les gestes du lot 3, les mouvements du lot 10c, le combat et les
+coups du lot 8a), un calque par équipement, **de la taille de la planche** (mêmes cases, mêmes
+ancres) :
+- **un lamba sur les épaules**, en trois couleurs : **blanc** (bord ocre), **ocre** (bord terre)
+  et **à rayures** (crème rayé de terre, une ligne sur trois, bord latérite). Il suit le corps
+  comme celui des tenues d'ici (le bas du lamba avec une image de retard, lot 10c) ; les
+  bretelles du sac passent par-dessus ;
+- **des sandales** (la semelle de bois, la bride ocre) ;
+- **les pieds nus**, enfin visibles quand le héros retire ses chaussures.
+
+Comment ils sont faits : le script redessine chaque planche avec les moteurs qui l'ont faite
+(lots 1, 3, 10c, 8a), une fois telle quelle, une fois avec l'équipement, et garde les pixels qui
+changent. Il vérifie d'abord qu'il retrouve **au pixel près** les planches du jeu (sinon il
+s'arrête).
+
+**Les poses où un calque ne se pose pas proprement : aucune.** Un calque posé par-dessus ne peut
+pas effacer : il aurait fallu effacer là où une chaussure dépasse du pied nu, ou une ombre
+change. Le script le cherche sur toutes les images des 4 tenues, des 4 planches et des 5 calques,
+et n'en trouve aucune (la liste est dans `gear/gear.json`, « not_clean »). Il pose aussi un
+lamba et des pieds ensemble (les deux calques l'un sur l'autre) et compare au dessin des deux :
+identiques partout (« combos »).
+
+Les tenues d'ici ont déjà un lamba (crème, bord terre) et des sandales : le lamba de
+l'équipement remplace le leur ; leur calque « sandales » serait vide, il n'existe pas.
+
+Et les dessins qui vont avec : les icônes du bandeau (`icon_sandals.png`, `icon_lamba_*.png`,
+12 × 12 agrandies deux fois, comme celle des chaussures) et **le lamba à rayures plié**
+(`folded_lamba.png`, 16 × 16), qu'on trouve dans la cour.
+
+**Dans le jeu** :
+- **Ce qu'il porte se voit** : la figure du héros pose les calques sur ses planches au
+  chargement (`Figure.dress`) ; toutes ses animations sont habillées, la marche, la course, la
+  garde, les coups. Mettre ou ôter un lamba ne fait pas repartir l'animation.
+- **Touche C** : les chaussures (ou les sandales) retirées, **on voit ses pieds nus**.
+- **Touche V** : il passe d'un lamba à l'autre parmi les siens, puis aucun.
+- **On le trouve** : le lamba à rayures, plié sous la corde à linge de la cour (« Prendre le
+  lamba »). Bebe Soa, de loin : « Prends-le. Il était à ton père. »
+- **On l'achète** : une fois son étal installé, Nenitoa Lalao vend **un lamba ocre (4 000 Ar)**
+  et **des sandales (1 500 Ar)** (prix à régler en jouant). Ce qu'il a déjà n'est plus proposé.
+- **On le reçoit** : à la fin de « Une offrande pour Dadabe », Nenitoa Voahangy donne **un lamba
+  blanc** : « Quand tu monteras voir les razana, porte-le sur tes épaules. »
+- **Le lamba protège un peu** : un gros coup (2 souffles : la charge du songomby ou du lalomena,
+  le piétinement du songomby) n'en ôte plus qu'un ; un petit coup ôte toujours son souffle.
+- **Les sandales sont des chaussures** pour les fady : là où les chaussures sont fady, il faut
+  les retirer aussi (C). Le bandeau dit « Sandales » ; les traces de pas sont celles d'une
+  semelle.
+- Ce qu'il possède et ce qu'il porte est gardé avec la partie ; une partie d'avant le lot 9 se
+  recharge sans équipement.
+
+Une limite, de dos : le lamba ocre et le sac à dos ocre de la tenue de là-bas sont de la même
+couleur, le sac se détache moins bien.
 
 ## Fichiers
 
@@ -262,6 +362,18 @@ donné la lettre du père), une scène courte.
 | `source/paint_foes.py` | Le script des adversaires (format du lot 8b) |
 | `source/paint_props.py` | Le script des objets de l'histoire |
 | `source/paint_car.py` | Le script de la voiture (le taxi du lot 4, repeint) |
+| `story/father_letter.png`, `story/father_letter_x2.png` | La lettre du père dépliée, avec la photo (576 × 324, et telle qu'à l'écran) |
+| `story/icon_father_letter.png` | L'enveloppe usée, sur le bouton du journal (16 × 16 agrandi deux fois) |
+| `story/land_plan.png`, `story/land_plan_card.png` | Le plan de terrain froissé (16 × 16) et son gros plan (440 × 260) |
+| `story/raider_rope.png`, `story/digging_tool.png` | La corde des pilleurs et leur angady (16 × 16) |
+| `_apercu_objets_histoire.png` | Le plan, la corde, l'angady et l'enveloppe, agrandis |
+| `source/paint_story.py` | Le script de la lettre et des objets de l'histoire |
+| `gear/<tenue>/<tenue>_<planche>_<équipement>.png` | Les calques de l'équipement (72) : planche = `atlas`, `moves_atlas`, `combat_atlas`, `attack_atlas` ; équipement = `lamba_white`, `lamba_ochre`, `lamba_striped`, `sandals`, `barefoot` |
+| `gear/gear.json` | Pour chaque calque, les pixels qui changent et les images où il faudrait effacer (aucune), et les essais lamba + pieds |
+| `gear/icon_sandals.png`, `gear/icon_lamba_{white,ochre,striped}.png` | Les icônes du bandeau, 24 × 24 |
+| `gear/folded_lamba.png` | Le lamba à rayures plié, dans la cour (16 × 16) |
+| `_apercu_equipement.png` | Les 4 tenues, sans et avec chaque équipement (de face, de profil, de dos, en marche, en garde), et les icônes |
+| `source/paint_gear.py` | Le script des calques et des icônes |
 
 Dans le jeu :
 - `carried_*.png` va dans `game/art/offerings/`, à côté des offrandes du lot 8b ;
@@ -271,7 +383,12 @@ Dans le jeu :
 - les habitants et Miantra (`characters/<clé>/`) vont dans `game/characters/` ;
 - `foes/<clé>/` va dans `game/foes/`, les visages avec les personnages dans `game/characters/` ;
 - `vehicles/buyer_car_move.png` va dans `game/vehicles/`, et l'entrée de `buyer_car.json` à la
-  fin de `game/vehicles/vehicles.json`.
+  fin de `game/vehicles/vehicles.json` ;
+- `story/father_letter.png` va dans `game/art/story/`, `icon_father_letter.png` dans
+  `game/art/icons/`, `land_plan.png`, `raider_rope.png` et `digging_tool.png` dans
+  `game/art/objects/`, `land_plan_card.png` dans `game/ui/fady/cards/` ;
+- `gear/<tenue>/` va dans `game/characters/<tenue>/gear/`, les icônes dans `game/art/icons/`,
+  `folded_lamba.png` dans `game/art/objects/`.
 
 ## Régénérer
 
@@ -284,9 +401,17 @@ python -B paint_portraits.py ../characters --preview ..
 python -B paint_foes.py ../foes --preview ..
 python -B paint_props.py ../props --preview ..
 python -B paint_car.py ../vehicles --preview ..
+python -B paint_story.py ../story --preview ..
+python -B paint_gear.py ../../../game/characters ../gear --preview ..
 ```
 
+`paint_gear.py` lit les planches du héros dans `game/characters/` (pour vérifier qu'il les
+retrouve au pixel près) et se sert des moteurs des lots 1, 3, 10c et 8a.
+
 `paint_car.py` lit le vieux taxi du lot 4 dans `Design/FADY_lot4_foules/vehicles/taxi_move.png`.
+
+`paint_story.py` lit la vieille photo du père dans
+`Design/FADY_lot1_bible/portraits/father_old_photo/father_old_photo_portrait_neutral.png`.
 
 `paint_market.py` lit la natte du village dans `game/art/places/props/prop_mat.png`.
 

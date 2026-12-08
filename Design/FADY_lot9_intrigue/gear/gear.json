@@ -1,0 +1,545 @@
+{
+ "gear": [
+  "lamba_white",
+  "lamba_ochre",
+  "lamba_striped",
+  "sandals",
+  "barefoot"
+ ],
+ "sheets": [
+  "atlas",
+  "moves_atlas",
+  "combat_atlas",
+  "attack_atlas"
+ ],
+ "characters": {
+  "hero_m_abroad": {
+   "layers": {
+    "lamba_white": {
+     "atlas": {
+      "changed_px": 15350,
+      "not_clean": []
+     },
+     "moves_atlas": {
+      "changed_px": 9059,
+      "not_clean": []
+     },
+     "combat_atlas": {
+      "changed_px": 9991,
+      "not_clean": []
+     },
+     "attack_atlas": {
+      "changed_px": 3218,
+      "not_clean": []
+     }
+    },
+    "lamba_ochre": {
+     "atlas": {
+      "changed_px": 15176,
+      "not_clean": []
+     },
+     "moves_atlas": {
+      "changed_px": 8993,
+      "not_clean": []
+     },
+     "combat_atlas": {
+      "changed_px": 9911,
+      "not_clean": []
+     },
+     "attack_atlas": {
+      "changed_px": 3194,
+      "not_clean": []
+     }
+    },
+    "lamba_striped": {
+     "atlas": {
+      "changed_px": 15560,
+      "not_clean": []
+     },
+     "moves_atlas": {
+      "changed_px": 9202,
+      "not_clean": []
+     },
+     "combat_atlas": {
+      "changed_px": 10145,
+      "not_clean": []
+     },
+     "attack_atlas": {
+      "changed_px": 3268,
+      "not_clean": []
+     }
+    },
+    "sandals": {
+     "atlas": {
+      "changed_px": 2586,
+      "not_clean": []
+     },
+     "moves_atlas": {
+      "changed_px": 1760,
+      "not_clean": []
+     },
+     "combat_atlas": {
+      "changed_px": 1880,
+      "not_clean": []
+     },
+     "attack_atlas": {
+      "changed_px": 630,
+      "not_clean": []
+     }
+    },
+    "barefoot": {
+     "atlas": {
+      "changed_px": 2586,
+      "not_clean": []
+     },
+     "moves_atlas": {
+      "changed_px": 1760,
+      "not_clean": []
+     },
+     "combat_atlas": {
+      "changed_px": 1880,
+      "not_clean": []
+     },
+     "attack_atlas": {
+      "changed_px": 630,
+      "not_clean": []
+     }
+    }
+   },
+   "combos": {
+    "lamba_white+sandals": {
+     "atlas": [],
+     "moves_atlas": [],
+     "combat_atlas": [],
+     "attack_atlas": []
+    },
+    "lamba_white+barefoot": {
+     "atlas": [],
+     "moves_atlas": [],
+     "combat_atlas": [],
+     "attack_atlas": []
+    },
+    "lamba_ochre+sandals": {
+     "atlas": [],
+     "moves_atlas": [],
+     "combat_atlas": [],
+     "attack_atlas": []
+    },
+    "lamba_ochre+barefoot": {
+     "atlas": [],
+     "moves_atlas": [],
+     "combat_atlas": [],
+     "attack_atlas": []
+    },
+    "lamba_striped+sandals": {
+     "atlas": [],
+     "moves_atlas": [],
+     "combat_atlas": [],
+     "attack_atlas": []
+    },
+    "lamba_striped+barefoot": {
+     "atlas": [],
+     "moves_atlas": [],
+     "combat_atlas": [],
+     "attack_atlas": []
+    }
+   }
+  },
+  "hero_m_local": {
+   "layers": {
+    "lamba_white": {
+     "atlas": {
+      "changed_px": 18486,
+      "not_clean": []
+     },
+     "moves_atlas": {
+      "changed_px": 10905,
+      "not_clean": []
+     },
+     "combat_atlas": {
+      "changed_px": 11989,
+      "not_clean": []
+     },
+     "attack_atlas": {
+      "changed_px": 3872,
+      "not_clean": []
+     }
+    },
+    "lamba_ochre": {
+     "atlas": {
+      "changed_px": 16664,
+      "not_clean": []
+     },
+     "moves_atlas": {
+      "changed_px": 9818,
+      "not_clean": []
+     },
+     "combat_atlas": {
+      "changed_px": 10831,
+      "not_clean": []
+     },
+     "attack_atlas": {
+      "changed_px": 3517,
+      "not_clean": []
+     }
+    },
+    "lamba_striped": {
+     "atlas": {
+      "changed_px": 7281,
+      "not_clean": []
+     },
+     "moves_atlas": {
+      "changed_px": 4426,
+      "not_clean": []
+     },
+     "combat_atlas": {
+      "changed_px": 4623,
+      "not_clean": []
+     },
+     "attack_atlas": {
+      "changed_px": 1439,
+      "not_clean": []
+     }
+    },
+    "sandals": {
+     "atlas": {
+      "changed_px": 0,
+      "not_clean": []
+     },
+     "moves_atlas": {
+      "changed_px": 0,
+      "not_clean": []
+     },
+     "combat_atlas": {
+      "changed_px": 0,
+      "not_clean": []
+     },
+     "attack_atlas": {
+      "changed_px": 0,
+      "not_clean": []
+     }
+    },
+    "barefoot": {
+     "atlas": {
+      "changed_px": 1942,
+      "not_clean": []
+     },
+     "moves_atlas": {
+      "changed_px": 1314,
+      "not_clean": []
+     },
+     "combat_atlas": {
+      "changed_px": 1416,
+      "not_clean": []
+     },
+     "attack_atlas": {
+      "changed_px": 466,
+      "not_clean": []
+     }
+    }
+   },
+   "combos": {
+    "lamba_white+sandals": {
+     "atlas": [],
+     "moves_atlas": [],
+     "combat_atlas": [],
+     "attack_atlas": []
+    },
+    "lamba_white+barefoot": {
+     "atlas": [],
+     "moves_atlas": [],
+     "combat_atlas": [],
+     "attack_atlas": []
+    },
+    "lamba_ochre+sandals": {
+     "atlas": [],
+     "moves_atlas": [],
+     "combat_atlas": [],
+     "attack_atlas": []
+    },
+    "lamba_ochre+barefoot": {
+     "atlas": [],
+     "moves_atlas": [],
+     "combat_atlas": [],
+     "attack_atlas": []
+    },
+    "lamba_striped+sandals": {
+     "atlas": [],
+     "moves_atlas": [],
+     "combat_atlas": [],
+     "attack_atlas": []
+    },
+    "lamba_striped+barefoot": {
+     "atlas": [],
+     "moves_atlas": [],
+     "combat_atlas": [],
+     "attack_atlas": []
+    }
+   }
+  },
+  "hero_f_abroad": {
+   "layers": {
+    "lamba_white": {
+     "atlas": {
+      "changed_px": 13173,
+      "not_clean": []
+     },
+     "moves_atlas": {
+      "changed_px": 7934,
+      "not_clean": []
+     },
+     "combat_atlas": {
+      "changed_px": 8494,
+      "not_clean": []
+     },
+     "attack_atlas": {
+      "changed_px": 2715,
+      "not_clean": []
+     }
+    },
+    "lamba_ochre": {
+     "atlas": {
+      "changed_px": 12789,
+      "not_clean": []
+     },
+     "moves_atlas": {
+      "changed_px": 7716,
+      "not_clean": []
+     },
+     "combat_atlas": {
+      "changed_px": 8260,
+      "not_clean": []
+     },
+     "attack_atlas": {
+      "changed_px": 2641,
+      "not_clean": []
+     }
+    },
+    "lamba_striped": {
+     "atlas": {
+      "changed_px": 13173,
+      "not_clean": []
+     },
+     "moves_atlas": {
+      "changed_px": 7925,
+      "not_clean": []
+     },
+     "combat_atlas": {
+      "changed_px": 8494,
+      "not_clean": []
+     },
+     "attack_atlas": {
+      "changed_px": 2715,
+      "not_clean": []
+     }
+    },
+    "sandals": {
+     "atlas": {
+      "changed_px": 2586,
+      "not_clean": []
+     },
+     "moves_atlas": {
+      "changed_px": 1760,
+      "not_clean": []
+     },
+     "combat_atlas": {
+      "changed_px": 1875,
+      "not_clean": []
+     },
+     "attack_atlas": {
+      "changed_px": 630,
+      "not_clean": []
+     }
+    },
+    "barefoot": {
+     "atlas": {
+      "changed_px": 2586,
+      "not_clean": []
+     },
+     "moves_atlas": {
+      "changed_px": 1760,
+      "not_clean": []
+     },
+     "combat_atlas": {
+      "changed_px": 1875,
+      "not_clean": []
+     },
+     "attack_atlas": {
+      "changed_px": 630,
+      "not_clean": []
+     }
+    }
+   },
+   "combos": {
+    "lamba_white+sandals": {
+     "atlas": [],
+     "moves_atlas": [],
+     "combat_atlas": [],
+     "attack_atlas": []
+    },
+    "lamba_white+barefoot": {
+     "atlas": [],
+     "moves_atlas": [],
+     "combat_atlas": [],
+     "attack_atlas": []
+    },
+    "lamba_ochre+sandals": {
+     "atlas": [],
+     "moves_atlas": [],
+     "combat_atlas": [],
+     "attack_atlas": []
+    },
+    "lamba_ochre+barefoot": {
+     "atlas": [],
+     "moves_atlas": [],
+     "combat_atlas": [],
+     "attack_atlas": []
+    },
+    "lamba_striped+sandals": {
+     "atlas": [],
+     "moves_atlas": [],
+     "combat_atlas": [],
+     "attack_atlas": []
+    },
+    "lamba_striped+barefoot": {
+     "atlas": [],
+     "moves_atlas": [],
+     "combat_atlas": [],
+     "attack_atlas": []
+    }
+   }
+  },
+  "hero_f_local": {
+   "layers": {
+    "lamba_white": {
+     "atlas": {
+      "changed_px": 15109,
+      "not_clean": []
+     },
+     "moves_atlas": {
+      "changed_px": 9150,
+      "not_clean": []
+     },
+     "combat_atlas": {
+      "changed_px": 9711,
+      "not_clean": []
+     },
+     "attack_atlas": {
+      "changed_px": 3128,
+      "not_clean": []
+     }
+    },
+    "lamba_ochre": {
+     "atlas": {
+      "changed_px": 13429,
+      "not_clean": []
+     },
+     "moves_atlas": {
+      "changed_px": 8078,
+      "not_clean": []
+     },
+     "combat_atlas": {
+      "changed_px": 8663,
+      "not_clean": []
+     },
+     "attack_atlas": {
+      "changed_px": 2801,
+      "not_clean": []
+     }
+    },
+    "lamba_striped": {
+     "atlas": {
+      "changed_px": 5933,
+      "not_clean": []
+     },
+     "moves_atlas": {
+      "changed_px": 3687,
+      "not_clean": []
+     },
+     "combat_atlas": {
+      "changed_px": 3719,
+      "not_clean": []
+     },
+     "attack_atlas": {
+      "changed_px": 1149,
+      "not_clean": []
+     }
+    },
+    "sandals": {
+     "atlas": {
+      "changed_px": 0,
+      "not_clean": []
+     },
+     "moves_atlas": {
+      "changed_px": 0,
+      "not_clean": []
+     },
+     "combat_atlas": {
+      "changed_px": 0,
+      "not_clean": []
+     },
+     "attack_atlas": {
+      "changed_px": 0,
+      "not_clean": []
+     }
+    },
+    "barefoot": {
+     "atlas": {
+      "changed_px": 1942,
+      "not_clean": []
+     },
+     "moves_atlas": {
+      "changed_px": 1206,
+      "not_clean": []
+     },
+     "combat_atlas": {
+      "changed_px": 1414,
+      "not_clean": []
+     },
+     "attack_atlas": {
+      "changed_px": 465,
+      "not_clean": []
+     }
+    }
+   },
+   "combos": {
+    "lamba_white+sandals": {
+     "atlas": [],
+     "moves_atlas": [],
+     "combat_atlas": [],
+     "attack_atlas": []
+    },
+    "lamba_white+barefoot": {
+     "atlas": [],
+     "moves_atlas": [],
+     "combat_atlas": [],
+     "attack_atlas": []
+    },
+    "lamba_ochre+sandals": {
+     "atlas": [],
+     "moves_atlas": [],
+     "combat_atlas": [],
+     "attack_atlas": []
+    },
+    "lamba_ochre+barefoot": {
+     "atlas": [],
+     "moves_atlas": [],
+     "combat_atlas": [],
+     "attack_atlas": []
+    },
+    "lamba_striped+sandals": {
+     "atlas": [],
+     "moves_atlas": [],
+     "combat_atlas": [],
+     "attack_atlas": []
+    },
+    "lamba_striped+barefoot": {
+     "atlas": [],
+     "moves_atlas": [],
+     "combat_atlas": [],
+     "attack_atlas": []
+    }
+   }
+  }
+ }
+}

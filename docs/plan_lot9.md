@@ -168,6 +168,9 @@ du village et la quête de Lalao. Ajoutée le même jour : Miantra Vahantrasoa, 
 héros (étape 5 ; sa tenue, sa place et sa quête restent des propositions). La relecture par
 des Malgaches reste à faire.
 
+**Validé le 8 décembre 2026** : tout le 9a (étapes 1 à 6), avec la carte de Miantra (la
+demande de titre au guichet foncier) et la scène de l'acheteur à la fin du chapitre 1. Le 9b
+commence.
 
 - **Le nom de l'acheteur.** Je propose **Andriamatoa Rakotobe** (« Monsieur Rakotobe ») : un
   nom courant, qui ne désigne personne de connu et ne rattache à aucune région. À faire
@@ -283,3 +286,21 @@ des Malgaches reste à faire.
 - Vérifié : la scène se joue une fois, le héros figé pendant la scène seulement (il marche
   ensuite), Miantra retournée à son banc ; une partie reprise après elle ne la rejoue pas, et
   personne n'arrive. `test_lot9` : 157 vérifications.
+
+### 8 décembre 2026 : étape 7, la lettre du père et les objets de l'histoire
+
+- Dessins (`paint_story.py`) : la lettre dépliée sur une natte, au format du storyboard du
+  lot 2 (une écriture penchée illisible, « Ne vends jamais la terre des ancêtres » soulignée
+  deux fois, la vieille photo aux bords dentelés : le visage du père, passé au sépia) ;
+  l'enveloppe usée ; le plan de terrain froissé et son gros plan (une carte du lot 7) ; la
+  corde et l'angady des pilleurs.
+- La lettre s'ouvre en plein écran quand Bebe Soa la donne : on regarde la photo, puis la
+  transcription s'écrit sur la page de droite. « Quête accomplie », puis l'acheteur, attendent
+  qu'on la referme. On la relit depuis le journal (un bouton avec l'enveloppe).
+- « La limite de la rizière » a une étape de plus : le papier tombé de la poche de l'homme de
+  main (ligoté ou enfui), à ramasser ; son gros plan montre la pierre marquée d'une croix et
+  « tout racheter ». Ingahy Bezaka le regarde avant de se réconcilier avec Ramatoa Hanta.
+- Sur la berge, les pilleurs partis, leur corde et leur angady donnent deux indices au carnet.
+- Vérifié : la lettre garde les touches (L ne referme pas le journal dessous), la voiture
+  n'arrive pas tant qu'on lit, une partie reprise retrouve le papier près de la pierre et les
+  indices sur la berge. `test_lot9` : 178 vérifications.

@@ -236,8 +236,9 @@ hommes pour que les familles vendent leurs terres.
 | L'enfant malade | Ramatoa Fanja | Demander des plantes à l'ombiasy, les porter à Kiady | 2 hasina ; l'ombiasy conseille aussi le centre de santé |
 | La carte de Miantra | Miantra Vahantrasoa, l'amie d'enfance | Relever trois pierres de limite avec son téléphone, le lui rapporter | 1 hasina ; une demande de titre sur les terres du village est affichée au guichet foncier |
 
-**La fin du chapitre 1** (lot 9) : la quête principale accomplie, une scène courte, jouée une
-seule fois. L'acheteur, Andriamatoa Rakotobe, arrive en voiture, s'assoit sur sa chaise pliante
+**La fin du chapitre 1** (lot 9) : Bebe Soa donne la lettre du père, qui s'ouvre en plein écran
+(la lettre dépliée, la vieille photo glissée dedans : le visage du père ; ce qu'elle dit s'écrit
+à côté). On la relit depuis le journal. Puis une scène courte, jouée une seule fois. L'acheteur, Andriamatoa Rakotobe, arrive en voiture, s'assoit sur sa chaise pliante
 dans la cour et propose poliment de « racheter ces terres fatiguées ». Le héros regarde ses
 chaussures, qui brillent dans la poussière rouge ; Miantra demande à voir ses papiers. Il repart
 en souriant, sans rien avoir montré.
